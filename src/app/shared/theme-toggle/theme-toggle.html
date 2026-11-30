@@ -1,0 +1,9 @@
+<button
+  matIconButton
+  type="button"
+  [attr.aria-label]="label()"
+  [title]="label()"
+  (click)="theme.toggleMode()"
+>
+  <mat-icon>{{ dark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+</button>

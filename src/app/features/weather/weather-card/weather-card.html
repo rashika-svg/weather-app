@@ -1,0 +1,191 @@
+<div class="tutorial" [style.--lesson-width.%]="lessonWidth()">
+  <aside class="pane lesson-pane" aria-label="Lesson">
+    <div class="pane-bar">
+      <span class="pane-title"><mat-icon>menu_book</mat-icon>Lesson</span>
+      <button
+        matIconButton
+        class="lesson-widen"
+        type="button"
+        [attr.aria-label]="lessonWide() ? 'Narrow the lesson' : 'Widen the lesson'"
+        [title]="lessonWide() ? 'Narrow the lesson' : 'Widen the lesson'"
+        (click)="toggleLessonWidth()"
+      >
+        <mat-icon>{{ lessonWide() ? 'close_fullscreen' : 'open_in_full' }}</mat-icon>
+      </button>
+    </div>
+    <app-learn-panel [lessons]="lessons" />
+  </aside>
+
+  <!-- Two-way binding to a signal: dragging writes lessonWidth, and lessonWidth moves the divider. -->
+  <app-split-divider
+    class="divider"
+    [(value)]="lessonWidth"
+    [min]="lessonWidths.min"
+    [max]="lessonWidths.max"
+    label="Resize the lesson"
+  />
+
+  <div class="pane workspace-pane">
+    <div class="workspace" [class.is-folded]="labFolded()">
+      <section class="preview" aria-label="Live app">
+        <div class="pane-bar">
+          <span class="pane-title"><mat-icon>devices</mat-icon>Live app</span>
+          <span class="pane-hint">Click anything, then watch the graph</span>
+        </div>
+        <div class="preview-stage">
+          @let now = look();
+          <section class="weather" [attr.data-sky]="now?.sky ?? 'unknown'" aria-label="Weather">
+            @if (here.isLoading() || forecast.isLoading()) {
+              <mat-progress-bar
+                class="loading-bar"
+                mode="indeterminate"
+                animate.enter="enter-fade"
+                animate.leave="leave-fade"
+              />
+            }
+
+            <header class="weather-bar">
+              <h1 class="brand"><mat-icon>cloud</mat-icon>Weather App</h1>
+              <div class="weather-actions">
+                <!-- --picked tells the CSS where to slide the white pill. -->
+                <div
+                  class="unit-switch"
+                  role="group"
+                  aria-label="Temperature unit"
+                  [style.--picked]="units.indexOf(unit())"
+                >
+                  @for (option of units; track option) {
+                    <button
+                      type="button"
+                      class="unit-option"
+                      [class.is-selected]="option === unit()"
+                      [attr.aria-pressed]="option === unit()"
+                      (click)="updateUnit(option)"
+                    >
+                      °{{ option }}
+                    </button>
+                  }
+                </div>
+                <button
+                  matIconButton
+                  class="refresh"
+                  type="button"
+                  aria-label="Refresh the forecast"
+                  (click)="refreshWeather()"
+                >
+                  <mat-icon>refresh</mat-icon>
+                </button>
+              </div>
+            </header>
+
+            <app-city-search
+              [query]="query()"
+              (queryChange)="updateQuery($event)"
+              [places]="places.hasValue() ? places.value() : []"
+              [searching]="places.isLoading()"
+              (picked)="updateCity($event)"
+            />
+
+            <div class="weather-now">
+              <div class="reading" [title]="now?.label ?? ''">
+                <h2 class="city-name" [appAnimateChange]="city()?.name">
+                  {{ city()?.name ?? 'Finding you…' }}
+                </h2>
+                @if (now) {
+                  <p class="temperature" [appAnimateChange]="temperature()">
+                    {{ temperature() }}<span class="temperature-unit">°{{ unit() }}</span>
+                  </p>
+                  <p class="condition" [appAnimateChange]="now.label">{{ now.label }}</p>
+                  @let today = days()[0];
+                  @if (today) {
+                    <p class="high-low" [appAnimateChange]="today">
+                      H {{ today.max }}° · L {{ today.min }}°
+                    </p>
+                  }
+                  @if (airQuality(); as quality) {
+                    <app-air-badge [quality]="quality" animate.enter="enter-pop" />
+                  }
+                } @else if (errorMessage(); as message) {
+                  <p class="error-text" animate.enter="enter-rise">{{ message }}</p>
+                  <button
+                    type="button"
+                    class="retry"
+                    animate.enter="enter-rise"
+                    (click)="retryWeather()"
+                  >
+                    Retry
+                  </button>
+                } @else {
+                  <div
+                    class="skeleton"
+                    role="status"
+                    aria-label="Loading the forecast"
+                    animate.enter="enter-fade"
+                  >
+                    <span class="skeleton-temperature"></span>
+                    <span class="skeleton-line"></span>
+                  </div>
+                }
+              </div>
+              @let icon = now?.icon ?? (errorMessage() ? 'cloud_off' : 'cloud');
+              <mat-icon class="weather-icon" aria-hidden="true" [appAnimateChange]="icon">{{
+                icon
+              }}</mat-icon>
+            </div>
+
+            @if (days().length) {
+              <div class="forecast" animate.enter="enter-fade">
+                <div
+                  class="forecast-days"
+                  role="group"
+                  aria-label="5-day forecast"
+                  [style.--picked]="selectedDay()"
+                >
+                  @for (day of days(); track day.date) {
+                    @let picked = day.date === forecastDay()?.date;
+                    <button
+                      type="button"
+                      class="forecast-day"
+                      [class.is-selected]="picked"
+                      [attr.aria-pressed]="picked"
+                      [style.--enter-order]="$index"
+                      animate.enter="enter-rise"
+                      (click)="updateSelectedDay($index)"
+                    >
+                      <span class="day-name">{{ day.label }}</span>
+                      <mat-icon class="day-icon">{{ day.look.icon }}</mat-icon>
+                      <span class="day-temperatures" [appAnimateChange]="day.max + '/' + day.min"
+                        >{{ day.max }}° <span class="day-min">{{ day.min }}°</span></span
+                      >
+                      <span class="day-rain"
+                        ><mat-icon>water_drop</mat-icon>{{ day.rainChance }}%</span
+                      >
+                    </button>
+                  }
+                </div>
+                @if (forecastDay(); as chosen) {
+                  <p class="day-detail" [appAnimateChange]="chosen">
+                    <strong>{{ chosen.label }}</strong> · {{ chosen.look.label }} ·
+                    {{ chosen.max }}° / {{ chosen.min }}° · {{ chosen.rainChance }}% chance of rain
+                  </p>
+                }
+              </div>
+            } @else if (!errorMessage()) {
+              <div class="forecast forecast-space" aria-hidden="true"></div>
+            }
+          </section>
+        </div>
+      </section>
+
+      <app-under-the-hood
+        [nodes]="graph"
+        [values]="graphValues()"
+        [story]="story()"
+        [intro]="graphIntro"
+        [folded]="labFolded()"
+        (fold)="toggleLab()"
+        (unfold)="toggleLab()"
+      />
+    </div>
+  </div>
+</div>

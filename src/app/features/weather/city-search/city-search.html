@@ -1,0 +1,58 @@
+<div class="search">
+  <mat-icon class="search-icon" aria-hidden="true">search</mat-icon>
+  <input
+    #box
+    class="search-input"
+    type="text"
+    enterkeyhint="search"
+    placeholder="Search any place"
+    aria-label="Search for a place"
+    [value]="query()"
+    (input)="query.set(box.value)"
+    [matAutocomplete]="suggestions"
+  />
+  @if (query()) {
+    <button
+      type="button"
+      class="search-clear"
+      aria-label="Clear the search"
+      animate.enter="enter-fade"
+      animate.leave="leave-fade"
+      (click)="query.set('')"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  }
+</div>
+
+<mat-autocomplete
+  #suggestions="matAutocomplete"
+  [displayWith]="getEmptyText"
+  (optionSelected)="selectPlace($event.option.value)"
+>
+  @if (term().length >= 2) {
+    @if (searching()) {
+      <mat-option class="place-status" disabled>Searching…</mat-option>
+    } @else {
+      @for (place of places(); track place.name + place.latitude + place.longitude) {
+        <mat-option [value]="place">
+          <span class="place-name">{{ place.name }}</span>
+          @if (place.region) {
+            <span class="place-region">{{ place.region }}</span>
+          }
+        </mat-option>
+      } @empty {
+        <mat-option class="place-status" disabled>
+          <span class="place-name">No places called "{{ term() }}"</span>
+          <span class="place-hint">Check the spelling, or try a nearby town.</span>
+        </mat-option>
+      }
+      @if (places().length) {
+        <!-- OpenStreetMap's licence asks for credit wherever its data is shown. -->
+        <mat-option class="place-status place-credit" disabled>
+          Places © OpenStreetMap contributors
+        </mat-option>
+      }
+    }
+  }
+</mat-autocomplete>

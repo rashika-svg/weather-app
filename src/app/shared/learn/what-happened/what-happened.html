@@ -1,0 +1,58 @@
+@if (story(); as current) {
+  <section class="story" aria-live="polite">
+    <p class="story-action" [appAnimateChange]="current.action">
+      <span>{{ current.action }}</span>
+      <code class="story-handler">{{ current.handler }}</code>
+    </p>
+
+    <ol class="story-changes">
+      <!-- Tracking by value re-creates a row when it changes, which replays its pulse. -->
+      @for (row of rows(); track row.node.id + row.value) {
+        <li
+          class="story-change"
+          [attr.data-kind]="row.node.kind"
+          [class.is-changed]="row.changed"
+          [style.--enter-order]="$index"
+          animate.enter="enter-rise"
+        >
+          <span class="change-dot" aria-hidden="true"></span>
+          <span class="change-title">
+            <code class="change-name">{{ row.node.id }}</code>
+            <span class="change-kind">{{ row.node.kind }}</span>
+          </span>
+          <span class="change-value">
+            @if (row.changed && row.change.was !== undefined) {
+              {{ row.change.was }} → {{ row.value }}
+            } @else {
+              {{ row.value }}
+            }
+          </span>
+          <app-rich-text class="change-note" [text]="row.change.note" />
+        </li>
+      }
+    </ol>
+
+    <p class="story-why" [appAnimateChange]="current.action">
+      <mat-icon>lightbulb</mat-icon><app-rich-text [text]="current.whyItMatters" />
+    </p>
+
+    @if (usages().length) {
+      <div class="story-usages">
+        <h3 class="usages-title"><mat-icon>location_on</mat-icon>Where it shows up</h3>
+        <ul class="usage-list">
+          @for (row of usages(); track row.node.id) {
+            <li class="story-usage">
+              <code class="usage-code">{{ row.node.id }}</code>
+              <span class="usage-place">{{ row.node.shows }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </section>
+} @else {
+  <p class="story-hint">
+    <mat-icon>touch_app</mat-icon>Click anything in the weather app, and this tab tells the story:
+    what changed, from what to what, and where it shows up.
+  </p>
+}

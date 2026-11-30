@@ -1,0 +1,6 @@
+@let air = quality();
+<p class="air" title="US Air Quality Index: 0 to 50 is good, above 150 is unhealthy for everyone">
+  <span class="air-dot" [attr.data-level]="air.level" aria-hidden="true"></span>
+  <span class="air-value">AQI {{ air.aqi }}</span>
+  <span class="air-label">{{ air.label }}</span>
+</p>

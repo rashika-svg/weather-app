@@ -1,0 +1,60 @@
+@use '@angular/material' as mat;
+
+// Change values here to restyle the whole app.
+
+// Material 3 palettes: try mat.$violet-palette, mat.$rose-palette, mat.$orange-palette...
+$primary-palette: mat.$azure-palette;
+$tertiary-palette: mat.$blue-palette;
+
+$font-family: 'Google Sans Flex', 'Google Sans', Roboto, system-ui, sans-serif;
+$code-font-family: 'Google Sans Code', ui-monospace, Consolas, monospace;
+
+// How fast things move. Reduced motion (a system setting) turns these to 0 in _motion.scss.
+$motion-fast: 0.2s; // hovers, colours, things that leave
+$motion: 0.35s; // things that appear, change, slide or resize
+$motion-stagger: 0.05s; // the gap between items in a list
+$ease: cubic-bezier(0.2, 0, 0, 1); // Material 3: quick start, soft landing
+
+// Colors below come in pairs: (light mode, dark mode).
+
+// Material has no "success" color, so we add our own green.
+$good-color: (#146c2e, #6dd58c);
+
+// Each idea has its own color, so you can spot it anywhere in the app.
+$signal-color: (#0b57d0, #a8c7fa);
+$signal-container: (#d3e3fd, #1b3a6b);
+$computed-color: (#146c2e, #6dd58c);
+$computed-container: (#c4eed0, #0f5223);
+$async-color: (#9c4a00, #ffb68a);
+$async-container: (#ffdcc6, #5f2b00);
+$template-color: (#6750a4, #d0bcff);
+$template-container: (#eaddff, #4f378b);
+$insight-color: (#7c5800, #fbc02d);
+$insight-container: (#ffdf99, #5c4300);
+
+// The sky behind the weather: (top, bottom) for each kind of weather. Deep enough for white text.
+$sky-clear: (#0b57d0, #3d7fe0);
+$sky-cloudy: (#34506d, #5f7a96);
+$sky-fog: (#4f5a66, #7a8693);
+$sky-rain: (#26404f, #4a6476);
+$sky-snow: (#3f5185, #7685b8);
+$sky-storm: (#24184f, #42327d);
+$sky-night: (#0a1430, #1f3566);
+$sky-unknown: (#434b57, #646d7a);
+
+// The official US EPA air quality colours, from good to hazardous.
+$air-colors: (
+  good: #00e400,
+  moderate: #ffff00,
+  sensitive: #ff7e00,
+  unhealthy: #ff0000,
+  very-unhealthy: #8f3f97,
+  hazardous: #7e0023,
+);
+
+$font-size-mobile: 14px;
+$font-size-5k: 22px;
+
+// The font grows smoothly between these two screen widths.
+$screen-mobile: 360px;
+$screen-5k: 5120px;

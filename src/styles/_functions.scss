@@ -1,0 +1,19 @@
+@use 'sass:list';
+@use 'sass:math';
+@use 'variables' as *;
+
+@function to-rem($px) {
+  @return math.div($px, 16px) * 1rem;
+}
+
+// fluid(14px, 22px): 14px on a phone, grows smoothly, 22px on a 5K screen.
+@function fluid($min, $max) {
+  $slope: math.div($max - $min, $screen-5k - $screen-mobile);
+  $start: $min - $slope * $screen-mobile;
+  @return clamp(to-rem($min), to-rem($start) + $slope * 100vw, to-rem($max));
+}
+
+// themed((#fff, #000)) gives #fff in light mode and #000 in dark mode.
+@function themed($pair) {
+  @return light-dark(list.nth($pair, 1), list.nth($pair, 2));
+}

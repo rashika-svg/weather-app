@@ -1,0 +1,30 @@
+@use 'tailwind-theme';
+@use 'variables' as *;
+
+:host {
+  @apply mt-2 block;
+}
+
+// A white glass pill, like the other controls on the sky.
+.air {
+  @apply m-0 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-label-large text-white;
+}
+
+.air-dot {
+  @apply h-2.5 w-2.5 shrink-0 rounded-full;
+  box-shadow: 0 0 0 0.125rem rgb(255 255 255 / 0.7);
+
+  @each $level, $color in $air-colors {
+    &[data-level='#{$level}'] {
+      background-color: $color;
+    }
+  }
+}
+
+.air-value {
+  @apply font-semibold;
+}
+
+.air-label {
+  @apply text-white/85;
+}

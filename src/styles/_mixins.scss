@@ -1,0 +1,6 @@
+// @include smooth(color, scale); makes those properties change smoothly, at the shared speed.
+@mixin smooth($properties...) {
+  transition-property: $properties;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease);
+}

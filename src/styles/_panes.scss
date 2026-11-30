@@ -1,0 +1,25 @@
+// Panes: the rounded boxes the tutorial is built from. Used by several components, so they live here.
+@use 'tailwind-theme';
+
+.pane {
+  @apply flex min-h-0 min-w-0 flex-col overflow-hidden rounded-large bg-surface;
+  // When the app opens, each pane rises into place, the workspace just after the lesson.
+  animation: rise calc(var(--motion) * 1.5) var(--ease) backwards;
+
+  & ~ & {
+    animation-delay: calc(var(--motion-stagger) * 2);
+  }
+}
+
+// The slim title row on top of every pane: an icon, a name, and its buttons on the right.
+.pane-bar {
+  @apply flex h-12 shrink-0 items-center justify-between gap-2 border-0 border-b border-solid border-outline-variant bg-surface pr-1 pl-4;
+}
+
+.pane-title {
+  @apply m-0 flex items-center gap-2 text-title-small text-on-surface-variant;
+
+  .mat-icon {
+    @apply h-5 w-5 text-[1.25rem];
+  }
+}

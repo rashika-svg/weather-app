@@ -1,0 +1,167 @@
+@let current = lesson();
+
+<div #body class="lesson-body">
+  <header class="lesson-header">
+    <nav class="step-path" aria-label="Lessons">
+      @for (item of lessons(); track item.step) {
+        <button
+          type="button"
+          class="step-option"
+          [class.is-current]="$index === selectedIndex()"
+          [class.is-done]="$index < selectedIndex()"
+          [attr.aria-current]="$index === selectedIndex() ? 'step' : null"
+          (click)="selectLesson($index)"
+        >
+          <span class="step-number">{{ item.step }}</span>
+          <span class="step-name">{{ item.title }}</span>
+        </button>
+      }
+    </nav>
+
+    <div class="lesson-intro" [appAnimateChange]="current.step">
+      <p class="lesson-step">Step {{ current.step }} of {{ lessons().length }}</p>
+      <h2 class="lesson-title">{{ current.title }}</h2>
+      <p class="lesson-summary"><app-rich-text [text]="current.summary" /></p>
+    </div>
+  </header>
+
+  <mat-tab-group
+    class="sections"
+    mat-stretch-tabs="false"
+    mat-align-tabs="start"
+    [appAnimateChange]="current.step"
+  >
+    <mat-tab label="Learn">
+      <div class="section">
+        <ul class="lesson-points">
+          @for (point of current.points; track $index) {
+            <li class="lesson-point"><app-rich-text [text]="point" /></li>
+          }
+        </ul>
+        @if (current.illustration) {
+          <ng-container *ngComponentOutlet="current.illustration" />
+        }
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Try it">
+      <div class="section">
+        <ol class="try-steps">
+          @for (stepText of current.tryIt; track $index) {
+            <li class="try-step"><app-rich-text [text]="stepText" /></li>
+          }
+        </ol>
+        <p class="section-hint">Keep an eye on the signal graph while you do it.</p>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Code">
+      <div class="section">
+        @for (file of current.code; track file.file) {
+          <app-code-block class="real-code" [title]="file.file" [code]="file.code" />
+        }
+        <div class="compare">
+          <app-code-block class="old-way" tone="old" title="Old way" [code]="current.oldWay" />
+          <app-code-block class="new-way" tone="new" title="New way" [code]="current.newWay" />
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Interview">
+      <div class="section">
+        <header class="interview-header">
+          <mat-icon class="interview-icon">record_voice_over</mat-icon>
+          <div class="interview-intro">
+            <p class="interview-count">{{ questionCount() }}</p>
+            <p class="interview-hint">
+              Answer out loud first, then open it. Your future interviewer says thanks.
+            </p>
+          </div>
+          <button matButton class="toggle-all" type="button" (click)="toggleAllQuestions()">
+            {{ allQuestionsOpen() ? 'Close all' : 'Open all' }}
+          </button>
+        </header>
+
+        <mat-accordion class="questions" multi>
+          @for (item of current.questions; track item.question; let index = $index) {
+            <mat-expansion-panel
+              class="question"
+              [expanded]="openQuestions().has(index)"
+              (expandedChange)="updateOpenQuestions(index, $event)"
+            >
+              <mat-expansion-panel-header class="question-header">
+                <mat-panel-title class="question-title">
+                  <span class="question-number">Q{{ index + 1 }}</span>
+                  <span class="question-text"><app-rich-text [text]="item.question" /></span>
+                </mat-panel-title>
+              </mat-expansion-panel-header>
+
+              <div class="answer">
+                <section class="answer-part is-short">
+                  <h4 class="answer-label">In short</h4>
+                  <p class="answer-text"><app-rich-text [text]="item.answer" /></p>
+                </section>
+                @if (item.points; as points) {
+                  <section class="answer-part">
+                    <h4 class="answer-label">Go deeper</h4>
+                    <ul class="answer-points">
+                      @for (point of points; track $index) {
+                        <li><app-rich-text [text]="point" /></li>
+                      }
+                    </ul>
+                  </section>
+                }
+                @if (item.illustration) {
+                  <ng-container *ngComponentOutlet="item.illustration" />
+                }
+                @if (item.example) {
+                  <section class="answer-part">
+                    <h4 class="answer-label">Example</h4>
+                    <app-code-block [code]="item.example" />
+                  </section>
+                }
+                @if (item.trap) {
+                  <div class="trap">
+                    <mat-icon>warning</mat-icon>
+                    <div>
+                      <p class="trap-label">Watch out</p>
+                      <p class="trap-text"><app-rich-text [text]="item.trap" /></p>
+                    </div>
+                  </div>
+                }
+              </div>
+            </mat-expansion-panel>
+          }
+        </mat-accordion>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>
+
+<footer class="lesson-footer">
+  @if (previous(); as before) {
+    <button
+      matButton
+      class="lesson-prev"
+      type="button"
+      animate.enter="enter-fade"
+      (click)="selectLesson(selectedIndex() - 1)"
+    >
+      <mat-icon>arrow_back</mat-icon>{{ before.title }}
+    </button>
+  }
+  @if (next(); as after) {
+    <button
+      matButton="filled"
+      class="lesson-next"
+      type="button"
+      (click)="selectLesson(selectedIndex() + 1)"
+    >
+      Next: {{ after.title }}<mat-icon iconPositionEnd>arrow_forward</mat-icon>
+    </button>
+  } @else {
+    <p class="lesson-done" animate.enter="enter-fade">
+      That's the whole course. Now go break something on purpose.
+    </p>
+  }
+</footer>

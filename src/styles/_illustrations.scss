@@ -1,0 +1,270 @@
+// Shared building blocks for the lesson illustrations in src/app/shared/learn/illustrations.
+@use 'tailwind-theme';
+
+$arrow-shape: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v25M5 21l7 7 7-7'/></svg>";
+
+.diagram {
+  @apply flex w-full flex-col items-center gap-4 rounded-large bg-surface-container p-4 text-center sm:p-6;
+}
+
+.diagram-caption {
+  @apply flex items-center gap-1.5 text-label-large text-on-surface-variant;
+}
+
+.diagram-row {
+  @apply flex w-full flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap;
+}
+
+// Like a row, but never wraps, so an arrow can't be left dangling at the end of a line.
+.diagram-flow {
+  @apply flex w-full flex-col items-center justify-center gap-3 sm:flex-row sm:items-stretch;
+
+  > .diagram-box {
+    @apply sm:min-w-0 sm:flex-1;
+  }
+
+  > .diagram-arrow,
+  > .diagram-plus {
+    @apply self-center;
+  }
+}
+
+.diagram-columns {
+  @apply grid w-full grid-cols-1 gap-4 sm:grid-cols-2;
+}
+
+.diagram-side {
+  @apply flex flex-col items-center gap-3 rounded-medium bg-surface p-4;
+}
+
+.diagram-side-title {
+  @apply flex items-center gap-1.5 text-title-small;
+
+  &.is-good {
+    @apply text-good;
+  }
+
+  &.is-bad {
+    @apply text-error;
+  }
+}
+
+.diagram-box {
+  @apply flex min-w-32 flex-col items-center gap-1.5 rounded-medium border border-outline-variant bg-surface px-4 py-3;
+
+  &.is-highlight {
+    @apply border-2 border-primary bg-primary-container text-on-primary-container;
+  }
+
+  &.is-good {
+    @apply border-2 border-good;
+  }
+
+  &.is-dashed {
+    @apply border-2 border-dashed border-outline;
+  }
+
+  &.is-wide {
+    @apply w-full;
+  }
+
+  // Colored by idea: blue signal, green computed, purple template.
+  &.is-signal {
+    @apply border-2 border-signal bg-signal-container;
+
+    .diagram-icon,
+    .diagram-value {
+      @apply text-signal;
+    }
+  }
+
+  &.is-computed {
+    @apply border-2 border-computed bg-computed-container;
+
+    .diagram-icon,
+    .diagram-value {
+      @apply text-computed;
+    }
+  }
+
+  &.is-template {
+    @apply border-2 border-template bg-template-container;
+
+    .diagram-icon,
+    .diagram-value {
+      @apply text-template;
+    }
+  }
+
+  &.is-async {
+    @apply border-2 border-async bg-async-container;
+
+    .diagram-icon,
+    .diagram-value {
+      @apply text-async;
+    }
+  }
+}
+
+.mat-icon.diagram-icon {
+  @apply h-8 w-8 text-[2rem] text-primary;
+}
+
+.diagram-label {
+  @apply text-label-medium text-on-surface-variant;
+}
+
+.diagram-value {
+  @apply font-mono text-headline-small font-semibold text-primary;
+}
+
+.diagram-code {
+  @apply font-mono text-body-medium wrap-break-word;
+}
+
+.diagram-chip {
+  @apply inline-flex items-center gap-1 rounded-small bg-surface-container-highest px-2.5 py-1 text-center font-mono text-body-medium;
+
+  &.is-highlight {
+    @apply bg-secondary-container text-on-secondary-container;
+  }
+
+  &.is-signal {
+    @apply bg-signal-container text-signal;
+  }
+
+  &.is-computed {
+    @apply bg-computed-container text-computed;
+  }
+
+  &.is-template {
+    @apply bg-template-container text-template;
+  }
+
+  &.is-async {
+    @apply bg-async-container text-async;
+  }
+
+  &.is-error {
+    @apply bg-error-container text-on-error-container;
+  }
+}
+
+.diagram-note {
+  @apply text-body-medium text-on-surface-variant;
+}
+
+// Small icons that sit inside text, titles and chips.
+.diagram-caption,
+.diagram-note,
+.diagram-side-title,
+.diagram-chip,
+.diagram-bubble {
+  .mat-icon {
+    @apply h-5 w-5 shrink-0 align-middle text-[1.25rem];
+  }
+}
+
+.diagram-arrow,
+.diagram-arrow-down,
+.diagram-arrow-right {
+  @apply block h-8 w-6 shrink-0 bg-primary;
+  mask: url($arrow-shape) center / contain no-repeat;
+}
+
+// Points down on phones (where flows stack) and right on wide screens.
+.diagram-arrow {
+  @apply sm:-rotate-90;
+}
+
+.diagram-arrow-right {
+  @apply h-6 w-5 -rotate-90;
+}
+
+.diagram-plus {
+  @apply text-headline-small text-on-surface-variant;
+}
+
+.diagram-bubble {
+  @apply flex items-center gap-1.5 rounded-large rounded-bl-none bg-primary px-3 py-1.5 text-label-large text-on-primary;
+}
+
+.diagram-steps {
+  @apply flex w-full flex-col gap-2 text-left;
+}
+
+.diagram-step {
+  @apply grid grid-cols-[1.5rem_1fr_auto] items-center gap-3 rounded-medium bg-surface px-3 py-2.5 text-body-medium;
+
+  > .mat-icon {
+    @apply text-primary;
+  }
+
+  &.is-reset {
+    @apply bg-error-container text-on-error-container;
+
+    > .mat-icon {
+      @apply text-on-error-container;
+    }
+  }
+}
+
+.diagram-grid {
+  @apply grid grid-cols-4 gap-2;
+}
+
+.diagram-cell {
+  @apply h-8 w-8 rounded-small bg-outline-variant;
+
+  &.is-lit {
+    @apply bg-template;
+  }
+
+  &.is-busy {
+    @apply bg-error;
+  }
+}
+
+.diagram-sheet {
+  @apply grid w-full max-w-md grid-cols-[2.5rem_1fr_1fr] overflow-hidden rounded-medium border border-outline-variant bg-surface font-mono text-body-medium;
+}
+
+.diagram-sheet-head {
+  @apply border-b border-outline-variant bg-surface-container-high py-1.5 text-label-large text-on-surface-variant;
+
+  & + & {
+    @apply border-l;
+  }
+}
+
+.diagram-sheet-row {
+  @apply flex items-center justify-center bg-surface-container-high text-label-large text-on-surface-variant;
+}
+
+.diagram-sheet-cell {
+  @apply flex flex-col items-center gap-1.5 border-l border-outline-variant px-2 py-3;
+
+  &.is-signal {
+    @apply bg-signal-container;
+
+    .diagram-value {
+      @apply text-signal;
+    }
+  }
+
+  &.is-computed {
+    @apply bg-computed-container;
+
+    .diagram-value {
+      @apply text-computed;
+    }
+  }
+}
+
+.diagram-stream {
+  @apply flex flex-wrap items-center justify-center gap-2;
+}
+
+.diagram-dot {
+  @apply flex h-11 w-11 items-center justify-center rounded-full bg-primary font-mono text-label-large text-on-primary;
+}

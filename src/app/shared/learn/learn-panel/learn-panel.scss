@@ -1,0 +1,240 @@
+@use 'mixins' as *;
+@use 'tailwind-theme';
+
+// The body scrolls, the footer stays put, so Next is always one click away.
+:host {
+  @apply flex min-h-0 w-full flex-1 flex-col;
+}
+
+.lesson-body {
+  @apply flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-4 pb-8 sm:px-6;
+}
+
+.lesson-footer {
+  @apply flex shrink-0 items-center justify-between gap-3 border-0 border-t border-solid border-outline-variant px-4 py-3 sm:px-6;
+}
+
+.lesson-next,
+.lesson-done {
+  @apply ml-auto;
+}
+
+.lesson-done {
+  @apply m-0 text-body-medium text-on-surface-variant;
+}
+
+.lesson-header {
+  @apply pb-4;
+}
+
+.lesson-intro {
+  @apply flex flex-col gap-1;
+}
+
+// Numbered circles joined by a line: done steps are filled, the current one is ringed.
+.step-path {
+  @apply mb-6 flex items-start gap-0 overflow-x-auto pt-2;
+}
+
+.step-option {
+  @apply relative flex min-w-20 flex-1 cursor-pointer flex-col items-center gap-1.5 border-0 bg-transparent p-0 text-on-surface-variant;
+  font: inherit;
+
+  // The line to the previous step.
+  & + &::before {
+    @include smooth(background-color);
+    @apply absolute top-4 right-1/2 left-[-50%] h-0.5 bg-outline-variant content-[''];
+  }
+
+  // Repeats the sibling selector so it is at least as specific as the grey line above.
+  & + &.is-done::before,
+  & + &.is-current::before {
+    @apply bg-primary;
+  }
+
+  &:focus-visible .step-number {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+}
+
+.step-number {
+  @include smooth(background-color, border-color, color, box-shadow);
+  @apply relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-solid border-outline-variant bg-surface-container-low text-label-large;
+
+  .is-done & {
+    @apply border-primary bg-primary text-on-primary;
+  }
+
+  .is-current & {
+    @apply border-primary text-primary;
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--mat-sys-primary) 18%, transparent);
+  }
+}
+
+// A little side padding, so neighbouring names never touch on a phone.
+.step-name {
+  @include smooth(color);
+  @apply px-1 text-center text-label-medium;
+
+  .is-current & {
+    @apply text-on-surface;
+  }
+}
+
+.lesson-step {
+  @apply m-0 text-label-large text-primary;
+}
+
+.lesson-title {
+  @apply m-0 text-headline-medium text-on-surface;
+}
+
+.lesson-summary {
+  @apply m-0 max-w-[60ch] text-body-large text-on-surface-variant;
+}
+
+.section {
+  @apply flex flex-col gap-5 pt-6;
+}
+
+.lesson-points {
+  @apply m-0 flex list-none flex-col gap-3 p-0;
+}
+
+.lesson-point {
+  @apply relative max-w-[68ch] pl-6 text-body-large;
+
+  &::before {
+    @apply absolute top-[0.55em] left-1 h-2 w-2 rounded-full bg-primary content-[''];
+  }
+}
+
+.try-steps {
+  @apply m-0 flex list-decimal flex-col gap-3 pl-6 text-body-large marker:font-bold marker:text-primary;
+}
+
+.try-step {
+  @apply max-w-[68ch] pl-1;
+}
+
+.compare {
+  @apply grid grid-cols-1 gap-3 sm:grid-cols-2;
+}
+
+.section-hint {
+  @apply m-0 text-body-medium text-on-surface-variant;
+}
+
+// The Interview tab: a header with the count and Open all, then one card per question.
+.interview-header {
+  @apply flex items-center gap-3 rounded-large bg-surface-container-low py-3 pr-2 pl-4;
+}
+
+.interview-icon {
+  @apply shrink-0 text-primary;
+}
+
+.interview-intro {
+  @apply flex min-w-0 flex-1 flex-col;
+}
+
+.interview-count {
+  @apply m-0 text-title-small text-on-surface;
+}
+
+.interview-hint {
+  @apply m-0 text-body-medium text-on-surface-variant;
+}
+
+.toggle-all {
+  @apply shrink-0;
+}
+
+// Separate cards instead of one joined block. The extra classes beat the accordion's square corners.
+.questions {
+  @apply flex flex-col gap-3;
+}
+
+// m-0: the list's gap does the spacing, so open cards don't get Material's extra margin too.
+.questions .question.mat-expansion-panel {
+  @apply m-0 rounded-large border border-solid border-outline-variant;
+  --mat-expansion-container-background-color: var(--mat-sys-surface-container-lowest);
+  --mat-expansion-container-elevation-shadow: none;
+  --mat-expansion-header-collapsed-state-height: auto;
+  --mat-expansion-header-expanded-state-height: auto;
+  @include smooth(border-color);
+
+  &.mat-expanded {
+    border-color: color-mix(in oklab, var(--mat-sys-primary) 45%, transparent);
+  }
+}
+
+// Same side padding as the answer below it, so everything lines up.
+.question-header.mat-expansion-panel-header {
+  @apply px-6 py-3.5;
+}
+
+// mr-4 keeps long questions clear of the open/close arrow.
+.question-title {
+  @apply m-0 mr-4 flex items-start gap-3 text-title-medium text-on-surface;
+}
+
+.question-number {
+  @include smooth(background-color, color);
+  @apply flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full bg-surface-container-high px-1.5 text-label-large text-on-surface-variant;
+
+  .mat-expanded & {
+    @apply bg-primary text-on-primary;
+  }
+}
+
+.question-text {
+  @apply pt-0.5;
+}
+
+// Indented to start under the question text, not under its number.
+.answer {
+  @apply flex flex-col gap-5 pb-2 sm:pl-10;
+}
+
+.answer-part {
+  @apply flex flex-col gap-2;
+}
+
+.answer-label {
+  @apply m-0 text-label-large text-on-surface-variant;
+}
+
+// The first thing to say out loud, set apart with a bar on its left.
+.answer-part.is-short {
+  @apply gap-1 rounded-r-medium border-0 border-l-4 border-solid border-primary bg-surface-container-low px-4 py-3;
+}
+
+.answer-text {
+  @apply m-0 max-w-[68ch] text-body-large text-on-surface;
+}
+
+.answer-points {
+  @apply m-0 flex list-disc flex-col gap-2 pl-6 text-body-large marker:text-primary;
+}
+
+.trap {
+  @apply flex items-start gap-3 rounded-medium bg-error-container px-4 py-3 text-on-error-container;
+
+  p {
+    @apply m-0;
+  }
+
+  // Without this, long text squeezes the icon to a sliver.
+  .mat-icon {
+    @apply shrink-0;
+  }
+}
+
+.trap-label {
+  @apply text-label-large;
+}
+
+.trap-text {
+  @apply max-w-[68ch] text-body-medium;
+}

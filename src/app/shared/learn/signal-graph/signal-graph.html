@@ -1,0 +1,103 @@
+<ul class="legend" aria-label="Kinds of box">
+  @for (kind of kinds(); track kind) {
+    <li class="legend-item" [attr.data-kind]="kind">
+      <mat-icon>{{ icons[kind] }}</mat-icon><span class="legend-name">{{ kind }}</span>
+    </li>
+  }
+</ul>
+
+<div #canvas class="canvas" [style.--columns]="size().columns" [style.--rows]="size().rows">
+  <svg
+    class="wires"
+    [attr.viewBox]="'0 0 ' + canvasSize().width + ' ' + canvasSize().height"
+    aria-hidden="true"
+  >
+    @for (wire of wires(); track wire.key) {
+      <path class="wire" [attr.d]="wire.path" />
+      @if (wire.lit) {
+        <path
+          class="wire-lit"
+          [attr.data-kind]="wire.from.kind"
+          [attr.d]="wire.path"
+          pathLength="1"
+          [style.animation-delay]="wire.delay"
+          animate.leave="leave-fade"
+        />
+      }
+    }
+  </svg>
+
+  @for (box of boxes(); track box.node.id) {
+    <button
+      type="button"
+      class="graph-node"
+      [attr.data-kind]="box.node.kind"
+      [class.is-lit]="box.lit"
+      [class.is-idle]="box.idle"
+      [class.is-quiet]="box.quiet"
+      [class.is-selected]="selectedId() === box.node.id"
+      [attr.aria-pressed]="selectedId() === box.node.id"
+      [style.grid-row]="box.node.row"
+      [style.grid-column]="box.node.column"
+      [style.--delay]="box.lit ? box.delay : '0s'"
+      (click)="toggleNode(box.node.id)"
+    >
+      <!-- A list of one: a new key makes a new glow, so it plays again on every click. -->
+      @for (key of box.lit ? [box.key] : []; track key) {
+        <span class="node-glow" aria-hidden="true"></span>
+      }
+      <span class="node-name"
+        ><mat-icon>{{ icons[box.node.kind] }}</mat-icon
+        ><span class="node-id">{{ box.node.id }}</span></span
+      >
+      <span
+        class="node-value"
+        [class.is-empty]="box.value === 'undefined'"
+        [appAnimateChange]="box.value"
+        >{{ box.value }}</span
+      >
+      @if (box.was !== undefined) {
+        <span class="node-was" animate.enter="enter-fade">was {{ box.was }}</span>
+      }
+    </button>
+  }
+</div>
+
+<div class="caption" aria-live="polite">
+  <div class="caption-body" [appAnimateChange]="selectedId() ?? story()?.action">
+    @if (selected(); as box) {
+      <div class="caption-node" [attr.data-kind]="box.node.kind">
+        <p class="caption-title">
+          <mat-icon>{{ icons[box.node.kind] }}</mat-icon>
+          <code class="caption-name">{{ box.node.id }}</code>
+          <span class="caption-kind">{{ box.node.kind }}</span>
+        </p>
+        <code class="caption-code">{{ box.node.code }}</code>
+        <p class="caption-note"><app-rich-text [text]="box.note" /></p>
+        <p class="caption-shows">
+          <mat-icon>desktop_windows</mat-icon>
+          @if (box.node.shows; as shows) {
+            On screen: {{ shows }}
+          } @else {
+            Not on screen. Other boxes read it.
+          }
+        </p>
+      </div>
+    } @else if (story(); as current) {
+      <p class="caption-action">
+        {{ current.action }} <code class="caption-handler">{{ current.handler }}</code>
+      </p>
+      <p class="caption-why">
+        <mat-icon>lightbulb</mat-icon><app-rich-text [text]="current.whyItMatters" />
+      </p>
+      <p class="caption-hint">
+        <mat-icon>touch_app</mat-icon>Tap a glowing box for its side of the story.
+      </p>
+    } @else {
+      <p class="caption-hint">
+        <mat-icon>touch_app</mat-icon>Click anything in the weather app and watch who reacts. Tap a
+        box to meet it.
+      </p>
+    }
+  </div>
+</div>
