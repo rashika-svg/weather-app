@@ -1,0 +1,314 @@
+@use 'sass:list';
+@use 'mixins' as *;
+@use 'tailwind-theme';
+@use 'variables' as *;
+
+// One line on a phone, much bigger on a desktop.
+$temperature-size: clamp(4.5rem, 14vw, 6.5rem);
+
+:host {
+  @apply flex min-h-0 flex-1 flex-col;
+}
+
+// Lesson | divider | workspace. On small screens the panes stack and the page scrolls instead.
+.tutorial {
+  @apply flex flex-col gap-3 px-3 pb-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(20rem,var(--lesson-width))_auto_minmax(0,1fr)] lg:gap-0 lg:px-4 lg:pb-4;
+  transition: --lesson-width var(--motion) var(--ease);
+
+  // While you drag, the pane must follow your hand at once.
+  &:has(> .is-dragging) {
+    transition: none;
+  }
+}
+
+.divider {
+  @apply hidden lg:flex;
+}
+
+// The widen button only makes sense when the panes sit side by side.
+.lesson-widen {
+  @apply max-lg:hidden;
+}
+
+// The workspace measures itself: the app and the graph sit side by side only when there is room.
+.workspace-pane {
+  container-type: inline-size;
+}
+
+.workspace {
+  @apply flex min-h-0 flex-1 flex-col lg:overflow-y-auto;
+}
+
+// shrink-0: when stacked, the app keeps its full height and the workspace scrolls instead.
+.preview {
+  @apply flex min-w-0 shrink-0 flex-col bg-surface-container-low;
+}
+
+.pane-hint {
+  @apply truncate pr-3 text-body-small text-on-surface-variant;
+}
+
+// The live app sits on its own stage, like a phone on a desk.
+.preview-stage {
+  @apply flex flex-1 justify-center p-4 sm:p-6;
+}
+
+@container (width >= 52rem) {
+  .workspace {
+    @apply grid grid-cols-[minmax(20rem,25rem)_minmax(0,1fr)] overflow-hidden;
+  }
+
+  .workspace.is-folded {
+    @apply grid-cols-[minmax(0,1fr)_auto];
+  }
+
+  .preview {
+    @apply min-h-0 border-0 border-r border-solid border-outline-variant;
+  }
+
+  .preview-stage {
+    @apply overflow-y-auto;
+  }
+}
+
+// The sky: one gradient whose two colors change with the weather (and fade, thanks to @property).
+@mixin sky($pair) {
+  --sky-top: #{list.nth($pair, 1)};
+  --sky-bottom: #{list.nth($pair, 2)};
+}
+
+.weather {
+  @include sky($sky-unknown);
+  @apply relative flex w-full max-w-104 flex-col gap-5 self-start overflow-hidden rounded-extra-large px-4 pt-4 pb-5 text-white sm:px-6 sm:pt-5 sm:pb-6;
+  background: linear-gradient(170deg, var(--sky-top), var(--sky-bottom));
+  box-shadow: var(--mat-sys-level2);
+  transition:
+    --sky-top calc(var(--motion) * 2.5) ease,
+    --sky-bottom calc(var(--motion) * 2.5) ease;
+
+  &[data-sky='clear'] {
+    @include sky($sky-clear);
+  }
+
+  &[data-sky='cloudy'] {
+    @include sky($sky-cloudy);
+  }
+
+  &[data-sky='fog'] {
+    @include sky($sky-fog);
+  }
+
+  &[data-sky='rain'] {
+    @include sky($sky-rain);
+  }
+
+  &[data-sky='snow'] {
+    @include sky($sky-snow);
+  }
+
+  &[data-sky='storm'] {
+    @include sky($sky-storm);
+  }
+
+  &[data-sky='night'] {
+    @include sky($sky-night);
+  }
+}
+
+.loading-bar {
+  @apply absolute inset-x-0 top-0;
+  --mat-progress-bar-active-indicator-color: white;
+  --mat-progress-bar-track-color: rgb(255 255 255 / 0.25);
+}
+
+.weather-bar {
+  @apply flex items-center justify-between gap-3;
+}
+
+.brand {
+  @apply m-0 flex items-center gap-2 text-title-medium text-white/90;
+}
+
+.weather-actions {
+  @apply flex items-center gap-1 sm:gap-2;
+}
+
+// Everything on the sky is white glass: see-through when idle, solid white when picked.
+%glass-button {
+  @include smooth(background-color, color, scale);
+  @apply cursor-pointer rounded-full border-0 bg-white/15 text-label-large text-white;
+  font-family: inherit;
+
+  &:hover {
+    @apply bg-white/25;
+  }
+
+  &:focus-visible {
+    @apply outline-2 outline-offset-2 outline-white;
+  }
+
+  // A small squeeze, so a press feels like a press.
+  &:active {
+    scale: 0.96;
+  }
+
+  // Dark text on the white pill that slides in underneath.
+  &.is-selected {
+    @apply bg-transparent text-neutral-900;
+  }
+}
+
+// The white pill under the picked option. --picked is its position, so changing it slides the pill.
+%sliding-pill {
+  @apply relative grid;
+
+  &::before {
+    @apply absolute bg-white content-[''];
+    translate: calc(var(--picked) * (100% + var(--gap)));
+    transition: translate var(--motion) var(--ease);
+  }
+}
+
+.unit-switch {
+  @extend %sliding-pill;
+  --gap: 0rem;
+  @apply grid-cols-2 rounded-full bg-white/15 p-0.5;
+
+  &::before {
+    @apply inset-y-0.5 left-0.5 rounded-full;
+    width: calc(50% - 0.125rem);
+  }
+}
+
+.unit-option {
+  @extend %glass-button;
+  @apply relative bg-transparent px-3 py-1.5;
+}
+
+.mat-mdc-icon-button.refresh {
+  @apply text-white;
+}
+
+.weather-now {
+  @apply flex items-center justify-between gap-4;
+}
+
+// Room for the whole reading, air quality included, so the card keeps its height while it loads.
+.reading {
+  @apply flex min-w-0 flex-col gap-1;
+  min-height: calc($temperature-size + 8.25rem);
+}
+
+.city-name {
+  @apply m-0 text-title-large text-white/90;
+}
+
+.temperature {
+  @apply m-0 leading-none font-light tracking-tight;
+  font-size: $temperature-size;
+}
+
+.temperature-unit {
+  @apply align-top text-[0.35em] font-normal text-white/80;
+}
+
+.condition {
+  @apply m-0 text-title-large;
+}
+
+.high-low {
+  @apply m-0 text-body-large text-white/80;
+}
+
+.mat-icon.weather-icon {
+  @apply h-auto w-auto shrink-0 text-[clamp(5rem,16vw,7.5rem)] leading-none text-white;
+  font-variation-settings: 'FILL' 1;
+  filter: drop-shadow(0 0.5rem 1rem rgb(0 0 0 / 0.25));
+}
+
+.error-text {
+  @apply m-0 mt-2 max-w-sm text-body-large text-white/90;
+}
+
+.retry {
+  @extend %glass-button;
+  @apply mt-3 self-start px-5 py-2;
+}
+
+.skeleton {
+  @apply flex flex-col gap-3 py-2;
+
+  span {
+    @apply block animate-pulse rounded-large bg-white/20;
+  }
+}
+
+.skeleton-temperature {
+  @apply h-20 w-36 sm:h-24 sm:w-44;
+}
+
+.skeleton-line {
+  @apply h-5 w-32;
+}
+
+// Also used for the empty space while it loads, so both have the same height.
+.forecast {
+  @apply flex min-h-49 flex-col gap-3 rounded-extra-large bg-black/20 p-2 sm:min-h-56 sm:p-3;
+}
+
+.forecast-space {
+  @apply animate-pulse;
+}
+
+.forecast-days {
+  @extend %sliding-pill;
+  --gap: 0.25rem;
+  @apply grid-cols-5 gap-(--gap);
+
+  &::before {
+    @apply inset-y-0 left-0 rounded-large;
+    width: calc((100% - 4 * var(--gap)) / 5);
+  }
+}
+
+.forecast-day {
+  @extend %glass-button;
+  @apply relative flex flex-col items-center gap-1 rounded-large bg-transparent px-1 py-3;
+
+  .mat-icon {
+    @apply h-7 w-7 text-[1.75rem];
+    font-variation-settings: 'FILL' 1;
+  }
+}
+
+.day-name {
+  @apply text-label-large;
+}
+
+// One above the other, so they take the same space in °C and °F.
+.day-temperatures {
+  @apply flex flex-col items-center text-title-small;
+}
+
+.day-min {
+  @apply font-normal opacity-70;
+}
+
+.day-rain {
+  @apply flex items-center gap-0.5 text-label-medium opacity-80;
+
+  .mat-icon {
+    @apply h-3.5 w-3.5 text-[0.875rem];
+  }
+}
+
+.day-detail {
+  @apply m-0 px-2 pb-1 text-body-medium text-white/90;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton span,
+  .forecast-space {
+    @apply animate-none;
+  }
+}

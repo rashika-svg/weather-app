@@ -1,0 +1,22 @@
+@use 'mixins' as *;
+@use 'tailwind-theme';
+
+// The gap between the panes is the handle. touch-none lets fingers drag it too.
+:host {
+  @apply flex w-4 cursor-col-resize touch-none items-center justify-center outline-none select-none;
+}
+
+// A small pill, like Material 3's pane drag handle. It grows while you use it.
+.grip {
+  @include smooth(height, background-color);
+  @apply h-12 w-1 rounded-full bg-outline-variant;
+}
+
+:host(:hover) .grip,
+:host(.is-dragging) .grip {
+  @apply h-16 bg-outline;
+}
+
+:host(:focus-visible) .grip {
+  @apply h-16 bg-primary;
+}

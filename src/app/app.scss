@@ -1,0 +1,39 @@
+@use 'tailwind-theme';
+
+// On big screens the app fills the window exactly, and each pane scrolls on its own.
+:host {
+  @apply flex min-h-dvh flex-col lg:h-dvh;
+}
+
+.top-bar {
+  @apply flex h-16 shrink-0 items-center gap-4 px-4 lg:px-6;
+}
+
+.brand {
+  @apply flex items-center gap-3;
+}
+
+.brand-mark {
+  @apply flex h-9 w-9 items-center justify-center rounded-medium bg-primary text-on-primary;
+
+  .mat-icon {
+    @apply h-5 w-5 text-[1.25rem];
+  }
+}
+
+.brand-name {
+  @apply text-title-large text-on-surface;
+}
+
+.course-name {
+  @apply hidden border-0 border-l border-solid border-outline-variant pl-4 text-body-large text-on-surface-variant md:block;
+}
+
+// Pushed to the far right of the bar.
+app-theme-toggle {
+  @apply ml-auto;
+}
+
+.page {
+  @apply flex min-h-0 flex-1 flex-col;
+}

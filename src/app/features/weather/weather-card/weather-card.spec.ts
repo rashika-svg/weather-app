@@ -1,0 +1,423 @@
+import { HttpTestingController } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { Title } from '@angular/platform-browser';
+import { vi } from 'vitest';
+import { PageTransition } from '../../../core/page-transition/page-transition';
+import { CitySearch } from '../city-search/city-search';
+import { DEFAULT_CITY } from '../constants/default-city';
+import { City } from '../models/city';
+import { CurrentPlace } from '../services/current-place';
+import { WeatherCard } from './weather-card';
+
+const FORECAST_API = 'https://api.open-meteo.com/v1/forecast';
+const GEOCODING_API = 'https://photon.komoot.io/api/';
+const AIR_API = 'https://air-quality-api.open-meteo.com/v1/air-quality';
+
+const createAir = (usAqi: number) => ({ current: { us_aqi: usAqi } });
+
+// Real time, not fake timers: just past the 300 ms debounce.
+const pauseTyping = () => new Promise((resolve) => setTimeout(resolve, 350));
+
+function createForecast(celsius: number) {
+  return {
+    current: { temperature_2m: celsius, weather_code: 3, is_day: 1 },
+    daily: {
+      time: ['2026-11-27', '2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01'],
+      weather_code: [3, 61, 0, 3, 71],
+      temperature_2m_max: [15, 12, 18, 11, 2],
+      temperature_2m_min: [9, 7, 10, 6, -1],
+      precipitation_probability_max: [10, 80, 0, 20, 60],
+    },
+  };
+}
+
+describe('WeatherCard', () => {
+  let fixture: ComponentFixture<WeatherCard>;
+  let card: HTMLElement;
+  let http: HttpTestingController;
+
+  const getText = (selector: string) => card.querySelector(selector)?.textContent ?? '';
+
+  // Finds a box in the signal graph by its name.
+  const getGraphNode = (name: string) =>
+    [...card.querySelectorAll('.graph-node')].find(
+      (node) => node.querySelector('.node-id')?.textContent?.trim() === name,
+    );
+  const getNodeValue = (name: string) =>
+    getGraphNode(name)?.querySelector('.node-value')?.textContent?.trim();
+
+  // whenStable() waits for unanswered requests, so tick() runs effects and change detection right away.
+  const updateView = () => TestBed.tick();
+
+  // Plays the user picking a suggestion from the search.
+  async function pickPlace(place: City) {
+    const search = fixture.debugElement.query(By.directive(CitySearch))
+      .componentInstance as CitySearch;
+    search.picked.emit(place);
+    updateView();
+  }
+
+  async function clickElementByText(selector: string, label: string) {
+    [...card.querySelectorAll<HTMLElement>(selector)]
+      .find((el) => el.textContent?.includes(label))!
+      .click();
+    updateView();
+  }
+
+  // Plays the part of Open-Meteo: answers the one request that should be waiting.
+  async function answerForecast(body: object, latitude?: number) {
+    updateView();
+    const request = http.expectOne((req) => req.url.startsWith(FORECAST_API));
+    if (latitude !== undefined) {
+      expect(request.request.url).toContain(`latitude=${latitude}`);
+    }
+    request.flush(body);
+    answerAir();
+    await fixture.whenStable();
+  }
+
+  // Air quality loads next to every forecast, so most tests answer it quietly.
+  function answerAir(body: object = createAir(42), init?: { status: number; statusText: string }) {
+    http
+      .match((req) => req.url.startsWith(AIR_API))
+      .forEach((request) => request.flush(body, init));
+  }
+
+  async function rejectForecast(reason: string) {
+    updateView();
+    http
+      .expectOne((req) => req.url.startsWith(FORECAST_API))
+      .flush({ error: true, reason }, { status: 400, statusText: 'Bad Request' });
+    answerAir({ error: true, reason }, { status: 400, statusText: 'Bad Request' });
+    await fixture.whenStable();
+  }
+
+  // The browser's answer to "where am I?", given by each test when it is ready.
+  let foundYou: (place: City) => void;
+
+  async function setLocation(place: City) {
+    foundYou(place);
+    await new Promise((resolve) => setTimeout(resolve));
+    updateView();
+  }
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: CurrentPlace,
+          useValue: { getCurrentCity: () => new Promise<City>((resolve) => (foundYou = resolve)) },
+        },
+      ],
+    });
+    fixture = TestBed.createComponent(WeatherCard);
+    card = fixture.nativeElement;
+    http = TestBed.inject(HttpTestingController);
+    updateView();
+  });
+
+  afterEach(() => http.verify());
+
+  describe('finding where you are', () => {
+    it('says it is looking, and asks for no weather yet', () => {
+      expect(getText('.city-name')).toContain('Finding you…');
+      expect(card.querySelector('.skeleton')).not.toBeNull();
+      expect(getNodeValue('here')).toBe('loading');
+      expect(getNodeValue('city')).toBe('undefined');
+      http.expectNone((req) => req.url.startsWith(FORECAST_API));
+    });
+
+    it('shows the weather where you are', async () => {
+      await setLocation({ name: 'Your location', latitude: 12.97, longitude: 77.59 });
+      await answerForecast(createForecast(27), 12.97);
+      expect(getText('.city-name')).toContain('Your location');
+      expect(getText('.temperature')).toContain('27°C');
+      expect(TestBed.inject(Title).getTitle()).toBe('Your location · Weather App');
+    });
+  });
+
+  describe('while the first forecast loads', () => {
+    beforeEach(() => setLocation(DEFAULT_CITY));
+
+    it('asks for the weather and the air quality side by side', async () => {
+      updateView();
+      const forecast = http.expectOne((req) => req.url.startsWith(FORECAST_API));
+      const air = http.expectOne((req) => req.url.startsWith(AIR_API));
+      expect(air.request.url).toContain('latitude=51.51');
+      air.flush(createAir(130));
+      forecast.flush(createForecast(14));
+      await fixture.whenStable();
+      expect(getText('app-air-badge')).toContain('Unhealthy for sensitive groups');
+    });
+
+    it('shows the city and a loading placeholder', async () => {
+      expect(getText('.city-name')).toContain('London');
+      expect(card.querySelector('.skeleton')).not.toBeNull();
+      expect(card.querySelector('mat-progress-bar')).not.toBeNull();
+      await answerForecast(createForecast(14));
+    });
+
+    it("saves the forecast's space, so the card does not jump when it lands", async () => {
+      expect(card.querySelector('.forecast-space')).not.toBeNull();
+      await answerForecast(createForecast(14));
+      expect(card.querySelector('.forecast-space')).toBeNull();
+    });
+  });
+
+  describe('with London loaded', () => {
+    beforeEach(async () => {
+      await setLocation(DEFAULT_CITY);
+      await answerForecast(createForecast(14), 51.51);
+    });
+
+    it('shows the temperature in °C', () => {
+      expect(getText('.temperature')).toContain('14°C');
+      expect(card.querySelector('.skeleton')).toBeNull();
+      expect(card.querySelector('mat-progress-bar')).toBeNull();
+    });
+
+    it('shows the air quality next to the weather', () => {
+      expect(getText('app-air-badge')).toContain('AQI 42');
+      expect(getText('app-air-badge')).toContain('Good');
+      expect(getNodeValue('air')).toBe('42');
+      expect(getNodeValue('airQuality')).toBe('42 · Good');
+    });
+
+    it('shows the condition as a tooltip', () => {
+      expect(card.querySelector<HTMLElement>('.reading')?.title).toBe('Cloudy');
+    });
+
+    it('paints a sky that matches the weather', () => {
+      expect(card.querySelector('.weather')?.getAttribute('data-sky')).toBe('cloudy');
+    });
+
+    it("shows today's high and low", () => {
+      expect(getText('.high-low')).toContain('15°');
+      expect(getText('.high-low')).toContain('9°');
+    });
+
+    describe('the tutorial layout', () => {
+      const getTutorial = () => card.querySelector<HTMLElement>('.tutorial')!;
+      const getLessonWidth = () => getTutorial().style.getPropertyValue('--lesson-width');
+      const clickElement = (selector: string) => {
+        card.querySelector<HTMLElement>(selector)!.click();
+        updateView();
+      };
+
+      it('shows the lesson beside the live app, with no drawer to open', () => {
+        expect(card.querySelector('.lesson-pane app-learn-panel')).not.toBeNull();
+        expect(card.querySelector('.workspace .weather')).not.toBeNull();
+        expect(card.querySelector('mat-sidenav')).toBeNull();
+      });
+
+      it('widens the lesson, and narrows it again', () => {
+        expect(getLessonWidth()).toBe('34%');
+        clickElement('.lesson-widen');
+        expect(getLessonWidth()).toBe('58%');
+        expect(card.querySelector('.lesson-widen')?.getAttribute('aria-label')).toBe(
+          'Narrow the lesson',
+        );
+        clickElement('.lesson-widen');
+        expect(getLessonWidth()).toBe('34%');
+      });
+
+      it('resizes the lesson with the divider', () => {
+        const divider = card.querySelector('app-split-divider')!;
+        divider.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+        updateView();
+        expect(getLessonWidth()).toBe('39%');
+      });
+
+      it('folds Under the hood into a slim rail, and back', () => {
+        const playTransition = vi.spyOn(TestBed.inject(PageTransition), 'playTransition');
+        clickElement('.lab-fold');
+        expect(playTransition).toHaveBeenCalledWith('lab', expect.any(Function));
+        expect(card.querySelector('.lab')?.classList).toContain('is-folded');
+        expect(card.querySelector('app-signal-graph')).toBeNull();
+        clickElement('.lab-rail');
+        expect(card.querySelector('.lab')?.classList).not.toContain('is-folded');
+        expect(card.querySelector('app-signal-graph')).not.toBeNull();
+      });
+    });
+
+    it('shows a 5-day forecast with today picked', () => {
+      expect(card.querySelectorAll('.forecast-day')).toHaveLength(5);
+      expect(getText('.forecast-day.is-selected')).toContain('Today');
+    });
+
+    it('writes the city into the browser tab title with an effect', () => {
+      expect(TestBed.inject(Title).getTitle()).toBe('London · Weather App');
+    });
+
+    it('shows the lesson without any extra clicks', () => {
+      expect(getText('app-learn-panel .lesson-title')).toContain('Components');
+    });
+
+    it('shows the signal graph first, and the story on a second tab', () => {
+      const labTabs = [...card.querySelectorAll('.lab-tabs [role="tab"]')].map((tab) =>
+        tab.textContent?.trim(),
+      );
+      expect(labTabs).toEqual(['Signal graph', 'What just happened']);
+      expect(card.querySelector('app-signal-graph')).not.toBeNull();
+    });
+
+    it('draws the signal graph with live values', () => {
+      expect(getNodeValue('city')).toBe('London');
+      expect(getNodeValue('temperature')).toBe('14');
+      expect(getNodeValue('forecast')).toBe('resolved');
+      expect(getText('.caption-hint')).toContain('Click anything');
+    });
+
+    describe('°C / °F toggle', () => {
+      const clickToggle = () => clickElementByText('.unit-option', '°F');
+
+      it('shows °F, then °C again', async () => {
+        await clickToggle();
+        expect(getText('.temperature')).toContain('57°F');
+        expect(getText('.unit-option.is-selected')).toContain('°F');
+        await clickElementByText('.unit-option', '°C');
+        expect(getText('.temperature')).toContain('14°C');
+      });
+
+      it('lights up the boxes that reacted', async () => {
+        await clickToggle();
+        expect(getText('.caption-handler')).toBe('toggleUnit()');
+        expect(getGraphNode('temperature')?.classList).toContain('is-lit');
+        expect(getGraphNode('temperature')?.querySelector('.node-was')?.textContent).toContain(
+          'was 14',
+        );
+        expect(getGraphNode('forecast')?.classList).toContain('is-idle');
+        expect(getGraphNode('city')?.classList).toContain('is-quiet');
+      });
+
+      it('tells the same story on the "What just happened" tab', async () => {
+        await clickToggle();
+        await clickElementByText('.lab-tabs [role="tab"]', 'What just happened');
+        await fixture.whenStable();
+        expect(getText('app-what-happened .story-handler')).toBe('toggleUnit()');
+        expect(getText('app-what-happened')).toContain('14 → 57');
+        expect(getText('app-what-happened .usage-place')).toContain('the big number');
+      });
+
+      it('never makes a network request', async () => {
+        await clickToggle();
+        http.expectNone((req) => req.url.startsWith(FORECAST_API));
+      });
+
+      it('updates the values in the graph', async () => {
+        await clickToggle();
+        expect(getNodeValue('unit')).toBe('°F');
+        expect(getNodeValue('temperature')).toBe('57');
+        expect(getNodeValue('forecast')).toBe('resolved');
+      });
+    });
+
+    describe('picking another city', () => {
+      beforeEach(() => pickPlace({ name: 'Paris', latitude: 48.85, longitude: 2.35 }));
+
+      it('fetches the new city and shows loading until it lands', async () => {
+        expect(getText('.city-name')).toContain('Paris');
+        expect(card.querySelector('.skeleton')).not.toBeNull();
+        expect(getNodeValue('forecast')).toBe('loading');
+        expect(getNodeValue('temperature')).toBe('undefined');
+        await answerForecast(createForecast(18), 48.85);
+        expect(getText('.temperature')).toContain('18°C');
+        expect(getNodeValue('forecast')).toBe('resolved');
+        expect(getNodeValue('title')).toBe('Paris · Weather App');
+        expect(TestBed.inject(Title).getTitle()).toBe('Paris · Weather App');
+      });
+    });
+
+    describe('picking a day (linkedSignal)', () => {
+      it('selects the day, then resets to today when the city changes', async () => {
+        await clickElementByText('.forecast-day', 'Sun');
+        expect(getText('.forecast-day.is-selected')).toContain('Sun');
+        // The white pill slides to this position.
+        const days = card.querySelector<HTMLElement>('.forecast-days')!;
+        expect(days.style.getPropertyValue('--picked')).toBe('2');
+        expect(getText('.day-detail')).toContain('Clear');
+        expect(getNodeValue('forecastDay')).toBe('Sun 18°');
+        await pickPlace({ name: 'Tokyo', latitude: 35.68, longitude: 139.69 });
+        await answerForecast(createForecast(9), 35.68);
+        expect(getText('.forecast-day.is-selected')).toContain('Today');
+      });
+    });
+
+    describe('refreshing', () => {
+      it('keeps the old numbers on screen while reloading', async () => {
+        await clickElementByText('.refresh', 'refresh');
+        expect(getText('.temperature')).toContain('14°C');
+        expect(card.querySelector('mat-progress-bar')).not.toBeNull();
+        expect(getNodeValue('forecast')).toBe('reloading');
+        await answerForecast(createForecast(15));
+        expect(getText('.temperature')).toContain('15°C');
+      });
+    });
+
+    describe('searching for a place', () => {
+      async function typeQuery(text: string) {
+        const input = card.querySelector<HTMLInputElement>('app-city-search input')!;
+        input.focus();
+        input.value = text;
+        input.dispatchEvent(new Event('input'));
+        updateView();
+      }
+
+      it('waits for you to stop typing, then asks the geocoder once', async () => {
+        await typeQuery('Berl');
+        expect(getNodeValue('query')).toBe('"Berl"');
+        expect(getNodeValue('searchTerm')).toBe('loading');
+        http.expectNone((req) => req.url.startsWith(GEOCODING_API));
+        await pauseTyping();
+        updateView();
+        const request = http.expectOne((req) => req.url.startsWith(GEOCODING_API));
+        expect(request.request.url).toContain('q=Berl');
+        request.flush({
+          features: [{ geometry: { coordinates: [13.41, 52.52] }, properties: { name: 'Berlin' } }],
+        });
+        await fixture.whenStable();
+        expect(getNodeValue('places')).toBe('1 place');
+        expect(getText('.caption-action')).toContain('You typed "Berl"');
+      });
+
+      it('does not ask anything for a single letter', async () => {
+        await typeQuery('B');
+        await pauseTyping();
+        updateView();
+        http.expectNone((req) => req.url.startsWith(GEOCODING_API));
+        expect(getNodeValue('places')).toBe('idle');
+      });
+
+      it('shows the weather for the place you pick', async () => {
+        await pickPlace({ name: 'Berlin', latitude: 52.52, longitude: 13.41 });
+        await answerForecast(createForecast(5), 52.52);
+        expect(getText('.city-name')).toContain('Berlin');
+        expect(getText('.temperature')).toContain('5°C');
+        expect(getText('.caption-action')).toContain('You picked Berlin');
+      });
+    });
+
+    describe('a city the API rejects', () => {
+      beforeEach(async () => {
+        await pickPlace({ name: 'Atlantis', latitude: 999, longitude: 0 });
+        await rejectForecast('Latitude must be in range of -90 to 90°.');
+      });
+
+      it('shows the error instead of crashing', () => {
+        expect(card.querySelector('.weather')?.getAttribute('data-sky')).toBe('unknown');
+        expect(getText('.error-text')).toContain('Latitude must be in range');
+        expect(getNodeValue('errorMessage')).toContain('Latitude must be in range');
+        expect(card.querySelector('.temperature')).toBeNull();
+        expect(card.querySelectorAll('.forecast-day')).toHaveLength(0);
+        expect(card.querySelector('.forecast-space')).toBeNull();
+      });
+
+      it('tries again on Retry', async () => {
+        await clickElementByText('.retry', 'Retry');
+        await answerForecast(createForecast(20));
+        expect(getText('.temperature')).toContain('20°C');
+      });
+    });
+  });
+});

@@ -1,0 +1,9 @@
+@if (title(); as name) {
+  <p class="code-title">
+    <mat-icon>{{ icon() }}</mat-icon>{{ name }}
+  </p>
+}
+<!-- Kept on one line: any space here would show up inside the code. -->
+<pre
+  class="code"
+><code>@for (token of tokens(); track $index) {<span [class]="token.kind ? 'tok-' + token.kind : null">{{ token.text }}</span>}</code></pre>

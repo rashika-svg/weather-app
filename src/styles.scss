@@ -1,0 +1,88 @@
+@use '@angular/material' as mat;
+@use 'variables' as *;
+@use 'functions' as *;
+@use 'tailwind-theme';
+@use 'illustrations';
+@use 'motion';
+@use 'panes';
+
+html {
+  color-scheme: light dark;
+  font-size: fluid($font-size-mobile, $font-size-5k);
+  // Keeps room for the scrollbar, so the page never jumps sideways when it appears.
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--mat-sys-outline-variant) transparent;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: $primary-palette,
+        tertiary: $tertiary-palette,
+      ),
+      typography: (
+        plain-family: $font-family,
+        brand-family: $font-family,
+      ),
+      density: 0,
+    )
+  );
+
+  // The theme toggle sets data-mode. Every colour uses light-dark(), so this one property flips them all.
+  &[data-mode='light'] {
+    color-scheme: light;
+  }
+
+  &[data-mode='dark'] {
+    color-scheme: dark;
+  }
+}
+
+:root {
+  --good-color: #{themed($good-color)};
+  --signal: #{themed($signal-color)};
+  --signal-container: #{themed($signal-container)};
+  --computed: #{themed($computed-color)};
+  --computed-container: #{themed($computed-container)};
+  --async: #{themed($async-color)};
+  --async-container: #{themed($async-container)};
+  --template: #{themed($template-color)};
+  --template-container: #{themed($template-container)};
+  --insight: #{themed($insight-color)};
+  --insight-container: #{themed($insight-container)};
+  --code-font: #{$code-font-family};
+}
+
+// The page is the slightly darker surface, so the white panes on top of it stand out.
+body {
+  @apply m-0 bg-surface-container text-body-large text-on-surface;
+  font-family: $font-family;
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+// Material fades disabled options to 38%, but "Searching…" and "No places" are messages to read.
+.mat-mdc-option.mdc-list-item--disabled.place-status .mdc-list-item__primary-text {
+  opacity: 1;
+}
+
+// Registered as a percentage, so the lesson pane can glide to its new width.
+@property --lesson-width {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 34%;
+}
+
+// Registered as colors, so the sky can fade smoothly from one weather to the next.
+@property --sky-top {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #434b57;
+}
+
+@property --sky-bottom {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #646d7a;
+}

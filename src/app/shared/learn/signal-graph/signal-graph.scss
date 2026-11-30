@@ -1,0 +1,263 @@
+@use 'tailwind-theme';
+
+// The graph measures its own width, so the boxes can tighten up when the pane is narrow.
+:host {
+  @apply flex flex-col gap-3;
+  container-type: inline-size;
+}
+
+// Each kind brings its color pair: blue signals, orange resources, green computeds, purple effects.
+[data-kind] {
+  --kind: var(--signal);
+  --kind-container: var(--signal-container);
+}
+
+[data-kind='resource'] {
+  --kind: var(--async);
+  --kind-container: var(--async-container);
+}
+
+[data-kind='computed'] {
+  --kind: var(--computed);
+  --kind-container: var(--computed-container);
+}
+
+[data-kind='effect'] {
+  --kind: var(--template);
+  --kind-container: var(--template-container);
+}
+
+.legend {
+  @apply m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0;
+}
+
+.legend-item {
+  @apply flex items-center gap-1 font-mono text-label-medium text-(--kind);
+
+  .mat-icon {
+    @apply h-4 w-4 text-[1rem];
+  }
+}
+
+// A grid of equal cells on dotted paper. The SVG behind it uses the same grid, 100 units per cell.
+.canvas {
+  @apply relative grid overflow-hidden rounded-extra-large border border-solid border-outline-variant bg-surface-container-lowest;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), 6.25rem);
+  background-image: radial-gradient(var(--mat-sys-outline-variant) 0.0625rem, transparent 0.09rem);
+  background-size: 1.25rem 1.25rem;
+
+  @media (min-width: 640px) {
+    grid-template-rows: repeat(var(--rows), 7.5rem);
+  }
+}
+
+.wires {
+  @apply pointer-events-none absolute inset-0 h-full w-full;
+}
+
+.wire,
+.wire-lit {
+  fill: none;
+}
+
+.wire {
+  stroke: var(--mat-sys-outline-variant);
+  stroke-width: 1.5;
+}
+
+// pathLength="1" makes the whole wire one dash long, so sliding the dash in draws it from source to target.
+.wire-lit {
+  stroke: var(--kind);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 0.3s ease-in forwards;
+}
+
+.graph-node {
+  @apply relative flex w-[calc(100%-0.5rem)] max-w-48 min-w-0 cursor-pointer flex-col items-start gap-0.5 self-center justify-self-center rounded-large border border-solid px-2 py-2 text-left text-on-surface sm:w-[calc(100%-1.25rem)] sm:px-3;
+  font: inherit;
+  border-color: color-mix(in oklab, var(--kind) 30%, transparent);
+  // Resting boxes get only a hint of their colour, so the ones a click lights up stand out.
+  background: color-mix(
+    in oklab,
+    var(--kind-container) 35%,
+    var(--mat-sys-surface-container-lowest)
+  );
+  // --delay makes a lit box change colour when the click reaches it, one hop at a time.
+  transition:
+    background-color var(--motion) var(--ease) var(--delay),
+    border-color var(--motion) var(--ease) var(--delay),
+    box-shadow var(--motion) var(--ease) var(--delay),
+    opacity var(--motion) var(--ease),
+    scale var(--motion-fast) var(--ease);
+
+  &:hover {
+    border-color: var(--kind);
+  }
+
+  &:active {
+    scale: 0.96;
+  }
+
+  &:focus-visible {
+    @apply outline-2 outline-offset-2 outline-(--kind);
+  }
+
+  &.is-lit {
+    background: var(--kind-container);
+    border-color: var(--kind);
+    box-shadow: 0 0 0 0.1875rem color-mix(in oklab, var(--kind) 25%, transparent);
+  }
+
+  &.is-idle {
+    @apply border-dashed;
+  }
+
+  &.is-quiet {
+    @apply opacity-45;
+  }
+
+  &.is-selected {
+    @apply outline-2 outline-offset-2 outline-on-surface;
+  }
+}
+
+// A ring that spreads out from a lit box and fades away.
+.node-glow {
+  @apply pointer-events-none absolute -inset-px rounded-[inherit];
+  animation: glow 0.7s ease-out var(--delay) both;
+}
+
+.node-name {
+  @apply flex max-w-full items-center gap-1 font-mono text-label-small text-(--kind) sm:text-label-medium;
+
+  .mat-icon {
+    @apply hidden h-4 w-4 shrink-0 text-[1rem] sm:inline-block;
+  }
+}
+
+.node-id {
+  @apply truncate;
+}
+
+// In a narrow graph the names need the room more than the little icons do.
+@container (width < 36rem) {
+  .graph-node {
+    @apply px-2;
+  }
+
+  .node-name .mat-icon {
+    @apply hidden;
+  }
+}
+
+.node-value {
+  @apply w-full truncate font-mono text-title-small font-semibold;
+
+  &.is-empty {
+    @apply font-normal text-on-surface-variant;
+  }
+}
+
+.node-was {
+  @apply w-full truncate text-label-small text-on-surface-variant;
+}
+
+.caption {
+  @apply flex min-h-32 flex-col justify-center rounded-extra-large bg-surface-container p-4 sm:p-5;
+}
+
+// The text changes inside the box, so the box itself never blinks.
+.caption-body {
+  @apply flex flex-col gap-2;
+}
+
+.caption-action {
+  @apply m-0 flex flex-wrap items-baseline gap-x-2 text-title-medium text-on-surface;
+}
+
+.caption-handler {
+  @apply font-mono text-body-medium text-on-surface-variant;
+}
+
+.caption-why {
+  @apply m-0 flex max-w-[68ch] items-start gap-2 text-body-medium text-on-surface;
+
+  .mat-icon {
+    @apply h-5 w-5 shrink-0 text-[1.25rem] text-insight;
+  }
+}
+
+.caption-hint {
+  @apply m-0 flex items-center gap-2 text-body-medium text-on-surface-variant;
+
+  .mat-icon {
+    @apply h-5 w-5 shrink-0 text-[1.25rem] text-primary;
+  }
+}
+
+.caption-node {
+  @apply flex flex-col items-start gap-2 border-0 border-l-4 border-solid border-(--kind) pl-3;
+}
+
+.caption-title {
+  @apply m-0 flex items-center gap-2 text-(--kind);
+}
+
+.caption-name {
+  @apply font-mono text-title-medium;
+}
+
+.caption-kind {
+  @apply text-label-large;
+}
+
+.caption-code {
+  @apply max-w-full overflow-x-auto rounded-small bg-on-surface/[0.07] px-2 py-1 font-mono text-body-small whitespace-nowrap text-on-surface;
+}
+
+.caption-note {
+  @apply m-0 max-w-[68ch] text-body-medium text-on-surface;
+}
+
+.caption-shows {
+  @apply m-0 flex items-center gap-1.5 text-label-large text-on-surface-variant;
+
+  .mat-icon {
+    @apply h-4 w-4 text-[1rem];
+  }
+}
+
+@keyframes glow {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--kind) 55%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 0.9rem transparent;
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graph-node {
+    transition-delay: 0s;
+  }
+
+  .node-glow {
+    animation: none;
+  }
+
+  .wire-lit {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

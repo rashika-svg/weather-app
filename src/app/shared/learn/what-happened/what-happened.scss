@@ -1,0 +1,138 @@
+@use 'tailwind-theme';
+
+:host {
+  @apply block w-full;
+}
+
+// Same color per kind as the signal graph: blue signals, orange resources, green computeds, purple effects.
+[data-kind] {
+  --kind: var(--signal);
+}
+
+[data-kind='resource'] {
+  --kind: var(--async);
+}
+
+[data-kind='computed'] {
+  --kind: var(--computed);
+}
+
+[data-kind='effect'] {
+  --kind: var(--template);
+}
+
+.story {
+  @apply flex flex-col gap-4 rounded-extra-large bg-surface-container-low p-5 sm:p-6;
+}
+
+.story-action {
+  @apply m-0 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-title-large text-on-surface;
+}
+
+.story-handler {
+  @apply font-mono text-body-medium text-on-surface-variant;
+}
+
+// A timeline: one dot per value, colored by its kind.
+.story-changes {
+  @apply relative m-0 flex list-none flex-col gap-4 p-0;
+
+  &::before {
+    @apply absolute top-2 bottom-2 left-1.25 w-px bg-outline-variant content-[''];
+  }
+}
+
+.story-change {
+  @apply relative grid grid-cols-[0.625rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5;
+}
+
+.change-dot {
+  @apply h-2.5 w-2.5 self-center rounded-full border-2 border-solid border-outline bg-surface-container-low;
+
+  .is-changed & {
+    @apply border-(--kind) bg-(--kind);
+    animation: pulse calc(var(--motion) * 2) ease-out;
+  }
+}
+
+.change-title {
+  @apply flex min-w-0 flex-wrap items-baseline gap-x-2;
+}
+
+.change-name {
+  @apply font-mono text-title-small text-on-surface-variant;
+
+  .is-changed & {
+    @apply text-on-surface;
+  }
+}
+
+.change-kind {
+  @apply text-label-medium text-on-surface-variant;
+
+  .is-changed & {
+    @apply text-(--kind);
+  }
+}
+
+.change-value {
+  @apply max-w-60 truncate font-mono sm:max-w-96 text-title-small text-on-surface-variant;
+
+  .is-changed & {
+    @apply font-semibold text-(--kind);
+  }
+}
+
+.change-note {
+  @apply col-start-2 col-end-4 text-body-medium text-on-surface-variant;
+
+  .story-change:not(.is-changed) & {
+    @apply opacity-70;
+  }
+}
+
+.story-why {
+  @apply m-0 flex items-start gap-2 border-0 border-t border-solid border-outline-variant pt-4 text-body-medium text-on-surface;
+
+  .mat-icon {
+    @apply h-5 w-5 shrink-0 text-[1.25rem] text-insight;
+  }
+}
+
+.usages-title {
+  @apply m-0 flex items-center gap-2 text-label-large text-on-surface-variant;
+
+  .mat-icon {
+    @apply h-5 w-5 text-[1.25rem] text-template;
+  }
+}
+
+.usage-list {
+  @apply m-0 mt-3 flex list-none flex-col gap-2 p-0;
+}
+
+.story-usage {
+  @apply flex flex-wrap items-baseline gap-x-2 text-body-medium text-on-surface-variant;
+}
+
+.usage-code {
+  @apply font-mono text-body-medium text-template;
+}
+
+.story-hint {
+  @apply m-0 flex items-center justify-center gap-2 rounded-extra-large bg-surface-container-low px-5 py-10 text-center text-body-medium text-on-surface-variant;
+
+  .mat-icon {
+    @apply shrink-0 text-primary;
+  }
+}
+
+@keyframes pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--kind) 60%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 0.6rem transparent;
+  }
+}

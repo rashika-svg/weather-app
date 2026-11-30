@@ -1,0 +1,109 @@
+// All the shared motion lives here. Change the speeds in _variables.scss.
+@use 'variables' as *;
+
+:root {
+  --motion-fast: #{$motion-fast};
+  --motion: #{$motion};
+  --motion-stagger: #{$motion-stagger};
+  --ease: #{$ease};
+}
+
+// Some people get dizzy from motion and turn it off in their system. Then everything is instant.
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0s;
+    --motion: 0s;
+    --motion-stagger: 0s;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+@keyframes vanish {
+  to {
+    opacity: 0;
+  }
+}
+
+// For animate.enter. Angular adds the class when the element appears, and removes it afterwards.
+.enter-fade {
+  animation: appear var(--motion) var(--ease) backwards;
+}
+
+.enter-pop {
+  animation: pop var(--motion) var(--ease) backwards;
+}
+
+// In a list, --enter-order makes each item start a little after the one before it.
+.enter-rise {
+  animation: rise var(--motion) var(--ease) calc(var(--enter-order, 0) * var(--motion-stagger))
+    backwards;
+}
+
+// For animate.leave. Angular removes the element once this ends. !important beats its own animation.
+.leave-fade {
+  animation: vanish var(--motion-fast) var(--ease) forwards !important;
+}
+
+// For [appAnimateChange], which replays it each time the value changes.
+.is-changing {
+  animation: rise var(--motion) var(--ease) backwards;
+}
+
+// View transitions, played by PageTransition. "theme" uses the browser's own cross-fade of the whole page.
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--motion);
+  animation-timing-function: var(--ease);
+}
+
+// The pictures lie on top of the page, so let clicks through to it.
+::view-transition {
+  pointer-events: none;
+}
+
+// "theme": the fade does all the work. Boxes with their own (delayed) colour change would lag behind it.
+:root:active-view-transition-type(theme) * {
+  transition: none !important;
+}
+
+// "lab" leaves the page alone: only the workspace fades, while the weather card slides to its new place.
+:root:active-view-transition-type(lab) {
+  view-transition-name: none;
+
+  .workspace-pane {
+    view-transition-name: workspace;
+  }
+
+  .weather {
+    view-transition-name: weather;
+  }
+}
+
+// The card changes width as it slides, so its two pictures would not line up. Show only the new one.
+::view-transition-old(weather) {
+  display: none;
+}
+
+::view-transition-new(weather) {
+  animation: none;
+}

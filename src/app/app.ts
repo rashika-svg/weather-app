@@ -1,12 +1,12 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core';
+import { MatIcon } from '@angular/material/icon';
+import { WeatherCard } from './features/weather/weather-card/weather-card';
+import { ThemeToggle } from './shared/theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [MatIcon, ThemeToggle, WeatherCard],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.scss',
 })
-export class App {
-  protected readonly title = signal('weather-app');
-}
+export class App {}

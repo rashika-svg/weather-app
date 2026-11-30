@@ -1,0 +1,36 @@
+<section class="lab" [class.is-folded]="folded()" aria-labelledby="lab-title">
+  @if (folded()) {
+    <button type="button" class="lab-rail" (click)="unfold.emit()">
+      <mat-icon>expand_content</mat-icon>
+      <span id="lab-title" class="lab-rail-title">Under the hood</span>
+    </button>
+  } @else {
+    <div class="pane-bar">
+      <span id="lab-title" class="pane-title"><mat-icon>account_tree</mat-icon>Under the hood</span>
+      <button
+        matIconButton
+        class="lab-fold"
+        type="button"
+        aria-label="Fold Under the hood away"
+        title="Fold away"
+        (click)="fold.emit()"
+      >
+        <mat-icon>collapse_content</mat-icon>
+      </button>
+    </div>
+
+    <mat-tab-group class="lab-tabs" mat-stretch-tabs="false" mat-align-tabs="start">
+      <mat-tab label="Signal graph">
+        <div class="lab-tab">
+          <p class="lab-subtitle"><app-rich-text [text]="intro()" /></p>
+          <app-signal-graph [nodes]="nodes()" [values]="values()" [story]="story()" />
+        </div>
+      </mat-tab>
+      <mat-tab label="What just happened">
+        <div class="lab-tab">
+          <app-what-happened [nodes]="nodes()" [values]="values()" [story]="story()" />
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</section>

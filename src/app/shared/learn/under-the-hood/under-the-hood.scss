@@ -1,0 +1,56 @@
+@use 'mixins' as *;
+@use 'tailwind-theme';
+
+// No box of its own: the section inside is what sits in the parent's grid.
+:host {
+  @apply contents;
+}
+
+// The lab: where the signals show their work. It scrolls on its own when it sits beside the app.
+.lab {
+  @apply flex min-h-0 min-w-0 shrink-0 flex-col overflow-y-auto;
+}
+
+// The title bar stays in view while the graph scrolls under it.
+.pane-bar {
+  @apply sticky top-0 z-10;
+}
+
+.lab-tab {
+  @apply flex flex-col gap-4 px-4 pt-4 pb-6;
+}
+
+.lab-subtitle {
+  @apply m-0 max-w-[60ch] text-body-medium text-on-surface-variant;
+}
+
+// One tall button that brings the lab back. A plain bar when the panes are stacked.
+.lab-rail {
+  @include smooth(background-color);
+  @apply flex cursor-pointer items-center gap-2 border-0 bg-surface-container-low px-4 py-3 text-label-large text-on-surface-variant;
+  font-family: inherit;
+
+  &:hover {
+    @apply bg-surface-container;
+  }
+
+  &:focus-visible {
+    @apply outline-2 -outline-offset-2 outline-primary;
+  }
+}
+
+// Beside the app, the rail stands up straight and runs the full height.
+@container (width >= 52rem) {
+  .lab.is-folded,
+  .lab-rail {
+    @apply h-full;
+  }
+
+  .lab-rail {
+    @apply flex-col px-3 py-5;
+  }
+
+  .lab-rail-title {
+    writing-mode: vertical-rl;
+  }
+}

@@ -1,0 +1,60 @@
+@use 'mixins' as *;
+@use 'tailwind-theme';
+
+:host {
+  @apply block;
+}
+
+// White glass, like every other control on the sky.
+.search {
+  @include smooth(background-color);
+  @apply relative flex items-center rounded-full bg-white/15 text-white;
+
+  &:hover,
+  &:focus-within {
+    @apply bg-white/25;
+  }
+
+  &:focus-within {
+    @apply outline-2 outline-offset-2 outline-white;
+  }
+}
+
+.search-icon {
+  @apply pointer-events-none absolute left-3 h-5 w-5 text-[1.25rem] text-white/80;
+}
+
+.search-input {
+  @apply w-full min-w-0 border-0 bg-transparent py-2.5 pr-11 pl-10 text-body-large text-white outline-none placeholder:text-white/70;
+  font-family: inherit;
+}
+
+.search-clear {
+  @apply absolute right-1 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-white hover:bg-white/20;
+
+  .mat-icon {
+    @apply h-5 w-5 text-[1.25rem];
+  }
+}
+
+// These live in the overlay panel, but they come from this template, so they still get its styles.
+.place-name {
+  @apply text-body-large text-on-surface;
+}
+
+.place-region {
+  @apply ml-2 text-body-medium text-on-surface-variant;
+}
+
+.place-status {
+  @apply text-body-medium text-on-surface-variant;
+}
+
+.place-hint {
+  @apply block text-body-medium text-on-surface-variant;
+}
+
+// Small print pinned to the bottom of the list, so it shows without scrolling.
+.place-credit {
+  @apply sticky bottom-0 min-h-9 border-t border-outline-variant bg-surface-container text-label-small;
+}
