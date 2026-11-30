@@ -3,34 +3,36 @@
 
 $arrow-shape: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v25M5 21l7 7 7-7'/></svg>";
 
+// Each diagram measures its own width, because the lesson pane is much narrower than the window.
 .diagram {
-  @apply flex w-full flex-col items-center gap-4 rounded-large bg-surface-container p-4 text-center sm:p-6;
+  @apply flex w-full flex-col items-center gap-4 rounded-large bg-surface-container p-4 text-center;
+  container-type: inline-size;
 }
 
 .diagram-caption {
   @apply flex items-center gap-1.5 text-label-large text-on-surface-variant;
 }
 
-.diagram-row {
-  @apply flex w-full flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap;
-}
-
-// Like a row, but never wraps, so an arrow can't be left dangling at the end of a line.
+// Both stack on narrow diagrams. The rules at the end of this file put them side by side.
+// A flow never wraps, so an arrow can't be left dangling at the end of a line.
+.diagram-row,
 .diagram-flow {
-  @apply flex w-full flex-col items-center justify-center gap-3 sm:flex-row sm:items-stretch;
-
-  > .diagram-box {
-    @apply sm:min-w-0 sm:flex-1;
-  }
-
-  > .diagram-arrow,
-  > .diagram-plus {
-    @apply self-center;
-  }
+  @apply flex w-full flex-col items-center justify-center gap-3;
 }
 
+.diagram-flow > .diagram-arrow,
+.diagram-flow > .diagram-plus {
+  @apply self-center;
+}
+
+// Equal columns. If their text doesn't fit side by side, the second one moves below the first.
 .diagram-columns {
-  @apply grid w-full grid-cols-1 gap-4 sm:grid-cols-2;
+  @apply flex w-full flex-wrap gap-4;
+
+  > * {
+    flex: 1 1 0;
+    min-width: min-content;
+  }
 }
 
 .diagram-side {
@@ -122,6 +124,11 @@ $arrow-shape: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBo
   @apply font-mono text-body-medium wrap-break-word;
 }
 
+// Code that must stay in one piece. Browsers like to break tags such as <app-root> at the hyphen.
+.diagram-word {
+  @apply whitespace-nowrap;
+}
+
 .diagram-chip {
   @apply inline-flex items-center gap-1 rounded-small bg-surface-container-highest px-2.5 py-1 text-center font-mono text-body-medium;
 
@@ -172,11 +179,6 @@ $arrow-shape: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBo
   mask: url($arrow-shape) center / contain no-repeat;
 }
 
-// Points down on phones (where flows stack) and right on wide screens.
-.diagram-arrow {
-  @apply sm:-rotate-90;
-}
-
 .diagram-arrow-right {
   @apply h-6 w-5 -rotate-90;
 }
@@ -194,7 +196,7 @@ $arrow-shape: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBo
 }
 
 .diagram-step {
-  @apply grid grid-cols-[1.5rem_1fr_auto] items-center gap-3 rounded-medium bg-surface px-3 py-2.5 text-body-medium;
+  @apply grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-medium bg-surface px-3 py-2.5 text-body-medium;
 
   > .mat-icon {
     @apply text-primary;
@@ -226,7 +228,7 @@ $arrow-shape: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBo
 }
 
 .diagram-sheet {
-  @apply grid w-full max-w-md grid-cols-[2.5rem_1fr_1fr] overflow-hidden rounded-medium border border-outline-variant bg-surface font-mono text-body-medium;
+  @apply grid w-full max-w-md grid-cols-[auto_1fr_1fr] overflow-hidden rounded-medium border border-outline-variant bg-surface font-mono text-body-medium;
 }
 
 .diagram-sheet-head {
@@ -238,11 +240,16 @@ $arrow-shape: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBo
 }
 
 .diagram-sheet-row {
-  @apply flex items-center justify-center bg-surface-container-high text-label-large text-on-surface-variant;
+  @apply flex items-center justify-center bg-surface-container-high px-2 text-label-large text-on-surface-variant;
 }
 
 .diagram-sheet-cell {
-  @apply flex flex-col items-center gap-1.5 border-l border-outline-variant px-2 py-3;
+  @apply flex flex-col items-center gap-1.5 border-l border-outline-variant px-1 py-3;
+
+  // Tighter labels, so both cells fit on the narrowest screens.
+  .diagram-chip {
+    @apply px-1.5;
+  }
 
   &.is-signal {
     @apply bg-signal-container;
@@ -267,4 +274,45 @@ $arrow-shape: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBo
 
 .diagram-dot {
   @apply flex h-11 w-11 items-center justify-center rounded-full bg-primary font-mono text-label-large text-on-primary;
+}
+
+// Boxes share the space, but none gets narrower than its longest word.
+@mixin line-up-flow {
+  @apply flex-row items-stretch;
+
+  > .diagram-box {
+    flex: 1 1 0;
+    min-width: min-content;
+    @apply px-2;
+  }
+
+  .diagram-label {
+    @apply whitespace-nowrap;
+  }
+
+  > .diagram-arrow {
+    @apply -rotate-90;
+  }
+}
+
+// 24rem is enough for every row and short flow.
+@container (width >= 24rem) {
+  .diagram-row {
+    @apply flex-row flex-wrap;
+
+    > .diagram-arrow {
+      @apply -rotate-90;
+    }
+  }
+
+  .diagram-flow:not(.is-long) {
+    @include line-up-flow;
+  }
+}
+
+// A flow with long code in it needs more room.
+@container (width >= 29rem) {
+  .diagram-flow.is-long {
+    @include line-up-flow;
+  }
 }

@@ -1,28 +1,27 @@
 @let current = lesson();
 
-<div #body class="lesson-body">
-  <header class="lesson-header">
-    <nav class="step-path" aria-label="Lessons">
-      @for (item of lessons(); track item.step) {
-        <button
-          type="button"
-          class="step-option"
-          [class.is-current]="$index === selectedIndex()"
-          [class.is-done]="$index < selectedIndex()"
-          [attr.aria-current]="$index === selectedIndex() ? 'step' : null"
-          (click)="selectLesson($index)"
-        >
-          <span class="step-number">{{ item.step }}</span>
-          <span class="step-name">{{ item.title }}</span>
-        </button>
-      }
-    </nav>
+<div class="pane-bar">
+  <app-topic-menu
+    [topics]="lessons()"
+    [selectedIndex]="selectedIndex()"
+    (picked)="selectLesson($event)"
+  />
+  <!-- The parent's own buttons, like "Widen the lesson". -->
+  <ng-content />
+  <span
+    class="lesson-progress"
+    aria-hidden="true"
+    [style.width.%]="((selectedIndex() + 1) / lessons().length) * 100"
+  ></span>
+</div>
 
-    <div class="lesson-intro" [appAnimateChange]="current.step">
-      <p class="lesson-step">Step {{ current.step }} of {{ lessons().length }}</p>
+<div #body class="lesson-body">
+  <header class="lesson-header" [appAnimateChange]="current.step">
+    <div class="lesson-heading">
       <h2 class="lesson-title">{{ current.title }}</h2>
-      <p class="lesson-summary"><app-rich-text [text]="current.summary" /></p>
+      <p class="lesson-step">Step {{ current.step }} of {{ lessons().length }}</p>
     </div>
+    <p class="lesson-summary"><app-rich-text [text]="current.summary" /></p>
   </header>
 
   <mat-tab-group

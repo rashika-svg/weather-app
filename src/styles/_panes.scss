@@ -13,7 +13,7 @@
 
 // The slim title row on top of every pane: an icon, a name, and its buttons on the right.
 .pane-bar {
-  @apply flex h-12 shrink-0 items-center justify-between gap-2 border-0 border-b border-solid border-outline-variant bg-surface pr-1 pl-4;
+  @apply relative flex min-h-11 shrink-0 items-center justify-between gap-2 border-0 border-b border-solid border-outline-variant bg-surface pr-1 pl-4;
 }
 
 .pane-title {

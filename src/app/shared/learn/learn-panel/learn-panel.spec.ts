@@ -59,7 +59,7 @@ describe('LearnPanel', () => {
     await fixture.whenStable();
   }
 
-  const showLesson = (title: string) => clickElementByText('.step-option', title);
+  const showLesson = (title: string) => clickElementByText('.topic-option', title);
   const showTab = (label: string) => clickElementByText('[role="tab"]', label);
   const getText = (selector: string) => panel.querySelector(selector)?.textContent ?? '';
 
@@ -74,6 +74,15 @@ describe('LearnPanel', () => {
     await showLesson('Signals');
     expect(getText('.lesson-title')).toContain('Signals');
     expect(getText('.lesson-summary')).toContain('A signal is a box.');
+  });
+
+  it('names the current topic in the title bar, and fills its progress line', async () => {
+    const line = panel.querySelector<HTMLElement>('.lesson-progress')!;
+    expect(getText('.pane-bar .topic-current')).toBe('1. Components');
+    expect(line.style.width).toBe('50%');
+    await showLesson('Signals');
+    expect(getText('.pane-bar .topic-current')).toBe('2. Signals');
+    expect(line.style.width).toBe('100%');
   });
 
   it('walks through the steps with Previous and Next', async () => {

@@ -6,12 +6,14 @@
   @apply flex min-h-0 w-full flex-1 flex-col;
 }
 
+// Measures its own width, so what's inside fits the pane, however wide you drag it.
 .lesson-body {
-  @apply flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-4 pb-8 sm:px-6;
+  container-type: inline-size;
+  @apply flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-3 pb-6 sm:px-5;
 }
 
 .lesson-footer {
-  @apply flex shrink-0 items-center justify-between gap-3 border-0 border-t border-solid border-outline-variant px-4 py-3 sm:px-6;
+  @apply flex shrink-0 items-center justify-between gap-3 border-0 border-t border-solid border-outline-variant px-4 py-2 sm:px-5;
 }
 
 .lesson-next,
@@ -24,81 +26,37 @@
 }
 
 .lesson-header {
-  @apply pb-4;
+  @apply flex flex-col gap-1 pb-2;
 }
 
-.lesson-intro {
-  @apply flex flex-col gap-1;
+.lesson-heading {
+  @apply flex items-baseline justify-between gap-3;
 }
 
-// Numbered circles joined by a line: done steps are filled, the current one is ringed.
-.step-path {
-  @apply mb-6 flex items-start gap-0 overflow-x-auto pt-2;
-}
-
-.step-option {
-  @apply relative flex min-w-20 flex-1 cursor-pointer flex-col items-center gap-1.5 border-0 bg-transparent p-0 text-on-surface-variant;
-  font: inherit;
-
-  // The line to the previous step.
-  & + &::before {
-    @include smooth(background-color);
-    @apply absolute top-4 right-1/2 left-[-50%] h-0.5 bg-outline-variant content-[''];
-  }
-
-  // Repeats the sibling selector so it is at least as specific as the grey line above.
-  & + &.is-done::before,
-  & + &.is-current::before {
-    @apply bg-primary;
-  }
-
-  &:focus-visible .step-number {
-    @apply outline-2 outline-offset-2 outline-primary;
-  }
-}
-
-.step-number {
-  @include smooth(background-color, border-color, color, box-shadow);
-  @apply relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-solid border-outline-variant bg-surface-container-low text-label-large;
-
-  .is-done & {
-    @apply border-primary bg-primary text-on-primary;
-  }
-
-  .is-current & {
-    @apply border-primary text-primary;
-    box-shadow: 0 0 0 4px color-mix(in oklab, var(--mat-sys-primary) 18%, transparent);
-  }
-}
-
-// A little side padding, so neighbouring names never touch on a phone.
-.step-name {
-  @include smooth(color);
-  @apply px-1 text-center text-label-medium;
-
-  .is-current & {
-    @apply text-on-surface;
-  }
+// A thin line along the bottom of the title bar: how far through the course you are.
+.lesson-progress {
+  @apply absolute -bottom-px left-0 h-0.5 bg-primary;
+  transition: width var(--motion) var(--ease);
 }
 
 .lesson-step {
-  @apply m-0 text-label-large text-primary;
+  @apply m-0 shrink-0 text-label-medium text-on-surface-variant;
 }
 
 .lesson-title {
-  @apply m-0 text-headline-medium text-on-surface;
+  @apply m-0 text-title-large text-on-surface;
 }
 
 .lesson-summary {
-  @apply m-0 max-w-[60ch] text-body-large text-on-surface-variant;
+  @apply m-0 max-w-[60ch] text-body-medium text-on-surface-variant;
 }
 
 .section {
-  @apply flex flex-col gap-5 pt-6;
+  @apply flex flex-col gap-4 pt-4;
 }
 
 .lesson-points {
-  @apply m-0 flex list-none flex-col gap-3 p-0;
+  @apply m-0 flex list-none flex-col gap-2.5 p-0;
 }
 
 .lesson-point {
@@ -117,8 +75,13 @@
   @apply max-w-[68ch] pl-1;
 }
 
+// Old and new code sit side by side only when both fit. If not, they stack, so you don't need to scroll sideways.
 .compare {
-  @apply grid grid-cols-1 gap-3 sm:grid-cols-2;
+  @apply grid grid-cols-1 gap-3;
+
+  @container (width >= 46rem) {
+    @apply grid-cols-2;
+  }
 }
 
 .section-hint {
@@ -127,7 +90,7 @@
 
 // The Interview tab: a header with the count and Open all, then one card per question.
 .interview-header {
-  @apply flex items-center gap-3 rounded-large bg-surface-container-low py-3 pr-2 pl-4;
+  @apply flex items-center gap-3 rounded-large bg-surface-container-low py-2 pr-2 pl-4;
 }
 
 .interview-icon {
@@ -152,7 +115,7 @@
 
 // Separate cards instead of one joined block. The extra classes beat the accordion's square corners.
 .questions {
-  @apply flex flex-col gap-3;
+  @apply flex flex-col gap-2;
 }
 
 // m-0: the list's gap does the spacing, so open cards don't get Material's extra margin too.
@@ -169,9 +132,9 @@
   }
 }
 
-// Same side padding as the answer below it, so everything lines up.
+// 24px is Material's own side padding for the answer below, so the two line up.
 .question-header.mat-expansion-panel-header {
-  @apply px-6 py-3.5;
+  padding: 0.625rem 24px;
 }
 
 // mr-4 keeps long questions clear of the open/close arrow.
@@ -192,9 +155,13 @@
   @apply pt-0.5;
 }
 
-// Indented to start under the question text, not under its number.
+// With enough room, it's indented to start under the question text, not under its number.
 .answer {
-  @apply flex flex-col gap-5 pb-2 sm:pl-10;
+  @apply flex flex-col gap-5 pb-2;
+
+  @container (width >= 36rem) {
+    @apply pl-10;
+  }
 }
 
 .answer-part {

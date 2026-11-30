@@ -52,9 +52,10 @@ $air-colors: (
   hazardous: #7e0023,
 );
 
-$font-size-mobile: 14px;
-$font-size-5k: 22px;
+// Nearly everything is sized in rem, so these two zoom the whole app in or out.
+$font-size-base: 14px;
+$font-size-5k: 20px;
 
-// The font grows smoothly between these two screen widths.
-$screen-mobile: 360px;
+// The base size is used up to a laptop screen, then grows smoothly up to a 5K screen.
+$screen-laptop: 1440px;
 $screen-5k: 5120px;

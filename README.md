@@ -81,7 +81,7 @@ src/
 │   │   ├── air-badge/     Air quality badge
 │   │   ├── services/      The visitor's location
 │   │   └── weather-card/  The main page, plus its lessons, graph and stories in learn/
-│   └── shared/            Lesson panel, signal graph, divider, theme toggle and animations
+│   └── shared/            Lesson panel, topic menu, signal graph, divider, theme toggle and animations
 └── styles/                Colours, animation speeds and shared styles
 ```
 
@@ -104,7 +104,7 @@ Tests live next to the code they check, in files ending in `.spec.ts`. They're n
 This app makes none of its own weather, so please don't blame it for the rain. Thanks to:
 
 - **Weather:** [Weather data by Open-Meteo.com](https://open-meteo.com/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app rounds temperatures, converts them to °F, and turns weather codes into descriptions.
-- **Air quality:** [Copernicus Atmosphere Monitoring Service (CAMS)](https://atmosphere.copernicus.eu/) data, through [Open-Meteo](https://open-meteo.com/). The app adds the labels and colours.
+- **Air quality:** CAMS ENSEMBLE and CAMS global forecasts from the [Copernicus Atmosphere Monitoring Service](https://atmosphere.copernicus.eu/), through [Open-Meteo](https://open-meteo.com/). The app adds the labels and colours.
 - **Place search:** [Photon](https://photon.komoot.io/) by komoot, with data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
 This is an independent learning project. It isn't affiliated with Google or the Angular team.

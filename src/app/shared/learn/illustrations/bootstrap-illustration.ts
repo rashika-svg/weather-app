@@ -6,7 +6,7 @@ import { MatIcon } from '@angular/material/icon';
   imports: [MatIcon],
   template: `
     <figure class="diagram">
-      <div class="diagram-flow">
+      <div class="diagram-flow is-long">
         <div class="diagram-box is-highlight">
           <mat-icon class="diagram-icon">power</mat-icon>
           <span class="diagram-label">1 · main.ts</span>
@@ -17,7 +17,7 @@ import { MatIcon } from '@angular/material/icon';
         <div class="diagram-box is-dashed">
           <mat-icon class="diagram-icon">inbox</mat-icon>
           <span class="diagram-label">2 · index.html</span>
-          <code class="diagram-code">{{ openTag }}<br />{{ closeTag }}</code>
+          <code class="diagram-code diagram-word">{{ openTag }}<br />{{ closeTag }}</code>
           <span class="diagram-note">finds the empty box</span>
         </div>
         <span class="diagram-arrow" aria-hidden="true"></span>

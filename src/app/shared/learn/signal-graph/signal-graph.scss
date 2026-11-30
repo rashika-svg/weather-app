@@ -43,13 +43,9 @@
 .canvas {
   @apply relative grid overflow-hidden rounded-extra-large border border-solid border-outline-variant bg-surface-container-lowest;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--rows), 6.25rem);
+  grid-template-rows: repeat(var(--rows), 6rem);
   background-image: radial-gradient(var(--mat-sys-outline-variant) 0.0625rem, transparent 0.09rem);
   background-size: 1.25rem 1.25rem;
-
-  @media (min-width: 640px) {
-    grid-template-rows: repeat(var(--rows), 7.5rem);
-  }
 }
 
 .wires {
@@ -144,13 +140,20 @@
 }
 
 // In a narrow graph the names need the room more than the little icons do.
-@container (width < 36rem) {
+@container (width < 44rem) {
   .graph-node {
     @apply px-2;
   }
 
   .node-name .mat-icon {
     @apply hidden;
+  }
+}
+
+// Even narrower, the boxes also use up some of the gap between them.
+@container (width < 36rem) {
+  .graph-node {
+    @apply w-[calc(100%-0.5rem)] px-1.5;
   }
 }
 
@@ -167,7 +170,7 @@
 }
 
 .caption {
-  @apply flex min-h-32 flex-col justify-center rounded-extra-large bg-surface-container p-4 sm:p-5;
+  @apply flex min-h-24 flex-col justify-center rounded-extra-large bg-surface-container p-3 sm:p-4;
 }
 
 // The text changes inside the box, so the box itself never blinks.

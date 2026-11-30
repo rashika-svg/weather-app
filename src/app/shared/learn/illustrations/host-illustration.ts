@@ -7,7 +7,11 @@ import { MatIcon } from '@angular/material/icon';
   template: `
     <figure class="diagram">
       <div class="diagram-box is-dashed is-wide">
-        <code class="diagram-chip is-highlight">:host = {{ hostTag }}</code>
+        <code class="diagram-chip is-highlight"
+          ><span
+            >:host = <span class="diagram-word">{{ hostTag }}</span></span
+          ></code
+        >
         <div class="diagram-box is-wide">
           <code class="diagram-code">.weather-card</code>
           <div class="diagram-box">
