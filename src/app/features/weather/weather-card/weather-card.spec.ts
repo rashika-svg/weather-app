@@ -207,6 +207,8 @@ describe('WeatherCard', () => {
 
       it('shows the lesson beside the live app, with no drawer to open', () => {
         expect(card.querySelector('.lesson-pane app-learn-panel')).not.toBeNull();
+        // The card adds its own button to the lesson's title bar.
+        expect(card.querySelector('app-learn-panel .pane-bar .lesson-widen')).not.toBeNull();
         expect(card.querySelector('.workspace .weather')).not.toBeNull();
         expect(card.querySelector('mat-sidenav')).toBeNull();
       });
@@ -239,6 +241,17 @@ describe('WeatherCard', () => {
         expect(card.querySelector('.lab')?.classList).not.toContain('is-folded');
         expect(card.querySelector('app-signal-graph')).not.toBeNull();
       });
+    });
+
+    it('credits the data right next to it, as its licence asks', () => {
+      const links = [...card.querySelectorAll<HTMLAnchorElement>('.weather .credits a')];
+      expect(links.map((link) => [link.textContent?.trim(), link.href])).toEqual([
+        ['Weather data by Open-Meteo.com', 'https://open-meteo.com/'],
+        ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
+        ['CAMS ENSEMBLE and CAMS global', 'https://atmosphere.copernicus.eu/'],
+      ]);
+      // A new tab, so your city and lesson step are still here when you come back.
+      expect(links.every((link) => link.target === '_blank')).toBe(true);
     });
 
     it('shows a 5-day forecast with today picked', () => {

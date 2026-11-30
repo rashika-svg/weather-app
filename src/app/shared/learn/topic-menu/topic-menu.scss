@@ -1,0 +1,77 @@
+@use 'mixins' as *;
+@use 'tailwind-theme';
+
+// min-w-0 lets a long name be cut short, so the title bar's buttons always fit.
+:host {
+  @apply -ml-2 block min-w-0;
+}
+
+// Shows the current topic and opens the menu. A long name is cut short, so the buttons always fit.
+.topic-button {
+  @include smooth(background-color);
+  @apply flex max-w-full cursor-pointer items-center gap-2 rounded-full border-0 bg-transparent px-2 py-1 text-title-small text-on-surface;
+  font-family: inherit;
+
+  &:hover {
+    @apply bg-surface-container-high;
+  }
+
+  &:focus-visible {
+    @apply outline-2 -outline-offset-2 outline-primary;
+  }
+
+  .mat-icon {
+    @apply h-5 w-5 shrink-0 text-[1.25rem] text-on-surface-variant;
+  }
+}
+
+.topic-current {
+  @apply truncate;
+}
+
+// The browser puts it under the button that opened it. It scrolls when there are many topics.
+.topic-list {
+  @include smooth(opacity, translate, display, overlay);
+  @apply inset-auto m-0 mt-1 max-h-[70dvh] w-72 max-w-[calc(100vw-2rem)] flex-col gap-0.5 overflow-y-auto rounded-large border border-solid border-outline-variant bg-surface-container-low p-1.5 text-on-surface opacity-0;
+  box-shadow: var(--mat-sys-level2);
+  position-area: bottom span-right;
+  transition-behavior: allow-discrete;
+  translate: 0 -0.25rem;
+
+  // Only while open: a display set outside this rule would keep the menu on screen all the time.
+  &:popover-open {
+    @apply flex opacity-100;
+    translate: none;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
+}
+
+.topic-option {
+  @include smooth(background-color);
+  @apply flex shrink-0 cursor-pointer items-center gap-3 rounded-medium border-0 bg-transparent px-2 py-1.5 text-left text-body-medium text-on-surface;
+  font-family: inherit;
+
+  &:hover {
+    @apply bg-surface-container-high;
+  }
+
+  &:focus-visible {
+    @apply outline-2 -outline-offset-2 outline-primary;
+  }
+
+  &.is-current {
+    @apply bg-secondary-container text-on-secondary-container;
+  }
+}
+
+.topic-number {
+  @apply flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-surface-container-highest px-1 text-label-medium text-on-surface-variant;
+
+  .is-current & {
+    @apply bg-primary text-on-primary;
+  }
+}

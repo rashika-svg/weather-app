@@ -22,11 +22,11 @@
 }
 
 .story {
-  @apply flex flex-col gap-4 rounded-extra-large bg-surface-container-low p-5 sm:p-6;
+  @apply flex flex-col gap-3 rounded-extra-large bg-surface-container-low p-4 sm:p-5;
 }
 
 .story-action {
-  @apply m-0 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-title-large text-on-surface;
+  @apply m-0 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-title-medium text-on-surface;
 }
 
 .story-handler {
@@ -35,7 +35,7 @@
 
 // A timeline: one dot per value, colored by its kind.
 .story-changes {
-  @apply relative m-0 flex list-none flex-col gap-4 p-0;
+  @apply relative m-0 flex list-none flex-col gap-3 p-0;
 
   &::before {
     @apply absolute top-2 bottom-2 left-1.25 w-px bg-outline-variant content-[''];

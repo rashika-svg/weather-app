@@ -21,6 +21,7 @@ import { AnimateChange } from '../../motion/animate-change';
 import { CodeBlock } from '../code-block/code-block';
 import { Lesson } from '../lesson.model';
 import { RichText } from '../rich-text/rich-text';
+import { TopicMenu } from '../topic-menu/topic-menu';
 
 @Component({
   selector: 'app-learn-panel',
@@ -37,6 +38,7 @@ import { RichText } from '../rich-text/rich-text';
     MatIcon,
     CodeBlock,
     RichText,
+    TopicMenu,
   ],
   templateUrl: './learn-panel.html',
   styleUrl: './learn-panel.scss',

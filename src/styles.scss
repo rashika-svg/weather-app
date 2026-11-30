@@ -8,7 +8,7 @@
 
 html {
   color-scheme: light dark;
-  font-size: fluid($font-size-mobile, $font-size-5k);
+  font-size: fluid($font-size-base, $font-size-5k);
   // Keeps room for the scrollbar, so the page never jumps sideways when it appears.
   scrollbar-gutter: stable;
   scrollbar-color: var(--mat-sys-outline-variant) transparent;
@@ -26,6 +26,23 @@ html {
       density: 0,
     )
   );
+
+  // A mouse can hit smaller buttons and tabs. Fingers get Material's full size.
+  @media (pointer: fine) {
+    @include mat.theme(
+      (
+        density: -2,
+      )
+    );
+  }
+
+  // The app is compact, but its small text never gets too small to read.
+  --mat-sys-label-small-size: max(0.6875rem, 11px);
+  --mat-sys-label-medium-size: max(0.75rem, 12px);
+  --mat-sys-body-small-size: max(0.75rem, 12px);
+  --mat-sys-label-large-size: max(0.875rem, 13px);
+  --mat-sys-title-small-size: max(0.875rem, 13px);
+  --mat-sys-body-medium-size: max(0.875rem, 13px);
 
   // The theme toggle sets data-mode. Every colour uses light-dark(), so this one property flips them all.
   &[data-mode='light'] {

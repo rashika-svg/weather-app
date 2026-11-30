@@ -6,10 +6,10 @@
   @return math.div($px, 16px) * 1rem;
 }
 
-// fluid(14px, 22px): 14px on a phone, grows smoothly, 22px on a 5K screen.
+// fluid(14px, 20px): 14px up to a laptop screen, grows smoothly, 20px on a 5K screen.
 @function fluid($min, $max) {
-  $slope: math.div($max - $min, $screen-5k - $screen-mobile);
-  $start: $min - $slope * $screen-mobile;
+  $slope: math.div($max - $min, $screen-5k - $screen-laptop);
+  $start: $min - $slope * $screen-laptop;
   @return clamp(to-rem($min), to-rem($start) + $slope * 100vw, to-rem($max));
 }
 

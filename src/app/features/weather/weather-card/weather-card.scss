@@ -4,7 +4,7 @@
 @use 'variables' as *;
 
 // One line on a phone, much bigger on a desktop.
-$temperature-size: clamp(4.5rem, 14vw, 6.5rem);
+$temperature-size: clamp(3.75rem, 12vw, 4.75rem);
 
 :host {
   @apply flex min-h-0 flex-1 flex-col;
@@ -50,12 +50,13 @@ $temperature-size: clamp(4.5rem, 14vw, 6.5rem);
 
 // The live app sits on its own stage, like a phone on a desk.
 .preview-stage {
-  @apply flex flex-1 justify-center p-4 sm:p-6;
+  @apply flex flex-1 justify-center p-3 sm:p-4;
 }
 
 @container (width >= 52rem) {
+  // The app gets 45% of the workspace (45cqi), but never less than 27rem or more than 34rem.
   .workspace {
-    @apply grid grid-cols-[minmax(20rem,25rem)_minmax(0,1fr)] overflow-hidden;
+    @apply grid grid-cols-[clamp(27rem,45cqi,34rem)_minmax(0,1fr)] overflow-hidden;
   }
 
   .workspace.is-folded {
@@ -79,7 +80,7 @@ $temperature-size: clamp(4.5rem, 14vw, 6.5rem);
 
 .weather {
   @include sky($sky-unknown);
-  @apply relative flex w-full max-w-104 flex-col gap-5 self-start overflow-hidden rounded-extra-large px-4 pt-4 pb-5 text-white sm:px-6 sm:pt-5 sm:pb-6;
+  @apply relative flex w-full max-w-128 flex-col gap-4 self-start overflow-hidden rounded-extra-large px-4 pt-3 pb-4 text-white sm:px-5 sm:pt-4 sm:pb-5;
   background: linear-gradient(170deg, var(--sky-top), var(--sky-bottom));
   box-shadow: var(--mat-sys-level2);
   transition:
@@ -196,7 +197,7 @@ $temperature-size: clamp(4.5rem, 14vw, 6.5rem);
 // Room for the whole reading, air quality included, so the card keeps its height while it loads.
 .reading {
   @apply flex min-w-0 flex-col gap-1;
-  min-height: calc($temperature-size + 8.25rem);
+  min-height: calc($temperature-size + 7.75rem);
 }
 
 .city-name {
@@ -213,15 +214,15 @@ $temperature-size: clamp(4.5rem, 14vw, 6.5rem);
 }
 
 .condition {
-  @apply m-0 text-title-large;
+  @apply m-0 text-title-medium;
 }
 
 .high-low {
-  @apply m-0 text-body-large text-white/80;
+  @apply m-0 text-body-medium text-white/80;
 }
 
 .mat-icon.weather-icon {
-  @apply h-auto w-auto shrink-0 text-[clamp(5rem,16vw,7.5rem)] leading-none text-white;
+  @apply h-auto w-auto shrink-0 text-[clamp(4rem,14vw,5.5rem)] leading-none text-white;
   font-variation-settings: 'FILL' 1;
   filter: drop-shadow(0 0.5rem 1rem rgb(0 0 0 / 0.25));
 }
@@ -253,7 +254,7 @@ $temperature-size: clamp(4.5rem, 14vw, 6.5rem);
 
 // Also used for the empty space while it loads, so both have the same height.
 .forecast {
-  @apply flex min-h-49 flex-col gap-3 rounded-extra-large bg-black/20 p-2 sm:min-h-56 sm:p-3;
+  @apply flex min-h-49 flex-col gap-2 rounded-extra-large bg-black/20 p-2;
 }
 
 .forecast-space {
@@ -273,10 +274,10 @@ $temperature-size: clamp(4.5rem, 14vw, 6.5rem);
 
 .forecast-day {
   @extend %glass-button;
-  @apply relative flex flex-col items-center gap-1 rounded-large bg-transparent px-1 py-3;
+  @apply relative flex flex-col items-center gap-1 rounded-large bg-transparent px-1 py-2;
 
   .mat-icon {
-    @apply h-7 w-7 text-[1.75rem];
+    @apply h-6 w-6 text-[1.5rem];
     font-variation-settings: 'FILL' 1;
   }
 }
@@ -304,6 +305,24 @@ $temperature-size: clamp(4.5rem, 14vw, 6.5rem);
 
 .day-detail {
   @apply m-0 px-2 pb-1 text-body-medium text-white/90;
+}
+
+// Small print, but still easy to read and clearly links.
+.credits {
+  @apply m-0 text-center text-body-small tracking-normal text-white/80;
+
+  a {
+    @include smooth(color);
+    @apply rounded-small text-white/90 underline underline-offset-2;
+
+    &:hover {
+      @apply text-white;
+    }
+
+    &:focus-visible {
+      @apply outline-2 outline-offset-2 outline-white;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

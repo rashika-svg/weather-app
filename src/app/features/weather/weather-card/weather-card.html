@@ -1,7 +1,6 @@
 <div class="tutorial" [style.--lesson-width.%]="lessonWidth()">
   <aside class="pane lesson-pane" aria-label="Lesson">
-    <div class="pane-bar">
-      <span class="pane-title"><mat-icon>menu_book</mat-icon>Lesson</span>
+    <app-learn-panel [lessons]="lessons">
       <button
         matIconButton
         class="lesson-widen"
@@ -12,8 +11,7 @@
       >
         <mat-icon>{{ lessonWide() ? 'close_fullscreen' : 'open_in_full' }}</mat-icon>
       </button>
-    </div>
-    <app-learn-panel [lessons]="lessons" />
+    </app-learn-panel>
   </aside>
 
   <!-- Two-way binding to a signal: dragging writes lessonWidth, and lessonWidth moves the divider. -->
@@ -173,6 +171,19 @@
             } @else if (!errorMessage()) {
               <div class="forecast forecast-space" aria-hidden="true"></div>
             }
+
+            <!-- The licence asks for these next to the data. "Adapted" because the app rounds and converts it. -->
+            <p class="credits">
+              <a href="https://open-meteo.com/" target="_blank" rel="noopener"
+                >Weather data by Open-Meteo.com</a
+              >
+              (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"
+                >CC BY 4.0</a
+              >, adapted). Air quality by
+              <a href="https://atmosphere.copernicus.eu/" target="_blank" rel="noopener"
+                >CAMS ENSEMBLE and CAMS global</a
+              >.
+            </p>
           </section>
         </div>
       </section>

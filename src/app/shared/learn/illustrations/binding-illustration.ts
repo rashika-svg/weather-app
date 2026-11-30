@@ -9,7 +9,7 @@ import { MatIcon } from '@angular/material/icon';
       <div class="diagram-box is-wide">
         <span class="diagram-label">{{ interpolationLabel }}</span>
         <div class="diagram-flow">
-          <code class="diagram-chip is-template">{{ interpolationCode }}</code>
+          <code class="diagram-chip diagram-word is-template">{{ interpolationCode }}</code>
           <span class="diagram-arrow" aria-hidden="true"></span>
           <span class="diagram-value">London</span>
         </div>
