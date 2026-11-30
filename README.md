@@ -26,7 +26,7 @@ It's a hands-on way to learn Angular 22 and practise for interviews. It also tel
 - **Signal graph:** the weather app's real signals, their live values and what each action changed. It's gossip, but strongly typed.
 - **What just happened:** a detective's report on your last action, with old and new values as evidence.
 - **Lessons:** components, signals, async reactivity, and search, location and air quality. Each one has Learn, Try it, Code and Interview tabs.
-- **Interface:** resizable panes, a phone layout, smooth transitions, and light and dark themes, for before and after midnight. If your system asks for reduced motion, the transitions politely sit down.
+- **Interface:** resizable panes, a phone layout, smooth transitions, and four colour themes, each in light and dark, for before and after midnight. If your system asks for reduced motion, the transitions politely sit down.
 
 ## Angular features in the code
 
@@ -96,7 +96,7 @@ Tests live next to the code they check, in files ending in `.spec.ts`. They're n
 - The app asks for your location and rounds it to about 1 km before sending it to Open-Meteo. If you say no, it shows London. No hard feelings.
 - Your searches go to Photon. When you pick a place, its coordinates go to Open-Meteo.
 - Fonts and icons load from Google Fonts.
-- Your light or dark choice is saved only in your browser.
+- Your colour theme and your light or dark choice are saved only in your browser.
 - The app has no accounts and no analytics. The graph does watch what you do, but it forgets everything when you refresh.
 
 ## Credits

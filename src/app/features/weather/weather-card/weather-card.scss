@@ -12,7 +12,7 @@ $temperature-size: clamp(3.75rem, 12vw, 4.75rem);
 
 // Lesson | divider | workspace. On small screens the panes stack and the page scrolls instead.
 .tutorial {
-  @apply flex flex-col gap-3 px-3 pb-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(20rem,var(--lesson-width))_auto_minmax(0,1fr)] lg:gap-0 lg:px-4 lg:pb-4;
+  @apply flex flex-col gap-3 px-3 pb-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(20rem,var(--lesson-width))_auto_minmax(0,1fr)] lg:gap-0 lg:px-4 lg:pb-1;
   transition: --lesson-width var(--motion) var(--ease);
 
   // While you drag, the pane must follow your hand at once.

@@ -1,0 +1,39 @@
+<button
+  matIconButton
+  type="button"
+  class="color-button"
+  popovertarget="color-panel"
+  aria-label="Change the colours"
+  title="Change the colours"
+>
+  <mat-icon>palette</mat-icon>
+</button>
+
+<div
+  id="color-panel"
+  class="popover-panel color-panel"
+  popover
+  role="radiogroup"
+  aria-labelledby="color-title"
+>
+  <p id="color-title" class="color-title">Colours</p>
+  @for (option of colors; track option.id) {
+    @let picked = option.id === theme.color();
+    <!-- Real radio buttons: the arrow keys and screen readers work without extra code. -->
+    <label class="color-option">
+      <input
+        type="radio"
+        name="theme-color"
+        class="color-input"
+        [value]="option.id"
+        [checked]="picked"
+        [attr.autofocus]="picked ? '' : null"
+        (change)="theme.updateColor(option.id)"
+      />
+      <span class="color-dot" [attr.data-color]="option.id">
+        <mat-icon>check</mat-icon>
+      </span>
+      <span class="color-name">{{ option.name }}</span>
+    </label>
+  }
+</div>

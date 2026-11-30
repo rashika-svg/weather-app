@@ -1,3 +1,4 @@
+@use 'mixins' as *;
 @use 'tailwind-theme';
 
 // On big screens the app fills the window exactly, and each pane scrolls on its own.
@@ -30,10 +31,37 @@
 }
 
 // Pushed to the far right of the bar.
-app-theme-toggle {
-  @apply ml-auto;
+.top-actions {
+  @apply ml-auto flex items-center gap-1;
 }
 
 .page {
   @apply flex min-h-0 flex-1 flex-col;
+}
+
+// One slim line on a desktop. On smaller screens, the links move below the text.
+.footer {
+  @apply flex shrink-0 flex-wrap items-center justify-between gap-x-6 px-4 py-0.5 text-body-small text-on-surface-variant lg:px-6;
+}
+
+.footer-text {
+  @apply m-0;
+}
+
+.footer-links {
+  @apply flex flex-wrap gap-x-4;
+
+  // The padding makes each link tall enough to tap.
+  a {
+    @include smooth(color);
+    @apply rounded-small py-1.5 text-on-surface no-underline underline-offset-2;
+
+    &:hover {
+      @apply text-primary underline;
+    }
+
+    &:focus-visible {
+      @apply outline-2 outline-primary;
+    }
+  }
 }

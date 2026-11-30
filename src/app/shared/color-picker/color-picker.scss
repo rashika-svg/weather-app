@@ -1,0 +1,57 @@
+@use 'sass:map';
+@use 'mixins' as *;
+@use 'tailwind-theme';
+@use 'variables' as *;
+
+// Opens to the left of the button's right edge, so it never leaves the screen.
+.color-panel {
+  @apply w-40;
+  position-area: bottom span-left;
+}
+
+.color-title {
+  @apply m-0 px-2 pt-1 pb-1.5 text-label-medium text-on-surface-variant;
+}
+
+.color-option {
+  @include smooth(background-color);
+  @apply flex cursor-pointer items-center gap-3 rounded-medium px-2 py-1.5 text-body-medium text-on-surface;
+
+  &:hover {
+    @apply bg-surface-container-high;
+  }
+
+  &:has(:checked) {
+    @apply bg-secondary-container text-on-secondary-container;
+  }
+
+  &:has(:focus-visible) {
+    @apply outline-2 -outline-offset-2 outline-primary;
+  }
+}
+
+// Hidden from view, but still there for the keyboard and screen readers.
+.color-input {
+  @apply sr-only;
+}
+
+.color-dot {
+  @apply flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white;
+
+  // The tick only shows on the colour you picked.
+  .mat-icon {
+    @include smooth(opacity, scale);
+    @apply h-4 w-4 scale-50 text-[1rem] opacity-0;
+  }
+
+  :checked + & .mat-icon {
+    @apply scale-100 opacity-100;
+  }
+}
+
+// Each dot shows its theme's main colour. Tone 40 is dark enough for the white tick.
+@each $name, $palettes in $theme-colors {
+  .color-dot[data-color='#{$name}'] {
+    background: map.get(map.get($palettes, primary), 40);
+  }
+}

@@ -15,6 +15,42 @@ describe('Theme', () => {
   beforeEach(() => {
     localStorage.clear();
     delete root.dataset['mode'];
+    delete root.dataset['color'];
+  });
+
+  describe('colours', () => {
+    it('starts with Ocean', () => {
+      expect(startTheme().color()).toBe('ocean');
+      expect(root.dataset['color']).toBe('ocean');
+    });
+
+    it('fades to the colour you pick', () => {
+      const playTransition = vi.spyOn(TestBed.inject(PageTransition), 'playTransition');
+      startTheme().updateColor('rose');
+      TestBed.tick();
+      expect(playTransition).toHaveBeenCalledWith('theme', expect.any(Function));
+      expect(root.dataset['color']).toBe('rose');
+    });
+
+    it('remembers your colour for next time', () => {
+      startTheme().updateColor('violet');
+      TestBed.resetTestingModule();
+      expect(startTheme().color()).toBe('violet');
+    });
+
+    it('keeps your colour when you switch between light and dark', () => {
+      const theme = startTheme();
+      theme.updateColor('sunset');
+      theme.toggleMode();
+      TestBed.tick();
+      expect(root.dataset['mode']).toBe('dark');
+      expect(root.dataset['color']).toBe('sunset');
+    });
+
+    it('goes back to Ocean when it does not know the saved colour', () => {
+      localStorage.setItem('weather-app-color', 'plaid');
+      expect(startTheme().color()).toBe('ocean');
+    });
   });
 
   it('starts light when the system does not ask for dark', () => {

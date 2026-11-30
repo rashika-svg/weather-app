@@ -2,9 +2,26 @@
 
 // Change values here to restyle the whole app.
 
-// Material 3 palettes: try mat.$violet-palette, mat.$rose-palette, mat.$orange-palette...
-$primary-palette: mat.$azure-palette;
-$tertiary-palette: mat.$blue-palette;
+// The colour picker's themes, made from Material 3 palettes. Ocean is the default. The names match theme.ts.
+// They're in quotes, because Sass would read a bare violet as the CSS colour.
+$theme-colors: (
+  'ocean': (
+    primary: mat.$azure-palette,
+    tertiary: mat.$blue-palette,
+  ),
+  'violet': (
+    primary: mat.$violet-palette,
+    tertiary: mat.$magenta-palette,
+  ),
+  'rose': (
+    primary: mat.$rose-palette,
+    tertiary: mat.$red-palette,
+  ),
+  'sunset': (
+    primary: mat.$orange-palette,
+    tertiary: mat.$rose-palette,
+  ),
+);
 
 $font-family: 'Google Sans Flex', 'Google Sans', Roboto, system-ui, sans-serif;
 $code-font-family: 'Google Sans Code', ui-monospace, Consolas, monospace;
