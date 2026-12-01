@@ -29,4 +29,12 @@ describe('WEATHER_GRAPH', () => {
     );
     expect(blocked.map((edge) => edge.id)).toEqual([]);
   });
+
+  // A wider bend comes in so low that it runs under the box beside its target.
+  it('never bends a wire across more than two columns', () => {
+    const wide = getEdges(WEATHER_GRAPH).filter(
+      ({ from, to }) => from.row !== to.row && Math.abs(from.column - to.column) > 2,
+    );
+    expect(wide.map((edge) => edge.id)).toEqual([]);
+  });
 });

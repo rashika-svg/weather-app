@@ -150,10 +150,14 @@
   }
 }
 
-// Even narrower, the boxes also use up some of the gap between them.
+// Even narrower, the boxes also use up some of the gap between them, and the names lose their letter spacing.
 @container (width < 36rem) {
   .graph-node {
     @apply w-[calc(100%-0.5rem)] px-1.5;
+  }
+
+  .node-name {
+    @apply tracking-normal;
   }
 }
 

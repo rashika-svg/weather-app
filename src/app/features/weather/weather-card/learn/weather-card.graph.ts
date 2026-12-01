@@ -3,20 +3,30 @@ import { GraphNode } from '@shared/learn/lesson.model';
 // The weather card's signals as a map on a 4 × 5 grid. Each id in `reads` becomes a wire.
 export const WEATHER_GRAPH: GraphNode[] = [
   {
-    id: 'here',
-    kind: 'resource',
+    id: 'cityInLink',
+    kind: 'computed',
     row: 1,
     column: 1,
     reads: [],
-    code: 'resource({ loader: () => currentPlace.getCurrentCity() })',
+    code: 'computed(() => getCityFromLink(cityName(), lat(), lon()))',
     about:
-      'Asks your browser where you are, once. Say no and London steps in. Any Promise can become a resource.',
+      'The city in your address bar. The router passes the link to three inputs, and this reads them. `undefined` if there is no city, or if someone typed nonsense.',
+  },
+  {
+    id: 'here',
+    kind: 'resource',
+    row: 1,
+    column: 2,
+    reads: ['cityInLink'],
+    code: 'resource({ params: () => (cityInLink() ? undefined : true), loader: () => currentPlace.getCurrentCity() })',
+    about:
+      'Asks your browser where you are, once. Say no and London steps in. If the link already has a city, it stays `idle` and asks nothing.',
   },
   {
     id: 'query',
     kind: 'signal',
-    row: 1,
-    column: 2,
+    row: 5,
+    column: 1,
     reads: [],
     code: "signal('')",
     about: 'What you typed, letter by letter. Jumpy by nature.',
@@ -25,8 +35,8 @@ export const WEATHER_GRAPH: GraphNode[] = [
   {
     id: 'searchTerm',
     kind: 'resource',
-    row: 1,
-    column: 3,
+    row: 5,
+    column: 2,
     reads: ['query'],
     code: 'debounced(query, 300)',
     about:
@@ -35,8 +45,8 @@ export const WEATHER_GRAPH: GraphNode[] = [
   {
     id: 'places',
     kind: 'resource',
-    row: 1,
-    column: 4,
+    row: 5,
+    column: 3,
     reads: ['searchTerm'],
     code: 'httpResource(({ chain }) => getPlacesUrl(chain(searchTerm)))',
     about:
@@ -59,10 +69,10 @@ export const WEATHER_GRAPH: GraphNode[] = [
     kind: 'linkedSignal',
     row: 2,
     column: 2,
-    reads: ['here'],
-    code: 'linkedSignal(() => here.value())',
+    reads: ['cityInLink', 'here'],
+    code: 'linkedSignal(() => cityInLink() ?? here.value(), { equal: isSameCity })',
     about:
-      'The boss. It starts wherever `here` found you, and a picked place overwrites it. A linkedSignal can do both.',
+      'The boss. It takes the city in the link, or wherever `here` found you, and a picked place overwrites it. A linkedSignal can do all three.',
     shows: 'the heading',
   },
   {
@@ -130,7 +140,7 @@ export const WEATHER_GRAPH: GraphNode[] = [
     id: 'look',
     kind: 'computed',
     row: 4,
-    column: 2,
+    column: 3,
     reads: ['forecast'],
     code: 'computed(() => describeWeather(now.code, now.isDay))',
     about: 'Turns weather code 3 into "Cloudy", a cloud icon and a grey sky.',
@@ -140,7 +150,7 @@ export const WEATHER_GRAPH: GraphNode[] = [
     id: 'temperature',
     kind: 'computed',
     row: 4,
-    column: 3,
+    column: 4,
     reads: ['forecast', 'unit'],
     code: 'computed(() => convertTemperature(now.celsius, unit()))',
     about:
@@ -151,7 +161,7 @@ export const WEATHER_GRAPH: GraphNode[] = [
     id: 'days',
     kind: 'computed',
     row: 4,
-    column: 4,
+    column: 2,
     reads: ['forecast', 'unit'],
     code: 'computed(() => days.map(day => convertTemperature(day, unit())))',
     about: 'Five days, already converted to your unit.',
@@ -160,8 +170,8 @@ export const WEATHER_GRAPH: GraphNode[] = [
   {
     id: 'forecastDay',
     kind: 'computed',
-    row: 5,
-    column: 2,
+    row: 4,
+    column: 1,
     reads: ['selectedDay', 'days'],
     code: 'computed(() => days()[selectedDay()])',
     about: 'The day you picked. Follows both `selectedDay` and `days`.',

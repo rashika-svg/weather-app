@@ -1,4 +1,5 @@
 import { City } from '../models/city';
+import { roundCoordinate } from '../utils/round-coordinate';
 
 // Photon by Komoot searches OpenStreetMap, and unlike Nominatim it allows search-as-you-type.
 const PHOTON_API = 'https://photon.komoot.io/api/';
@@ -31,7 +32,12 @@ export function parsePlaces(raw: unknown): City[] {
 
 function createCity({ geometry, properties }: PhotonFeature): City {
   const [longitude, latitude] = geometry.coordinates;
-  return { name: properties.name, latitude, longitude, region: getRegion(properties) };
+  return {
+    name: properties.name,
+    latitude: roundCoordinate(latitude),
+    longitude: roundCoordinate(longitude),
+    region: getRegion(properties),
+  };
 }
 
 // "Karnataka, India". The state is skipped when it just repeats the name, like "Berlin, Berlin".

@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { App } from './app';
+import { routes } from './app.routes';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter(routes, withComponentInputBinding())],
     }).compileComponents();
   });
 
@@ -21,6 +24,14 @@ describe('App', () => {
     expect(bar.querySelector('.brand-name')?.textContent).toContain('Angular 22 Lab');
     const buttons = [...bar.lastElementChild!.children].map((button) => button.tagName);
     expect(buttons).toEqual(['APP-COLOR-PICKER', 'APP-THEME-TOGGLE']);
+  });
+
+  it('makes the platform name a link to the start', () => {
+    const fixture = TestBed.createComponent(App);
+    TestBed.tick();
+    const brand = (fixture.nativeElement as HTMLElement).querySelector('.top-bar .brand')!;
+    expect(brand.tagName).toBe('A');
+    expect(brand.getAttribute('href')).toBe('/');
   });
 
   it('ends with a footer that says what this is, with links that open in a new tab', () => {
@@ -43,6 +54,7 @@ describe('App', () => {
   // tick(), not whenStable(): the forecast request is never answered here, and whenStable() would wait for it.
   it('shows the weather card', async () => {
     const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/lesson/1');
     TestBed.tick();
     // jsdom cannot locate anyone, so the card falls back to London on the next turn.
     await new Promise((resolve) => setTimeout(resolve));

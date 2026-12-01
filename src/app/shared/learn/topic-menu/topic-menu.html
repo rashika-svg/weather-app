@@ -9,23 +9,22 @@
   <mat-icon>expand_more</mat-icon>
 </button>
 
-<!-- A popover: the browser opens it, and closes it on a pick, on Esc or on a click outside. -->
-<nav id="topic-list" class="popover-panel topic-list" popover aria-label="Topics">
+<!-- A popover: the browser opens it, and closes it on Esc or on a click outside. A pick closes it too. -->
+<nav #list id="topic-list" class="popover-panel topic-list" popover aria-label="Topics">
   @for (topic of topics(); track topic.step) {
-    @let current = $index === selectedIndex();
+    <!-- Real links: you can copy them or open them in a new tab. "preserve" keeps the city in the link. -->
     <!-- autofocus: the menu opens with the keyboard focus on the current topic, even in a long list. -->
-    <button
-      type="button"
+    <a
       class="topic-option"
-      popovertarget="topic-list"
-      popovertargetaction="hide"
-      [class.is-current]="current"
-      [attr.aria-current]="current ? 'step' : null"
-      [attr.autofocus]="current ? '' : null"
-      (click)="picked.emit($index)"
+      [routerLink]="['/lesson', topic.step]"
+      queryParamsHandling="preserve"
+      routerLinkActive="is-current"
+      ariaCurrentWhenActive="page"
+      [attr.autofocus]="topic.step === step() ? '' : null"
+      (click)="closeMenu()"
     >
       <span class="topic-number">{{ topic.step }}</span>
       <span class="topic-title">{{ topic.title }}</span>
-    </button>
+    </a>
   }
 </nav>

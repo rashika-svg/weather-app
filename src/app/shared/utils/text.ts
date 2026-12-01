@@ -1,12 +1,22 @@
 export interface TextPart {
   text: string;
-  code: boolean;
+  kind: 'plain' | 'code' | 'highlight';
 }
 
-// Every odd piece after splitting on ` was between two backticks, so it is code.
+// Finds `code` and ==highlights==. The outer brackets make split() keep them in the list.
+const MARKED_TEXT = /(`[^`]+`|==.+?==)/;
+
 export function splitText(text: string): TextPart[] {
   return text
-    .split('`')
-    .map((part, index) => ({ text: part, code: index % 2 === 1 }))
-    .filter((part) => part.text !== '');
+    .split(MARKED_TEXT)
+    .filter((part) => part !== '')
+    .map(createPart);
+}
+
+// Also takes off the marks, so they never show on the page.
+function createPart(part: string): TextPart {
+  if (!MARKED_TEXT.test(part)) return { text: part, kind: 'plain' };
+  return part.startsWith('`')
+    ? { text: part.slice(1, -1), kind: 'code' }
+    : { text: part.slice(2, -2), kind: 'highlight' };
 }

@@ -36,6 +36,14 @@ describe('parsePlaces', () => {
     ]);
   });
 
+  it('rounds to about a kilometre, so links stay short', () => {
+    const place = createFeature({ name: 'Mysuru' }, [76.6394, 12.3052]);
+    expect(parsePlaces({ features: [place] })[0]).toMatchObject({
+      latitude: 12.31,
+      longitude: 76.64,
+    });
+  });
+
   it('works for a whole state, which has no state of its own', () => {
     const karnataka = createFeature({ name: 'Karnataka', country: 'India' }, [75.79, 14.96]);
     expect(parsePlaces({ features: [karnataka] })[0]).toMatchObject({

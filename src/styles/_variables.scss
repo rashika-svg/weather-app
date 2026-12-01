@@ -25,6 +25,12 @@ $theme-colors: (
 
 $font-family: 'Google Sans Flex', 'Google Sans', Roboto, system-ui, sans-serif;
 $code-font-family: 'Google Sans Code', ui-monospace, Consolas, monospace;
+// The lesson notebook's headings and text. Its code keeps the code font. index.html downloads both.
+// Handlee only comes in regular, so headings need a weight of 600 or more: then the browser thickens it.
+$heading-font-family: 'Handlee', $font-family;
+$heading-letter-spacing: 0.1em; // the browser's bold is thicker but no wider, so it closes the gaps
+$title-letter-spacing: 0.03em; // the lesson and cover titles: big letters need less extra space
+$handwriting-font-family: 'Shantell Sans', $font-family;
 
 // How fast things move. Reduced motion (a system setting) turns these to 0 in _motion.scss.
 $motion-fast: 0.2s; // hovers, colours, things that leave
@@ -49,6 +55,12 @@ $template-container: (#eaddff, #4f378b);
 $insight-color: (#7c5800, #fbc02d);
 $insight-container: (#ffdf99, #5c4300);
 
+// The marker pen: the same soft yellow in both modes, with dark text on top.
+// It's see-through on white, so the ruled lines still show. On a dark page that turns muddy, so there it's
+// solid. It's also a little dimmer there, because colours look brighter on a dark page.
+$highlighter-color: (rgb(255 226 64 / 60%), #eddc80);
+$highlighter-text-color: #1a1c00;
+
 // The sky behind the weather: (top, bottom) for each kind of weather. Deep enough for white text.
 $sky-clear: (#0b57d0, #3d7fe0);
 $sky-cloudy: (#34506d, #5f7a96);
@@ -70,8 +82,11 @@ $air-colors: (
 );
 
 // Nearly everything is sized in rem, so these two zoom the whole app in or out.
-$font-size-base: 14px;
-$font-size-5k: 20px;
+$font-size-base: 14.5px;
+$font-size-5k: 20.5px;
+
+// The height of one ruled line in the lesson notebook. The text and the lines both follow it.
+$ruled-line-height: 2rem;
 
 // The base size is used up to a laptop screen, then grows smoothly up to a 5K screen.
 $screen-laptop: 1440px;

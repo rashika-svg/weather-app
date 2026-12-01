@@ -1,4 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  DeferBlockBehavior,
+  DeferBlockState,
+  TestBed,
+} from '@angular/core/testing';
 import { GraphNode } from '../lesson.model';
 import { UnderTheHood } from './under-the-hood';
 
@@ -19,12 +24,21 @@ describe('UnderTheHood', () => {
   let panel: UnderTheHood;
   let element: HTMLElement;
 
+  // Opens the tab, and hands the test its lazy part.
+  async function openStory() {
+    element.querySelectorAll<HTMLElement>('[role="tab"]')[1].click();
+    await fixture.whenStable();
+    return (await fixture.getDeferBlocks())[0];
+  }
+
   async function clickElement(selector: string) {
     element.querySelector<HTMLElement>(selector)!.click();
     await fixture.whenStable();
   }
 
   beforeEach(async () => {
+    // Manual: each test decides what happens to the lazy part.
+    TestBed.configureTestingModule({ deferBlockBehavior: DeferBlockBehavior.Manual });
     fixture = TestBed.createComponent(UnderTheHood);
     panel = fixture.componentInstance;
     fixture.componentRef.setInput('nodes', nodes);
@@ -41,6 +55,19 @@ describe('UnderTheHood', () => {
     expect(tabs).toEqual(['Signal graph', 'What just happened']);
     expect(element.querySelector('app-signal-graph')).not.toBeNull();
     expect(element.textContent).toContain('Every box is a real field.');
+  });
+
+  it("loads the story's code only when you open its tab", async () => {
+    expect(await fixture.getDeferBlocks()).toHaveLength(0);
+    const story = await openStory();
+    await story.render(DeferBlockState.Complete);
+    expect(element.querySelector('app-what-happened')).not.toBeNull();
+  });
+
+  it('says so when the story does not download', async () => {
+    const story = await openStory();
+    await story.render(DeferBlockState.Error);
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain("didn't download");
   });
 
   it('asks to be folded away', async () => {

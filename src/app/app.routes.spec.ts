@@ -1,0 +1,50 @@
+import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from './app.routes';
+import { TOPICS } from './features/weather/weather-card/learn/weather-card.topics';
+
+describe('routes', () => {
+  let page: HTMLElement | null;
+
+  async function openLink(link: string) {
+    const harness = await RouterTestingHarness.create(link);
+    page = harness.routeNativeElement as HTMLElement | null;
+  }
+
+  const getLink = () => TestBed.inject(Router).url;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes, withComponentInputBinding())],
+    });
+  });
+
+  it('starts at the cover, and keeps the city in the link', async () => {
+    await openLink('/?city=Mysuru&lat=12.31&lon=76.64');
+    expect(getLink()).toBe('/lesson/0?city=Mysuru&lat=12.31&lon=76.64');
+    expect(page?.tagName).toBe('APP-WEATHER-CARD');
+    expect(page?.querySelector('app-notebook-cover')).not.toBeNull();
+  });
+
+  it.each(TOPICS.map((topic) => topic.step))('has a link for lesson %i', async (step) => {
+    await openLink(`/lesson/${step}`);
+    expect(page?.tagName).toBe('APP-WEATHER-CARD');
+  });
+
+  it.each([
+    '/lesson',
+    '/lesson/99',
+    '/lesson/00',
+    '/lesson/01',
+    '/lesson/one',
+    '/lesson/1/more',
+    '/oops',
+  ])('shows the not-found page for %s', async (link) => {
+    await openLink(link);
+    expect(page?.tagName).toBe('APP-NOT-FOUND');
+    expect(getLink()).toBe(link);
+    expect(TestBed.inject(Title).getTitle()).toBe('Page not found · Angular 22 Lab');
+  });
+});

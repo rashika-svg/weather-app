@@ -1,6 +1,6 @@
 <div class="tutorial" [style.--lesson-width.%]="lessonWidth()">
   <aside class="pane lesson-pane" aria-label="Lesson">
-    <app-learn-panel [lessons]="lessons">
+    <app-learn-panel [cover]="cover" [topics]="topics" [step]="step()">
       <button
         matIconButton
         class="lesson-widen"

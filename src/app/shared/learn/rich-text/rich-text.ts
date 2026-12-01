@@ -5,10 +5,16 @@ import { splitText } from '@shared/utils/text';
   selector: 'app-rich-text',
   template: `
     @for (part of parts(); track $index) {
-      @if (part.code) {
-        <code class="inline-code">{{ part.text }}</code>
-      } @else {
-        <span>{{ part.text }}</span>
+      @switch (part.kind) {
+        @case ('code') {
+          <code class="inline-code">{{ part.text }}</code>
+        }
+        @case ('highlight') {
+          <mark class="highlight">{{ part.text }}</mark>
+        }
+        @default {
+          <span>{{ part.text }}</span>
+        }
       }
     }
   `,

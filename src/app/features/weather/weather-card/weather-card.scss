@@ -21,6 +21,11 @@ $temperature-size: clamp(3.75rem, 12vw, 4.75rem);
   }
 }
 
+// The notebook draws its own paper. Its rings stick out on the left, and its pages on the right and below.
+.lesson-pane {
+  @apply overflow-visible bg-transparent pr-1.5 pb-1.5;
+}
+
 .divider {
   @apply hidden lg:flex;
 }

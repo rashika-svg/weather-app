@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Lesson } from '../lesson.model';
+import { provideRouter } from '@angular/router';
+import { Cover, Lesson, Topic } from '../lesson.model';
 import { LearnPanel } from './learn-panel';
 
 @Component({ selector: 'app-test-picture', template: '<p class="test-picture">picture</p>' })
@@ -40,13 +41,30 @@ const lessons: Lesson[] = [
   },
 ];
 
+const cover: Cover = { title: 'Notebook', subtitle: 'Notes', icon: 'cloud', label: [] };
+
 describe('LearnPanel', () => {
   let fixture: ComponentFixture<LearnPanel>;
   let panel: HTMLElement;
+  let downloaded: number[];
+
+  // Each topic remembers that its lesson was downloaded.
+  const createTopic = (lesson: Lesson): Topic => ({
+    step: lesson.step,
+    title: lesson.title,
+    load: async () => {
+      downloaded.push(lesson.step);
+      return lesson;
+    },
+  });
 
   beforeEach(async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    downloaded = [];
     fixture = TestBed.createComponent(LearnPanel);
-    fixture.componentRef.setInput('lessons', lessons);
+    fixture.componentRef.setInput('cover', cover);
+    fixture.componentRef.setInput('topics', lessons.map(createTopic));
+    fixture.componentRef.setInput('step', 1);
     await fixture.whenStable();
     panel = fixture.nativeElement;
   });
@@ -59,7 +77,19 @@ describe('LearnPanel', () => {
     await fixture.whenStable();
   }
 
-  const showLesson = (title: string) => clickElementByText('.topic-option', title);
+  // Plays the router, which sets the step from the link.
+  async function showLesson(step: number) {
+    fixture.componentRef.setInput('step', step);
+    await fixture.whenStable();
+  }
+
+  // whenStable() would wait for a download that never ends, so this only gives Angular a moment.
+  async function updateView() {
+    TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve));
+    TestBed.tick();
+  }
+
   const showTab = (label: string) => clickElementByText('[role="tab"]', label);
   const getText = (selector: string) => panel.querySelector(selector)?.textContent ?? '';
 
@@ -70,8 +100,66 @@ describe('LearnPanel', () => {
     expect(panel.querySelector('.test-picture')).not.toBeNull();
   });
 
+  it('downloads only the lessons you open', async () => {
+    expect(downloaded).toEqual([1]);
+    await showLesson(2);
+    expect(downloaded).toEqual([1, 2]);
+  });
+
+  describe('while a lesson downloads', () => {
+    let finishDownload: (lesson: Lesson) => void;
+    let failDownload: (error: Error) => void;
+
+    // Step 1 is there already, and step 2 waits until the test says so.
+    beforeEach(() => {
+      const download = new Promise<Lesson>((resolve, reject) => {
+        finishDownload = resolve;
+        failDownload = reject;
+      });
+      const slowTopic: Topic = { ...createTopic(lessons[1]), load: () => download };
+      fixture.componentRef.setInput('topics', [createTopic(lessons[0]), slowTopic]);
+    });
+
+    it('keeps the last lesson on screen, then shows the new one', async () => {
+      fixture.componentRef.setInput('step', 2);
+      await updateView();
+      expect(getText('.topic-current')).toBe('2. Signals');
+      expect(getText('.lesson-title')).toContain('Components');
+
+      finishDownload(lessons[1]);
+      await updateView();
+      expect(getText('.lesson-title')).toContain('Signals');
+    });
+
+    it('says so when it fails, and offers to reload the page', async () => {
+      fixture.componentRef.setInput('step', 2);
+      failDownload(new Error('The file is gone'));
+      await updateView();
+      expect(getText('[role="alert"]')).toContain("didn't download");
+      expect(getText('.lesson-reload')).toContain('Reload the page');
+      expect(panel.querySelector('.lesson-title')).toBeNull();
+
+      // The other lessons still work.
+      fixture.componentRef.setInput('step', 1);
+      await updateView();
+      expect(panel.querySelector('[role="alert"]')).toBeNull();
+      expect(getText('.lesson-title')).toContain('Components');
+    });
+  });
+
+  it('says it is loading when there is no lesson to show yet', async () => {
+    const waiting = TestBed.createComponent(LearnPanel);
+    const load = () => new Promise<Lesson>(() => undefined);
+    waiting.componentRef.setInput('cover', cover);
+    waiting.componentRef.setInput('topics', [{ ...createTopic(lessons[0]), load }]);
+    waiting.componentRef.setInput('step', 1);
+    await updateView();
+    const status = waiting.nativeElement.querySelector('[role="status"]');
+    expect(status.textContent).toContain('Loading the lesson');
+  });
+
   it('switches lesson when a lesson is picked', async () => {
-    await showLesson('Signals');
+    await showLesson(2);
     expect(getText('.lesson-title')).toContain('Signals');
     expect(getText('.lesson-summary')).toContain('A signal is a box.');
   });
@@ -80,20 +168,72 @@ describe('LearnPanel', () => {
     const line = panel.querySelector<HTMLElement>('.lesson-progress')!;
     expect(getText('.pane-bar .topic-current')).toBe('1. Components');
     expect(line.style.width).toBe('50%');
-    await showLesson('Signals');
+    await showLesson(2);
     expect(getText('.pane-bar .topic-current')).toBe('2. Signals');
     expect(line.style.width).toBe('100%');
   });
 
-  it('walks through the steps with Previous and Next', async () => {
-    expect(panel.querySelector('.lesson-prev')).toBeNull();
-    expect(getText('.lesson-next')).toContain('Signals');
+  describe('the cover', () => {
+    const getNotebook = () => panel.querySelector('.notebook')!;
 
-    await clickElementByText('.lesson-next', 'Signals');
+    it('lies on top of the notebook, with its first lesson ready underneath', async () => {
+      await showLesson(0);
+      expect(getText('app-notebook-cover .cover-title')).toBe('Notebook');
+      expect(getText('app-notebook-cover .cover-count')).toContain('2 lessons');
+      expect(getText('.lesson-title')).toContain('Components');
+      expect(getText('.topic-current')).toBe('0. Cover');
+    });
+
+    it('keeps the keyboard out of the closed notebook, and lets it back in', async () => {
+      expect(getNotebook().hasAttribute('inert')).toBe(false);
+      await showLesson(0);
+      expect(getNotebook().hasAttribute('inert')).toBe(true);
+
+      await showLesson(1);
+      expect(getNotebook().hasAttribute('inert')).toBe(false);
+      expect(panel.querySelector('app-notebook-cover')).toBeNull();
+    });
+
+    it('is the first page in the topic menu', () => {
+      const pages = [...panel.querySelectorAll('.topic-title')].map((page) => page.textContent);
+      expect(pages).toEqual(['Cover', 'Components', 'Signals']);
+    });
+  });
+
+  it('walks through the steps with Previous and Next', async () => {
+    expect(getText('.lesson-prev')).toContain('Cover');
+    expect(panel.querySelector('.lesson-prev')?.getAttribute('href')).toBe('/lesson/0');
+    expect(getText('.lesson-next')).toContain('Signals');
+    expect(panel.querySelector('.lesson-next')?.getAttribute('href')).toBe('/lesson/2');
+
+    await showLesson(2);
     expect(getText('.lesson-title')).toContain('Signals');
     expect(getText('.lesson-prev')).toContain('Components');
+    expect(panel.querySelector('.lesson-prev')?.getAttribute('href')).toBe('/lesson/1');
     expect(panel.querySelector('.lesson-next')).toBeNull();
     expect(getText('.lesson-done')).not.toBe('');
+  });
+
+  it('turns the whole page when the lesson changes', async () => {
+    const page = panel.querySelector('.notebook .lesson-body')!;
+    page.classList.remove('is-changing');
+    await showLesson(2);
+    expect(page.classList).toContain('is-changing');
+  });
+
+  it('uses ruled paper only on the tabs you read', async () => {
+    const ruledTabs: string[] = [];
+    for (const tab of ['Learn', 'Try it', 'Code', 'Interview']) {
+      await showTab(tab);
+      if (panel.querySelector('.mat-mdc-tab-body-active .section.ruled')) ruledTabs.push(tab);
+    }
+    expect(ruledTabs).toEqual(['Learn', 'Try it']);
+  });
+
+  it('stays on the same tab when you move to another lesson', async () => {
+    await showTab('Interview');
+    await showLesson(2);
+    expect(getText('[role="tab"][aria-selected="true"]')).toContain('Interview');
   });
 
   it('shows the try-it steps on the Try it tab', async () => {
@@ -109,51 +249,19 @@ describe('LearnPanel', () => {
     expect(getText('.new-way code')).toBe('standalone');
   });
 
+  it("loads the Interview tab's code only when you open it", async () => {
+    expect(panel.querySelector('app-interview-questions')).toBeNull();
+    await showTab('Interview');
+    expect(panel.querySelector('app-interview-questions')).not.toBeNull();
+  });
+
   it('shows questions with answer, picture, example and trap on the Interview tab', async () => {
-    await showLesson('Signals');
+    await showLesson(2);
     await showTab('Interview');
     expect(getText('.question-title')).toContain('What is a signal?');
     expect(getText('.answer-text')).toContain('A box that tells readers.');
     expect(panel.querySelector('.question .test-picture')).not.toBeNull();
     expect(getText('.question app-code-block code')).toBe('{{ unit() }}');
     expect(getText('.trap')).toContain('Setting the same value does nothing.');
-  });
-
-  describe('the Interview tab', () => {
-    const countOpenAnswers = () => panel.querySelectorAll('.question.mat-expanded').length;
-
-    beforeEach(async () => {
-      await showLesson('Signals');
-      await showTab('Interview');
-    });
-
-    it('numbers the questions and says how many there are', () => {
-      expect(getText('.question-number')).toBe('Q1');
-      expect(getText('.interview-count')).toBe('1 question');
-    });
-
-    it('labels each part of an answer', () => {
-      const labels = [...panel.querySelectorAll('.answer-label')].map((label) =>
-        label.textContent?.trim(),
-      );
-      expect(labels).toEqual(['In short', 'Example']);
-      expect(getText('.trap-label')).toBe('Watch out');
-    });
-
-    it('opens and closes every answer at once', async () => {
-      expect(countOpenAnswers()).toBe(0);
-      await clickElementByText('.toggle-all', 'Open all');
-      expect(countOpenAnswers()).toBe(1);
-      expect(getText('.toggle-all')).toContain('Close all');
-      await clickElementByText('.toggle-all', 'Close all');
-      expect(countOpenAnswers()).toBe(0);
-    });
-
-    it('starts the next lesson with every answer closed', async () => {
-      await clickElementByText('.toggle-all', 'Open all');
-      await showLesson('Components');
-      await showTab('Interview');
-      expect(countOpenAnswers()).toBe(0);
-    });
   });
 });

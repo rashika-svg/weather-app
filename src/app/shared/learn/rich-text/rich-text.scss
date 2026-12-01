@@ -1,6 +1,29 @@
 @use 'tailwind-theme';
+@use 'variables' as *;
 
 // Quiet on purpose: code inside a sentence should read as part of the sentence.
+// leading-none stops the code font from making its line taller than the others.
 .inline-code {
-  @apply rounded-small bg-on-surface/[0.07] px-1 font-mono text-[0.92em] text-on-surface;
+  @apply rounded-small leading-none bg-on-surface/[0.07] px-1 font-mono text-[0.92em] text-on-surface;
+}
+
+// A swipe of a marker pen, with uneven corners. It sweeps across once the page has turned.
+// Don't add box-decoration-break: clone, because it turns off the notebook's text-wrap: pretty.
+.highlight {
+  @apply leading-none;
+  color: $highlighter-text-color;
+  padding-inline: 0.12em;
+  // It sticks out into the space before it, but not after it, where it would hide a comma or a full stop.
+  margin-left: -0.12em;
+  border-radius: 0.35em 0.2em 0.35em 0.25em;
+  background: linear-gradient(var(--highlighter) 0 0) left / 100% 100% no-repeat;
+  animation: swipe calc(var(--motion) * 2) var(--ease) calc(var(--motion) * 1.5) backwards;
+}
+
+// The text starts in its usual colour. Dark text on a dark page would be invisible until the pen gets there.
+@keyframes swipe {
+  from {
+    background-size: 0 100%;
+    color: inherit;
+  }
 }

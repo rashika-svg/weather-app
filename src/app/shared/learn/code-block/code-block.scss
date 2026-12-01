@@ -1,6 +1,9 @@
+@use 'mixins' as *;
 @use 'tailwind-theme';
 
+// Measures its own width, because the window can be wide while the lesson is narrow.
 :host {
+  container-type: inline-size;
   @apply block overflow-hidden rounded-large border border-solid border-outline-variant bg-surface-container-low;
 }
 
@@ -12,6 +15,12 @@
   }
 }
 
+// "Old way" and "New way" are headings, not file names, so they aren't in the code font.
+:host(.is-old) .code-title,
+:host(.is-new) .code-title {
+  @include heading-font;
+}
+
 :host(.is-old) .code-title {
   @apply text-error;
 }
@@ -21,7 +30,12 @@
 }
 
 .code {
-  @apply m-0 overflow-x-auto p-4 font-mono text-body-small leading-relaxed text-on-surface sm:text-body-medium sm:leading-relaxed;
+  @apply m-0 overflow-x-auto p-3 font-mono text-body-small leading-relaxed text-on-surface;
+
+  // Wide enough for 40 characters of bigger text.
+  @container (width >= 24rem) {
+    @apply p-4 text-body-medium leading-relaxed;
+  }
 }
 
 // Same colors as the rest of the app: blue signal, green computed, purple template.
