@@ -23,6 +23,21 @@ export interface Lesson {
   questions: InterviewQuestion[];
 }
 
+// What the menu needs. The lesson itself downloads when you open it.
+export interface Topic {
+  step: number;
+  title: string;
+  load: () => Promise<Lesson>;
+}
+
+// The front of the lesson notebook.
+export interface Cover {
+  title: string;
+  subtitle: string;
+  icon: string;
+  label: { name: string; value: string }[];
+}
+
 export interface CodeFile {
   file: string;
   code: string;

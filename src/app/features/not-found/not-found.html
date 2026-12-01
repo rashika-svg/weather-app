@@ -1,0 +1,17 @@
+<section class="not-found">
+  <mat-icon class="not-found-icon" aria-hidden="true">cloud_off</mat-icon>
+  <h1 class="not-found-title">0% chance of this page</h1>
+  <p class="not-found-text">
+    Nothing lives at this address. Either the link is old, or a typo blew in from the west.
+  </p>
+  <app-code-block class="not-found-code" [code]="code" />
+  <!-- "preserve" keeps a city in the link, even when the lesson number was wrong. -->
+  <a
+    matButton="filled"
+    class="not-found-link"
+    routerLink="/lesson/1"
+    queryParamsHandling="preserve"
+  >
+    Go to lesson 1
+  </a>
+</section>

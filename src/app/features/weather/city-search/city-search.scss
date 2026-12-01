@@ -55,6 +55,7 @@
 }
 
 // Small print pinned to the bottom of the list, so it shows without scrolling.
-.place-credit {
+// Two classes, so this beats Material's see-through background and the list can't show through.
+.place-status.place-credit {
   @apply sticky bottom-0 min-h-9 border-t border-outline-variant bg-surface-container text-label-small;
 }

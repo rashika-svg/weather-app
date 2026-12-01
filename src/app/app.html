@@ -1,8 +1,8 @@
 <header class="top-bar">
-  <div class="brand">
+  <a class="brand" routerLink="/">
     <span class="brand-mark" aria-hidden="true"><mat-icon>school</mat-icon></span>
     <span class="brand-name">Angular 22 Lab</span>
-  </div>
+  </a>
   <span class="course-name">Build a weather app with signals</span>
   <div class="top-actions">
     <app-color-picker />
@@ -11,7 +11,8 @@
 </header>
 
 <main class="page">
-  <app-weather-card />
+  <!-- The page for the current link goes right after this. -->
+  <router-outlet />
 </main>
 
 <footer class="footer">

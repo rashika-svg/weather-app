@@ -1,28 +1,148 @@
 @use 'mixins' as *;
 @use 'tailwind-theme';
+@use 'variables' as *;
 
-// The body scrolls, the footer stays put, so Next is always one click away.
+// How far the rings stick out past the edge of the paper.
+$ring-overhang: 0.4375rem;
+// Two metal wires. They repeat down the page to make the spiral. %23 is # in a link.
+$wires: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30' preserveAspectRatio='none'><linearGradient id='w' x2='0' y2='1'><stop stop-color='%236f757e'/><stop offset='.4' stop-color='%23d5d9df'/><stop offset='1' stop-color='%23565c65'/></linearGradient><path fill='none' stroke='%23000' stroke-opacity='.15' stroke-width='3.6' d='M3 12.5h25M3 19.9h25'/><g fill='url(%23w)'><rect x='1' y='9.5' width='27' height='3.6' rx='1.8'/><rect x='1' y='16.9' width='27' height='3.6' rx='1.8'/></g></svg>";
+
+// A spiral notebook. The page scrolls, and the footer stays put, so Next is always one click away.
 :host {
-  @apply flex min-h-0 w-full flex-1 flex-col;
+  // The strip of paper with the holes. cqi is 1% of the lesson's width, so the strip is slimmer on a phone.
+  --binding: clamp(1.375rem, 6cqi, 2.125rem);
+  // One ruled line. Whole pixels keep the lines sharp, and the text right on them.
+  --line: round(#{$ruled-line-height}, 1px);
+  --gutter: 1rem;
+  --paper: light-dark(var(--mat-sys-surface-container-lowest), var(--mat-sys-surface));
+  --hole: var(--mat-sys-outline-variant);
+  --page-edge: light-dark(
+    var(--mat-sys-outline-variant),
+    color-mix(in oklab, var(--mat-sys-outline-variant) 50%, var(--paper))
+  );
+  --rule: color-mix(in oklab, var(--mat-sys-primary) 18%, var(--paper));
+  --margin-line: color-mix(in oklab, var(--mat-sys-error) 45%, var(--paper));
+
+  // Everything is handwritten, except the code. Headings have their own handwriting.
+  // Material's answers and buttons read their fonts from these two variables.
+  font-family: $handwriting-font-family;
+  --mat-sys-body-large-font: #{$handwriting-font-family};
+  --mat-sys-label-large-font: #{$handwriting-font-family};
+
+  // Moves a word or two down, so a last line doesn't end up with just one.
+  text-wrap: pretty;
+
+  container-type: inline-size;
+  // One cell, so the cover can lie exactly on top of the notebook.
+  @apply relative grid min-h-0 w-full flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)];
+
+  // The wires, with their holes underneath. "round" fits a whole number of rings, so none is cut in half.
+  &::before {
+    @apply pointer-events-none absolute inset-y-4 z-10 content-[''];
+    left: -$ring-overhang;
+    width: calc(var(--binding) + $ring-overhang);
+    background:
+      url($wires) 0 0 / 100% 1.75rem no-repeat round,
+      radial-gradient(0.32rem 0.5rem, var(--hole) 90%, transparent) 76% 0 / 34% 1.75rem no-repeat
+        round;
+  }
+}
+
+.notebook,
+.cover {
+  grid-area: 1 / 1;
+}
+
+// On small screens nothing else sets the height, so a closed notebook is as tall as its cover.
+.notebook[inert],
+.cover {
+  @apply max-lg:h-136;
+}
+
+// z-1 puts it above the notebook, and the rings (z-10) above both.
+.cover {
+  @apply z-1 max-lg:self-start;
+
+  // It turns on the rings, with its free edge coming towards you. Far-away eyes keep it from growing too big.
+  &.open-cover {
+    @apply pointer-events-none;
+    transform-origin: left;
+    animation: open-cover calc(var(--motion) * 2.5) var(--ease) forwards;
+  }
+}
+
+// The page, with the edges of two more pages showing underneath.
+// isolate keeps its layers (like Material's tabs) together, so none can show through the cover.
+.notebook {
+  @apply isolate flex min-h-0 flex-col overflow-hidden;
+  padding-left: var(--binding);
+  border-radius: 0.375rem 1rem 1rem 0.375rem;
+  // The red margin line runs down the whole page, just after the holes.
+  background: linear-gradient(var(--margin-line) 0 0) var(--binding) 0 / 1px 100% no-repeat
+    var(--paper);
+  box-shadow:
+    2px 2px 0 var(--paper),
+    3px 3px 0 var(--page-edge),
+    5px 5px 0 var(--paper),
+    6px 6px 0 var(--page-edge);
+
+  .pane-bar {
+    @apply bg-transparent;
+  }
 }
 
 // Measures its own width, so what's inside fits the pane, however wide you drag it.
 .lesson-body {
   container-type: inline-size;
-  @apply flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-3 pb-6 sm:px-5;
+  @apply flex min-h-0 flex-1 flex-col overflow-y-auto pt-3;
+  padding-inline: var(--gutter);
+
+  // A new lesson is laid down like a page, turning on the spiral.
+  &.is-changing {
+    transform-origin: left;
+    animation: turn-page calc(var(--motion) * 1.5) var(--ease) backwards;
+  }
 }
 
 .lesson-footer {
-  @apply flex shrink-0 items-center justify-between gap-3 border-0 border-t border-solid border-outline-variant px-4 py-2 sm:px-5;
+  @apply flex shrink-0 items-center justify-between gap-3 border-0 border-t border-solid border-outline-variant py-2;
+  padding-inline: var(--gutter);
 }
 
-.lesson-next,
-.lesson-done {
-  @apply ml-auto;
+// Both links stay on one line, and only Next gets smaller. _notebook.scss makes their names fit.
+.lesson-prev {
+  @apply shrink-0;
+}
+
+.lesson-next {
+  @apply ml-auto min-w-0;
+}
+
+.lesson-done,
+.section-hint {
+  @apply m-0 text-body-large text-primary;
 }
 
 .lesson-done {
-  @apply m-0 text-body-medium text-on-surface-variant;
+  @apply text-right;
+}
+
+.lesson-error {
+  @apply m-auto flex max-w-sm flex-col items-center gap-3 py-8 text-center;
+
+  .mat-icon {
+    @apply h-10 w-10 text-[2.5rem] text-on-surface-variant;
+  }
+}
+
+.lesson-error-text {
+  @apply m-0 text-body-large text-on-surface;
+}
+
+// Only shows up after a moment, so a fast download never flashes it.
+.lesson-loading {
+  @apply m-auto py-8 text-body-medium text-on-surface-variant;
+  animation: appear var(--motion) var(--ease) 0.3s backwards;
 }
 
 .lesson-header {
@@ -39,40 +159,93 @@
   transition: width var(--motion) var(--ease);
 }
 
+.lesson-step,
+.lesson-summary {
+  @apply m-0 text-body-large text-on-surface-variant;
+}
+
 .lesson-step {
-  @apply m-0 shrink-0 text-label-medium text-on-surface-variant;
+  @apply shrink-0;
 }
 
 .lesson-title {
-  @apply m-0 text-title-large text-on-surface;
+  @include heading-font($title-letter-spacing);
+  @apply m-0 text-headline-medium text-primary;
 }
 
+// A little bigger than the lesson's text.
 .lesson-summary {
-  @apply m-0 max-w-[60ch] text-body-medium text-on-surface-variant;
+  font-size: 1.0625rem;
+}
+
+// The tabs and their page. It stretches across the page, and down to the footer even when the text is short.
+.sections {
+  --page-top: round(1rem, 1px);
+  --mat-tab-container-height: round(2.5rem, 1px);
+  @apply max-w-none flex-[1_0_auto];
+  margin-inline: calc(-1 * var(--gutter));
+
+  // Fingers need taller tabs than a mouse does.
+  @media (pointer: coarse) {
+    --mat-tab-container-height: 48px;
+  }
+
+  // The ruled lines start at the first line of text, then move up until they're just below its letters.
+  // Taller lines leave more space under the letters, so they move up further.
+  &:has(.ruled) {
+    --first-line: calc(
+      var(--mat-tab-container-height) + var(--page-top) - round(var(--line) / 2 - 0.575rem, 1px)
+    );
+    background: repeating-linear-gradient(
+        transparent 0 calc(var(--line) - 1px),
+        var(--rule) 0 var(--line)
+      )
+      0 var(--first-line) / 100% calc(100% - var(--first-line)) no-repeat;
+  }
 }
 
 .section {
-  @apply flex flex-col gap-4 pt-4;
+  @apply flex flex-col gap-4 pb-6;
+  padding-top: var(--page-top);
+  padding-inline: var(--gutter);
+}
+
+// On ruled paper every gap is a whole line, so all the text stays on the lines.
+.ruled {
+  gap: var(--line);
+}
+
+.lesson-point,
+.try-step {
+  @apply max-w-[68ch] text-body-large;
+}
+
+.lesson-point,
+.try-step,
+.section-hint {
+  line-height: var(--line);
 }
 
 .lesson-points {
-  @apply m-0 flex list-none flex-col gap-2.5 p-0;
+  @apply m-0 flex list-none flex-col p-0;
 }
 
 .lesson-point {
-  @apply relative max-w-[68ch] pl-6 text-body-large;
+  @apply relative pl-6;
 
   &::before {
-    @apply absolute top-[0.55em] left-1 h-2 w-2 rounded-full bg-primary content-[''];
+    @apply absolute left-1 h-2 w-2 rounded-full bg-primary content-[''];
+    // The middle of the small letters is a little below the middle of the line.
+    top: calc(var(--line) / 2 - 0.1875rem);
   }
 }
 
 .try-steps {
-  @apply m-0 flex list-decimal flex-col gap-3 pl-6 text-body-large marker:font-bold marker:text-primary;
+  @apply m-0 flex list-decimal flex-col pl-6 marker:font-bold marker:text-primary;
 }
 
 .try-step {
-  @apply max-w-[68ch] pl-1;
+  @apply pl-1;
 }
 
 // Old and new code sit side by side only when both fit. If not, they stack, so you don't need to scroll sideways.
@@ -84,124 +257,20 @@
   }
 }
 
-.section-hint {
-  @apply m-0 text-body-medium text-on-surface-variant;
-}
+@keyframes open-cover {
+  70% {
+    opacity: 1;
+  }
 
-// The Interview tab: a header with the count and Open all, then one card per question.
-.interview-header {
-  @apply flex items-center gap-3 rounded-large bg-surface-container-low py-2 pr-2 pl-4;
-}
-
-.interview-icon {
-  @apply shrink-0 text-primary;
-}
-
-.interview-intro {
-  @apply flex min-w-0 flex-1 flex-col;
-}
-
-.interview-count {
-  @apply m-0 text-title-small text-on-surface;
-}
-
-.interview-hint {
-  @apply m-0 text-body-medium text-on-surface-variant;
-}
-
-.toggle-all {
-  @apply shrink-0;
-}
-
-// Separate cards instead of one joined block. The extra classes beat the accordion's square corners.
-.questions {
-  @apply flex flex-col gap-2;
-}
-
-// m-0: the list's gap does the spacing, so open cards don't get Material's extra margin too.
-.questions .question.mat-expansion-panel {
-  @apply m-0 rounded-large border border-solid border-outline-variant;
-  --mat-expansion-container-background-color: var(--mat-sys-surface-container-lowest);
-  --mat-expansion-container-elevation-shadow: none;
-  --mat-expansion-header-collapsed-state-height: auto;
-  --mat-expansion-header-expanded-state-height: auto;
-  @include smooth(border-color);
-
-  &.mat-expanded {
-    border-color: color-mix(in oklab, var(--mat-sys-primary) 45%, transparent);
+  to {
+    opacity: 0;
+    transform: perspective(220rem) rotateY(-100deg);
   }
 }
 
-// 24px is Material's own side padding for the answer below, so the two line up.
-.question-header.mat-expansion-panel-header {
-  padding: 0.625rem 24px;
-}
-
-// mr-4 keeps long questions clear of the open/close arrow.
-.question-title {
-  @apply m-0 mr-4 flex items-start gap-3 text-title-medium text-on-surface;
-}
-
-.question-number {
-  @include smooth(background-color, color);
-  @apply flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full bg-surface-container-high px-1.5 text-label-large text-on-surface-variant;
-
-  .mat-expanded & {
-    @apply bg-primary text-on-primary;
+@keyframes turn-page {
+  from {
+    opacity: 0;
+    transform: perspective(90rem) rotateY(-24deg);
   }
-}
-
-.question-text {
-  @apply pt-0.5;
-}
-
-// With enough room, it's indented to start under the question text, not under its number.
-.answer {
-  @apply flex flex-col gap-5 pb-2;
-
-  @container (width >= 36rem) {
-    @apply pl-10;
-  }
-}
-
-.answer-part {
-  @apply flex flex-col gap-2;
-}
-
-.answer-label {
-  @apply m-0 text-label-large text-on-surface-variant;
-}
-
-// The first thing to say out loud, set apart with a bar on its left.
-.answer-part.is-short {
-  @apply gap-1 rounded-r-medium border-0 border-l-4 border-solid border-primary bg-surface-container-low px-4 py-3;
-}
-
-.answer-text {
-  @apply m-0 max-w-[68ch] text-body-large text-on-surface;
-}
-
-.answer-points {
-  @apply m-0 flex list-disc flex-col gap-2 pl-6 text-body-large marker:text-primary;
-}
-
-.trap {
-  @apply flex items-start gap-3 rounded-medium bg-error-container px-4 py-3 text-on-error-container;
-
-  p {
-    @apply m-0;
-  }
-
-  // Without this, long text squeezes the icon to a sliver.
-  .mat-icon {
-    @apply shrink-0;
-  }
-}
-
-.trap-label {
-  @apply text-label-large;
-}
-
-.trap-text {
-  @apply max-w-[68ch] text-body-medium;
 }

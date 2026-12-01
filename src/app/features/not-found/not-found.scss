@@ -1,0 +1,25 @@
+@use 'tailwind-theme';
+
+:host {
+  @apply flex flex-1 flex-col items-center justify-center p-6;
+}
+
+.not-found {
+  @apply flex w-full max-w-md flex-col items-center gap-4 text-center;
+}
+
+.not-found-icon {
+  @apply h-16 w-16 text-[4rem] text-primary;
+}
+
+.not-found-title {
+  @apply m-0 text-headline-medium text-on-surface;
+}
+
+.not-found-text {
+  @apply m-0 text-body-large text-on-surface-variant;
+}
+
+.not-found-code {
+  @apply w-full text-left;
+}

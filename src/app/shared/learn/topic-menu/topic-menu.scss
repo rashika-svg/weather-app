@@ -42,7 +42,7 @@
 
 .topic-option {
   @include smooth(background-color);
-  @apply flex shrink-0 cursor-pointer items-center gap-3 rounded-medium border-0 bg-transparent px-2 py-1.5 text-left text-body-medium text-on-surface;
+  @apply flex shrink-0 cursor-pointer items-center gap-3 rounded-medium border-0 bg-transparent px-2 py-1.5 text-left text-body-medium text-on-surface no-underline;
   font-family: inherit;
 
   &:hover {

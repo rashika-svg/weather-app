@@ -5,6 +5,7 @@
 @use 'tailwind-theme';
 @use 'illustrations';
 @use 'motion';
+@use 'notebook';
 @use 'panes';
 @use 'popovers';
 
@@ -76,13 +77,22 @@ html {
   --template-container: #{themed($template-container)};
   --insight: #{themed($insight-color)};
   --insight-container: #{themed($insight-container)};
+  --highlighter: #{themed($highlighter-color)};
   --code-font: #{$code-font-family};
+  // The full-strength text colour. Dark mode softens it, below.
+  --ink: var(--mat-sys-on-surface);
 }
 
 // The page is the slightly darker surface, so the white panes on top of it stand out.
 body {
   @apply m-0 bg-surface-container text-body-large text-on-surface;
   font-family: $font-family;
+
+  // Near-white text glares on a dark page, so this mixes in some of the page. Quiet text gets more of it.
+  [data-mode='dark'] & {
+    --mat-sys-on-surface: color-mix(in oklab, var(--ink) 95%, var(--mat-sys-surface));
+    --mat-sys-on-surface-variant: color-mix(in oklab, var(--ink) 70%, var(--mat-sys-surface));
+  }
 }
 
 * {

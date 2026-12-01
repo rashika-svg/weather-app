@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
-import { WeatherCard } from './features/weather/weather-card/weather-card';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { ColorPicker } from './shared/color-picker/color-picker';
 import { ThemeToggle } from './shared/theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-root',
-  imports: [ColorPicker, MatIcon, ThemeToggle, WeatherCard],
+  imports: [ColorPicker, MatIcon, RouterLink, RouterOutlet, ThemeToggle],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

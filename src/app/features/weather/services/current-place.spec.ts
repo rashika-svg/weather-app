@@ -28,6 +28,17 @@ describe('CurrentPlace', () => {
     expect(await getCity()).toEqual({ name: 'Your location', latitude: 12.97, longitude: 77.59 });
   });
 
+  it('asks the browser only once, however often it is needed', async () => {
+    let asked = 0;
+    fakeGeolocation((found) => {
+      asked++;
+      found({ coords: { latitude: 12.97, longitude: 77.59 } } as GeolocationPosition);
+    });
+    await getCity();
+    await getCity();
+    expect(asked).toBe(1);
+  });
+
   it('falls back to the default city when you say no', async () => {
     fakeGeolocation((_, failed) => failed({ code: 1 } as GeolocationPositionError));
     expect(await getCity()).toEqual(DEFAULT_CITY);

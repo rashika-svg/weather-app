@@ -1,6 +1,14 @@
+@use 'variables' as *;
+
 // @include smooth(color, scale); makes those properties change smoothly, at the shared speed.
 @mixin smooth($properties...) {
   transition-property: $properties;
   transition-duration: var(--motion-fast);
   transition-timing-function: var(--ease);
+}
+
+// The lesson notebook's headings. The weight and spacing are Tailwind classes, so a text-* class can't undo them.
+@mixin heading-font($letter-spacing: $heading-letter-spacing) {
+  font-family: $heading-font-family;
+  @apply font-bold tracking-[#{$letter-spacing}];
 }

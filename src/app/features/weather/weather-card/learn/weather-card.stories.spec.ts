@@ -41,6 +41,12 @@ describe('createCityStory', () => {
     });
   });
 
+  it('puts the city in the link, and leaves your location alone', () => {
+    const story = createCityStory(city, 'loading', undefined);
+    expect(getRow(story, 'cityInLink')?.note).toContain('`equal`');
+    expect(getRow(story, 'here')).toMatchObject({ idle: true });
+  });
+
   it('shows the request in flight, then landing', () => {
     expect(getRow(createCityStory(city, 'loading', undefined), 'forecast')).toMatchObject({
       was: 'resolved',

@@ -5,7 +5,9 @@ import {
   debounced,
   effect,
   inject,
+  input,
   linkedSignal,
+  numberAttribute,
   resource,
   signal,
 } from '@angular/core';
@@ -13,6 +15,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { Title } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { convertTemperature, Unit } from '@shared/utils/temperature';
 import { PageTransition } from '../../../core/page-transition/page-transition';
 import { LearnPanel } from '../../../shared/learn/learn-panel/learn-panel';
@@ -26,11 +29,12 @@ import { getForecastUrl, parseForecast } from '../api/open-meteo';
 import { CitySearch } from '../city-search/city-search';
 import { City } from '../models/city';
 import { CurrentPlace } from '../services/current-place';
+import { createCityParams, getCityFromLink, isSameCity } from '../utils/city-link';
 import { describeAir } from '../utils/describe-air';
 import { describeWeather } from '../utils/describe-weather';
 import { getDayLabel, getTabTitle } from '../utils/labels';
+import { COVER } from './learn/weather-card.cover';
 import { WEATHER_GRAPH } from './learn/weather-card.graph';
-import { WEATHER_CARD_LESSONS } from './learn/weather-card.lessons';
 import {
   createCityStory,
   createDayStory,
@@ -39,6 +43,7 @@ import {
   createUnitStory,
   WeatherAction,
 } from './learn/weather-card.stories';
+import { TOPICS } from './learn/weather-card.topics';
 
 // The lesson pane's width, in percent of the page.
 const LESSON_WIDTHS = { min: 25, normal: 34, wide: 58, max: 65 };
@@ -61,17 +66,35 @@ const LESSON_WIDTHS = { min: 25, normal: 34, wide: 58, max: 65 };
 })
 export class WeatherCard {
   private readonly title = inject(Title);
+  private readonly router = inject(Router);
   private readonly currentPlace = inject(CurrentPlace);
   private readonly pageTransition = inject(PageTransition);
 
+  // The router fills these in from the link: /lesson/5?city=Mysuru&lat=12.31&lon=76.64
+  readonly step = input.required({ transform: numberAttribute });
+  // unknown, because anyone can type anything into a link. getCityFromLink() checks them.
+  readonly cityName = input<unknown>(undefined, { alias: 'city' });
+  readonly lat = input<unknown>();
+  readonly lon = input<unknown>();
+
   protected readonly units: Unit[] = ['C', 'F'];
 
-  // Any Promise can become a resource: here, the browser answering "where am I?".
-  protected readonly here = resource({ loader: () => this.currentPlace.getCurrentCity() });
+  protected readonly cityInLink = computed(() =>
+    getCityFromLink(this.cityName(), this.lat(), this.lon()),
+  );
 
-  // Starts wherever `here` found you. Still writable, so a picked place takes over.
-  protected readonly city = linkedSignal(() =>
-    this.here.hasValue() ? this.here.value() : undefined,
+  // Any Promise can become a resource: here, the browser answering "where am I?".
+  // If the link has a city, params is undefined, so the loader never runs and nobody asks.
+  protected readonly here = resource({
+    params: () => (this.cityInLink() ? undefined : true),
+    loader: () => this.currentPlace.getCurrentCity(),
+  });
+
+  // The city in the link wins, then wherever `here` found you. Still writable, so a picked place takes over.
+  // A pick also changes the link. `equal` spots that it's the same city, so nothing loads twice.
+  protected readonly city = linkedSignal(
+    () => this.cityInLink() ?? (this.here.hasValue() ? this.here.value() : undefined),
+    { equal: isSameCity },
   );
   protected readonly unit = signal<Unit>('C');
 
@@ -158,6 +181,7 @@ export class WeatherCard {
         this.places.status() === 'resolved'
           ? `${found} ${found === 1 ? 'place' : 'places'}`
           : this.places.status(),
+      cityInLink: `${this.cityInLink()?.name}`,
       here: this.here.hasValue() ? this.here.value().name : this.here.status(),
       air: this.air.status() === 'resolved' ? `${this.air.value()}` : this.air.status(),
       airQuality: quality ? `${quality.aqi} · ${quality.label}` : 'undefined',
@@ -184,6 +208,8 @@ export class WeatherCard {
       case 'unit':
         return celsius === undefined ? null : createUnitStory(celsius, this.unit());
       case 'city':
+        // The Back button can change the city again, and then this story is over.
+        if (this.city()?.name !== action.to) return null;
         return createCityStory(
           action,
           this.forecast.status(),
@@ -191,7 +217,7 @@ export class WeatherCard {
           this.air.status(),
         );
       case 'day':
-        return createDayStory(action);
+        return this.selectedDay() === action.to ? createDayStory(action) : null;
       case 'refresh':
         return createRefreshStory(this.forecast.status());
       case 'search':
@@ -206,7 +232,8 @@ export class WeatherCard {
     }
   });
 
-  protected readonly lessons = WEATHER_CARD_LESSONS;
+  protected readonly cover = COVER;
+  protected readonly topics = TOPICS;
 
   // How much of the page the lesson pane takes, in percent. The divider and the widen button both write it.
   protected readonly lessonWidths = LESSON_WIDTHS;
@@ -233,8 +260,9 @@ export class WeatherCard {
   }
 
   protected updateCity(city: City) {
+    this.updateLink(city);
     const current = this.city();
-    if (city.latitude === current?.latitude && city.longitude === current?.longitude) return;
+    if (isSameCity(city, current)) return;
     this.lastAction.set({
       type: 'city',
       from: current?.name ?? 'undefined',
@@ -243,6 +271,11 @@ export class WeatherCard {
       fromTemperature: this.temperature(),
     });
     this.city.set(city);
+  }
+
+  // [] means "stay on this page". Only the part after the ? changes, and Back undoes it.
+  private updateLink(city: City) {
+    this.router.navigate([], { queryParams: createCityParams(city) });
   }
 
   protected updateSelectedDay(index: number) {

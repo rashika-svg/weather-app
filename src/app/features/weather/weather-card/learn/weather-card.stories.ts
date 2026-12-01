@@ -106,6 +106,15 @@ export function createCityStory(
         note: 'The URL function reads it, so the request follows. Changing the city IS the request.',
       },
       {
+        name: 'cityInLink',
+        note: 'Look at the address bar: the pick went there too, and the router handed it straight back. `equal` saw the same city, so no second request.',
+      },
+      {
+        name: 'here',
+        idle: true,
+        note: 'The link has a city, so its `params` are `undefined`. It stays `idle` and leaves your location alone.',
+      },
+      {
         name: 'title',
         was: getTabTitle(change.from),
         note: 'An `effect()` reads `city`, so it re-ran and wrote the new name into your browser tab. Look up!',

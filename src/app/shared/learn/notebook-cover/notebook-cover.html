@@ -1,0 +1,29 @@
+<mat-icon class="cover-art" aria-hidden="true">{{ cover().icon }}</mat-icon>
+
+<header class="cover-heading">
+  <h2 class="cover-title">{{ cover().title }}</h2>
+  <p class="cover-subtitle">{{ cover().subtitle }}</p>
+</header>
+
+<dl class="cover-label">
+  @for (line of cover().label; track line.name) {
+    <dt class="label-name">{{ line.name }}</dt>
+    <dd class="label-value">{{ line.value }}</dd>
+  }
+</dl>
+
+<footer class="cover-footer">
+  <p class="cover-count">{{ lessonCount() }} lessons inside</p>
+  <a matButton="filled" class="cover-open" routerLink="/lesson/1" queryParamsHandling="preserve">
+    Open the notebook<mat-icon iconPositionEnd>arrow_forward</mat-icon>
+  </a>
+</footer>
+
+<!-- Covers everything but the button, so you can click anywhere. The keyboard and screen readers use the button. -->
+<a
+  class="cover-link"
+  routerLink="/lesson/1"
+  queryParamsHandling="preserve"
+  tabindex="-1"
+  aria-hidden="true"
+></a>

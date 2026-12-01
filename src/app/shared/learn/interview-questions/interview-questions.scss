@@ -1,0 +1,134 @@
+@use 'mixins' as *;
+@use 'tailwind-theme';
+
+// A header with the count and Open all, then one card per question.
+:host {
+  @apply flex flex-col gap-4;
+}
+
+.interview-header {
+  @apply flex items-center gap-3 rounded-large bg-surface-container-low py-2 pr-2 pl-4;
+}
+
+.interview-icon {
+  @apply shrink-0 text-primary;
+}
+
+.interview-intro {
+  @apply flex min-w-0 flex-1 flex-col;
+}
+
+.interview-count,
+.question-title,
+.question-number,
+.answer-label,
+.trap-label {
+  @include heading-font;
+}
+
+.interview-count {
+  @apply m-0 text-title-small text-on-surface;
+}
+
+.interview-hint {
+  @apply m-0 text-body-medium text-on-surface-variant;
+}
+
+.toggle-all {
+  @apply shrink-0;
+}
+
+// Separate cards instead of one joined block. The extra classes beat the accordion's square corners.
+.questions {
+  // The side padding of each card. It shrinks when the lesson is narrow, so the diagrams still fit.
+  --card-padding: clamp(0.75rem, 4cqi, 1.5rem);
+  @apply flex flex-col gap-2;
+}
+
+// m-0: the list's gap does the spacing, so open cards don't get Material's extra margin too.
+.questions .question.mat-expansion-panel {
+  @apply m-0 rounded-large border border-solid border-outline-variant;
+  --mat-expansion-container-background-color: var(--mat-sys-surface-container-lowest);
+  --mat-expansion-container-elevation-shadow: none;
+  --mat-expansion-header-collapsed-state-height: auto;
+  --mat-expansion-header-expanded-state-height: auto;
+  @include smooth(border-color);
+
+  &.mat-expanded {
+    border-color: color-mix(in oklab, var(--mat-sys-primary) 45%, transparent);
+  }
+}
+
+// The same side padding as the answer below it (in _notebook.scss), so the two line up.
+.question-header.mat-expansion-panel-header {
+  padding: 0.625rem var(--card-padding);
+}
+
+// mr-4 keeps long questions clear of the open/close arrow.
+.question-title {
+  @apply m-0 mr-4 flex items-start gap-3 text-title-medium text-on-surface;
+}
+
+.question-number {
+  @include smooth(background-color, color);
+  @apply flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full bg-surface-container-high px-1.5 text-label-large text-on-surface-variant;
+
+  .mat-expanded & {
+    @apply bg-primary text-on-primary;
+  }
+}
+
+.question-text {
+  @apply pt-0.5;
+}
+
+// With enough room, it's indented to start under the question text, not under its number.
+.answer {
+  @apply flex flex-col gap-5 pb-2;
+
+  @container (width >= 36rem) {
+    @apply pl-10;
+  }
+}
+
+.answer-part {
+  @apply flex flex-col gap-2;
+}
+
+.answer-label {
+  @apply m-0 text-label-large text-on-surface-variant;
+}
+
+// The first thing to say out loud, set apart with a bar on its left.
+.answer-part.is-short {
+  @apply gap-1 rounded-r-medium border-0 border-l-4 border-solid border-primary bg-surface-container-low px-4 py-3;
+}
+
+.answer-text {
+  @apply m-0 max-w-[68ch] text-body-large leading-7 text-on-surface;
+}
+
+.answer-points {
+  @apply m-0 flex list-disc flex-col gap-2 pl-6 text-body-large leading-7 marker:text-primary;
+}
+
+.trap {
+  @apply flex items-start gap-3 rounded-medium bg-error-container px-4 py-3 text-on-error-container;
+
+  p {
+    @apply m-0;
+  }
+
+  // Without this, long text squeezes the icon to a sliver.
+  .mat-icon {
+    @apply shrink-0;
+  }
+}
+
+.trap-label {
+  @apply text-label-large;
+}
+
+.trap-text {
+  @apply max-w-[68ch] text-body-medium;
+}

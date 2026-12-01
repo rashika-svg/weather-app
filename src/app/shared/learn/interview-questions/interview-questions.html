@@ -1,0 +1,64 @@
+<header class="interview-header">
+  <mat-icon class="interview-icon">record_voice_over</mat-icon>
+  <div class="interview-intro">
+    <p class="interview-count">{{ questionCount() }}</p>
+    <p class="interview-hint">
+      Answer out loud first, then open it. Your future interviewer says thanks.
+    </p>
+  </div>
+  <button matButton class="toggle-all" type="button" (click)="toggleAllQuestions()">
+    {{ allQuestionsOpen() ? 'Close all' : 'Open all' }}
+  </button>
+</header>
+
+<mat-accordion class="questions" multi>
+  @for (item of questions(); track item.question; let index = $index) {
+    <mat-expansion-panel
+      class="question"
+      [expanded]="openQuestions().has(index)"
+      (expandedChange)="updateOpenQuestions(index, $event)"
+    >
+      <mat-expansion-panel-header class="question-header">
+        <mat-panel-title class="question-title">
+          <span class="question-number">Q{{ index + 1 }}</span>
+          <span class="question-text"><app-rich-text [text]="item.question" /></span>
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <div class="answer">
+        <section class="answer-part is-short">
+          <h4 class="answer-label">In short</h4>
+          <p class="answer-text"><app-rich-text [text]="item.answer" /></p>
+        </section>
+        @if (item.points; as points) {
+          <section class="answer-part">
+            <h4 class="answer-label">Go deeper</h4>
+            <ul class="answer-points">
+              @for (point of points; track $index) {
+                <li><app-rich-text [text]="point" /></li>
+              }
+            </ul>
+          </section>
+        }
+        @if (item.illustration) {
+          <ng-container *ngComponentOutlet="item.illustration" />
+        }
+        @if (item.example) {
+          <section class="answer-part">
+            <h4 class="answer-label">Example</h4>
+            <app-code-block [code]="item.example" />
+          </section>
+        }
+        @if (item.trap) {
+          <div class="trap">
+            <mat-icon>warning</mat-icon>
+            <div>
+              <p class="trap-label">Watch out</p>
+              <p class="trap-text"><app-rich-text [text]="item.trap" /></p>
+            </div>
+          </div>
+        }
+      </div>
+    </mat-expansion-panel>
+  }
+</mat-accordion>

@@ -27,9 +27,20 @@
         </div>
       </mat-tab>
       <mat-tab label="What just happened">
-        <div class="lab-tab">
-          <app-what-happened [nodes]="nodes()" [values]="values()" [story]="story()" />
-        </div>
+        <!-- matTabContent creates this when the tab opens, and @defer downloads its code at that moment. -->
+        <ng-template matTabContent>
+          <div class="lab-tab">
+            @defer (on immediate) {
+              <app-what-happened [nodes]="nodes()" [values]="values()" [story]="story()" />
+            } @loading (after 300ms) {
+              <p class="lab-subtitle" role="status">Loading…</p>
+            } @error {
+              <p class="lab-subtitle" role="alert">
+                This tab didn't download. Check your connection, then reload the page.
+              </p>
+            }
+          </div>
+        </ng-template>
       </mat-tab>
     </mat-tab-group>
   }

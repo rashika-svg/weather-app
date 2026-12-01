@@ -1,14 +1,16 @@
+import { Location } from '@angular/common';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { Title } from '@angular/platform-browser';
+import { By, Title } from '@angular/platform-browser';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { vi } from 'vitest';
+import { routes } from '../../../app.routes';
 import { PageTransition } from '../../../core/page-transition/page-transition';
 import { CitySearch } from '../city-search/city-search';
 import { DEFAULT_CITY } from '../constants/default-city';
 import { City } from '../models/city';
 import { CurrentPlace } from '../services/current-place';
-import { WeatherCard } from './weather-card';
 
 const FORECAST_API = 'https://api.open-meteo.com/v1/forecast';
 const GEOCODING_API = 'https://photon.komoot.io/api/';
@@ -33,7 +35,7 @@ function createForecast(celsius: number) {
 }
 
 describe('WeatherCard', () => {
-  let fixture: ComponentFixture<WeatherCard>;
+  let fixture: ComponentFixture<unknown>;
   let card: HTMLElement;
   let http: HttpTestingController;
 
@@ -50,12 +52,36 @@ describe('WeatherCard', () => {
   // whenStable() waits for unanswered requests, so tick() runs effects and change detection right away.
   const updateView = () => TestBed.tick();
 
+  // The router changes the link a moment later, so this waits for that first.
+  async function updateLink() {
+    await new Promise((resolve) => setTimeout(resolve));
+    updateView();
+  }
+
+  const getLink = () => TestBed.inject(Router).url;
+
+  // Opens a link with the app's real routes, like a visitor would.
+  async function openLink(link: string) {
+    // A real app listens for the Back button from the start, but the test harness doesn't.
+    TestBed.inject(Router).setUpLocationChangeListener();
+    const harness = await RouterTestingHarness.create(link);
+    fixture = harness.fixture;
+    card = harness.routeNativeElement!;
+    updateView();
+  }
+
+  // Plays the browser's Back button.
+  async function goBack() {
+    TestBed.inject(Location).back();
+    await updateLink();
+  }
+
   // Plays the user picking a suggestion from the search.
   async function pickPlace(place: City) {
     const search = fixture.debugElement.query(By.directive(CitySearch))
       .componentInstance as CitySearch;
     search.picked.emit(place);
-    updateView();
+    await updateLink();
   }
 
   async function clickElementByText(selector: string, label: string) {
@@ -95,6 +121,7 @@ describe('WeatherCard', () => {
 
   // The browser's answer to "where am I?", given by each test when it is ready.
   let foundYou: (place: City) => void;
+  let getCurrentCity: ReturnType<typeof vi.fn<() => Promise<City>>>;
 
   async function setLocation(place: City) {
     foundYou(place);
@@ -102,24 +129,24 @@ describe('WeatherCard', () => {
     updateView();
   }
 
-  beforeEach(async () => {
+  beforeEach(() => {
+    // Like the real service, it gives everyone the same answer.
+    const answer = new Promise<City>((resolve) => (foundYou = resolve));
+    getCurrentCity = vi.fn(() => answer);
     TestBed.configureTestingModule({
       providers: [
-        {
-          provide: CurrentPlace,
-          useValue: { getCurrentCity: () => new Promise<City>((resolve) => (foundYou = resolve)) },
-        },
+        provideRouter(routes, withComponentInputBinding()),
+        { provide: CurrentPlace, useValue: { getCurrentCity } },
       ],
     });
-    fixture = TestBed.createComponent(WeatherCard);
-    card = fixture.nativeElement;
     http = TestBed.inject(HttpTestingController);
-    updateView();
   });
 
   afterEach(() => http.verify());
 
   describe('finding where you are', () => {
+    beforeEach(() => openLink('/lesson/1'));
+
     it('says it is looking, and asks for no weather yet', () => {
       expect(getText('.city-name')).toContain('Finding you…');
       expect(card.querySelector('.skeleton')).not.toBeNull();
@@ -135,10 +162,74 @@ describe('WeatherCard', () => {
       expect(getText('.temperature')).toContain('27°C');
       expect(TestBed.inject(Title).getTitle()).toBe('Your location · Weather App');
     });
+
+    it('never puts your own location in the link', async () => {
+      await setLocation({ name: 'Your location', latitude: 12.97, longitude: 77.59 });
+      await answerForecast(createForecast(27), 12.97);
+      expect(getLink()).toBe('/lesson/1');
+      expect(getNodeValue('cityInLink')).toBe('undefined');
+    });
+
+    it('keeps the place you picked, even if your location arrives later', async () => {
+      await pickPlace({ name: 'Paris', latitude: 48.85, longitude: 2.35 });
+      await setLocation({ name: 'Your location', latitude: 12.97, longitude: 77.59 });
+      expect(getText('.city-name')).toContain('Paris');
+      await answerForecast(createForecast(18), 48.85);
+    });
+  });
+
+  it('keeps the weather when you open the notebook', async () => {
+    await openLink('/lesson/0?city=Mysuru&lat=12.31&lon=76.64');
+    await answerForecast(createForecast(26), 12.31);
+    expect(getText('.temperature')).toContain('26°C');
+
+    card.querySelector<HTMLElement>('.cover-open')!.click();
+    await updateLink();
+    await fixture.whenStable();
+    expect(getLink()).toBe('/lesson/1?city=Mysuru&lat=12.31&lon=76.64');
+    expect(card.querySelector('app-notebook-cover')).toBeNull();
+    expect(getText('.temperature')).toContain('26°C');
+    http.expectNone((req) => req.url.startsWith(FORECAST_API));
+  });
+
+  describe('opened from a link with a city', () => {
+    it('shows that city, and never asks where you are', async () => {
+      await openLink('/lesson/1?city=Mysuru&lat=12.31&lon=76.64');
+      await answerForecast(createForecast(26), 12.31);
+      expect(getText('.city-name')).toContain('Mysuru');
+      expect(getText('.temperature')).toContain('26°C');
+      expect(getNodeValue('cityInLink')).toBe('Mysuru');
+      expect(getNodeValue('here')).toBe('idle');
+      expect(getCurrentCity).not.toHaveBeenCalled();
+    });
+
+    it('keeps the city and its weather when you move to another lesson', async () => {
+      await openLink('/lesson/1?city=Mysuru&lat=12.31&lon=76.64');
+      await answerForecast(createForecast(26), 12.31);
+
+      card.querySelector<HTMLElement>('.lesson-next')!.click();
+      await updateLink();
+      await fixture.whenStable();
+      expect(getLink()).toBe('/lesson/2?city=Mysuru&lat=12.31&lon=76.64');
+      expect(getText('.lesson-title')).toContain('Signals');
+      expect(getText('.city-name')).toContain('Mysuru');
+      http.expectNone((req) => req.url.startsWith(FORECAST_API));
+    });
+
+    it('finds where you are instead when the link is broken', async () => {
+      await openLink('/lesson/1?city=Nowhere&lat=999&lon=abc');
+      expect(getNodeValue('cityInLink')).toBe('undefined');
+      await setLocation(DEFAULT_CITY);
+      await answerForecast(createForecast(14), 51.51);
+      expect(getText('.city-name')).toContain('London');
+    });
   });
 
   describe('while the first forecast loads', () => {
-    beforeEach(() => setLocation(DEFAULT_CITY));
+    beforeEach(async () => {
+      await openLink('/lesson/1');
+      await setLocation(DEFAULT_CITY);
+    });
 
     it('asks for the weather and the air quality side by side', async () => {
       updateView();
@@ -167,6 +258,7 @@ describe('WeatherCard', () => {
 
   describe('with London loaded', () => {
     beforeEach(async () => {
+      await openLink('/lesson/1');
       await setLocation(DEFAULT_CITY);
       await answerForecast(createForecast(14), 51.51);
     });
@@ -340,6 +432,32 @@ describe('WeatherCard', () => {
         expect(getNodeValue('title')).toBe('Paris · Weather App');
         expect(TestBed.inject(Title).getTitle()).toBe('Paris · Weather App');
       });
+
+      // answerForecast() allows just one request, and http.verify() fails if there are any more.
+      it('puts the city in the link, with only one request', async () => {
+        expect(getLink()).toBe('/lesson/1?city=Paris&lat=48.85&lon=2.35');
+        expect(getNodeValue('cityInLink')).toBe('Paris');
+        await answerForecast(createForecast(18), 48.85);
+      });
+
+      it('goes back to the last city with the Back button, and ends the story', async () => {
+        await answerForecast(createForecast(18), 48.85);
+        expect(getText('.caption-action')).toContain('You picked Paris');
+
+        await goBack();
+        await answerForecast(createForecast(14), 51.51);
+        expect(getLink()).toBe('/lesson/1');
+        expect(getText('.city-name')).toContain('London');
+        expect(getText('.caption-hint')).toContain('Click anything');
+      });
+    });
+
+    it('puts the city you already see in the link, with no new request', async () => {
+      await pickPlace(DEFAULT_CITY);
+      expect(getLink()).toBe('/lesson/1?city=London&lat=51.51&lon=-0.13');
+      expect(getText('.temperature')).toContain('14°C');
+      expect(getText('.caption-hint')).toContain('Click anything');
+      http.expectNone((req) => req.url.startsWith(FORECAST_API));
     });
 
     describe('picking a day (linkedSignal)', () => {
@@ -354,6 +472,17 @@ describe('WeatherCard', () => {
         await pickPlace({ name: 'Tokyo', latitude: 35.68, longitude: 139.69 });
         await answerForecast(createForecast(9), 35.68);
         expect(getText('.forecast-day.is-selected')).toContain('Today');
+      });
+
+      it('ends the story when the Back button resets the day', async () => {
+        await pickPlace({ name: 'Tokyo', latitude: 35.68, longitude: 139.69 });
+        await answerForecast(createForecast(9), 35.68);
+        await clickElementByText('.forecast-day', 'Sun');
+        expect(getText('.caption-action')).toContain('You picked Sun');
+
+        await goBack();
+        await answerForecast(createForecast(14), 51.51);
+        expect(getText('.caption-hint')).toContain('Click anything');
       });
     });
 

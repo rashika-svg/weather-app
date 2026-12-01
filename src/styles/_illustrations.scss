@@ -1,4 +1,5 @@
 // Shared building blocks for the lesson illustrations in src/app/shared/learn/illustrations.
+@use 'mixins' as *;
 @use 'tailwind-theme';
 
 $arrow-shape: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v25M5 21l7 7 7-7'/></svg>";
@@ -20,8 +21,7 @@ $arrow-shape: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBo
   @apply flex w-full flex-col items-center justify-center gap-3;
 }
 
-.diagram-flow > .diagram-arrow,
-.diagram-flow > .diagram-plus {
+.diagram-flow > .diagram-arrow {
   @apply self-center;
 }
 
@@ -40,6 +40,7 @@ $arrow-shape: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBo
 }
 
 .diagram-side-title {
+  @include heading-font;
   @apply flex items-center gap-1.5 text-title-small;
 
   &.is-good {
@@ -183,10 +184,6 @@ $arrow-shape: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBo
   @apply h-6 w-5 -rotate-90;
 }
 
-.diagram-plus {
-  @apply text-headline-small text-on-surface-variant;
-}
-
 .diagram-bubble {
   @apply flex items-center gap-1.5 rounded-large rounded-bl-none bg-primary px-3 py-1.5 text-label-large text-on-primary;
 }
@@ -196,7 +193,7 @@ $arrow-shape: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBo
 }
 
 .diagram-step {
-  @apply grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-medium bg-surface px-3 py-2.5 text-body-medium;
+  @apply grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-medium bg-surface px-3 py-2.5 text-body-medium;
 
   > .mat-icon {
     @apply text-primary;

@@ -23,6 +23,9 @@ jobs:
       - run: npm test -- --watch=false
       # The site lives in a subfolder named after the repo, so the app must load its files from there.
       - run: npm run build -- --base-href /weather-app/
+      # GitHub Pages has no file for links like /lesson/2, so it sends 404.html.
+      # That file is a copy of the app, so it starts, reads the link and opens the right lesson.
+      - run: cp dist/weather-app/browser/index.html dist/weather-app/browser/404.html
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push'
         with:
