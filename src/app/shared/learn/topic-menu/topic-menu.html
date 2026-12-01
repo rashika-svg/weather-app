@@ -10,7 +10,7 @@
 </button>
 
 <!-- A popover: the browser opens it, and closes it on a pick, on Esc or on a click outside. -->
-<nav id="topic-list" class="topic-list" popover aria-label="Topics">
+<nav id="topic-list" class="popover-panel topic-list" popover aria-label="Topics">
   @for (topic of topics(); track topic.step) {
     @let current = $index === selectedIndex();
     <!-- autofocus: the menu opens with the keyboard focus on the current topic, even in a long list. -->

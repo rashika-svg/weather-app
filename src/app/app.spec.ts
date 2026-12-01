@@ -14,12 +14,30 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('has a top bar with the platform name, and the theme switch on the right', () => {
+  it('has a top bar with the platform name, and the two theme buttons on the right', () => {
     const fixture = TestBed.createComponent(App);
     TestBed.tick();
     const bar = (fixture.nativeElement as HTMLElement).querySelector('.top-bar')!;
     expect(bar.querySelector('.brand-name')?.textContent).toContain('Angular 22 Lab');
-    expect(bar.lastElementChild?.tagName).toBe('APP-THEME-TOGGLE');
+    const buttons = [...bar.lastElementChild!.children].map((button) => button.tagName);
+    expect(buttons).toEqual(['APP-COLOR-PICKER', 'APP-THEME-TOGGLE']);
+  });
+
+  it('ends with a footer that says what this is, with links that open in a new tab', () => {
+    const fixture = TestBed.createComponent(App);
+    TestBed.tick();
+    // By class, because the lesson has a <footer> of its own.
+    const footer = (fixture.nativeElement as HTMLElement).querySelector('.footer')!;
+    expect(footer.previousElementSibling?.tagName).toBe('MAIN');
+    expect(footer.textContent).toContain('independent learning project');
+
+    const links = [...footer.querySelectorAll('a')];
+    expect(links.map((link) => [link.textContent?.trim(), link.getAttribute('href')])).toEqual([
+      ['Source code', 'https://github.com/rashika-svg/weather-app'],
+      ['Report a problem', 'https://github.com/rashika-svg/weather-app/issues'],
+      ['Angular docs', 'https://angular.dev'],
+    ]);
+    expect(links.every((link) => link.target === '_blank' && link.rel === 'noopener')).toBe(true);
   });
 
   // tick(), not whenStable(): the forecast request is never answered here, and whenStable() would wait for it.

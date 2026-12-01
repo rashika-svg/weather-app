@@ -1,14 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
-import { provideRouter } from '@angular/router';
 
-import { routes } from './app.routes';
-
+// No provideRouter() yet. Without any routes, it only makes the download about 70 kB bigger.
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
     // fetch() is the default backend in v22, so withFetch() is no longer needed.
     provideHttpClient(),
     { provide: MAT_ICON_DEFAULT_OPTIONS, useValue: { fontSet: 'material-symbols-rounded' } },
