@@ -13,8 +13,12 @@ const lessons: Lesson[] = [
     step: 1,
     title: 'Components',
     summary: 'A component is a LEGO block.',
-    points: ['It has a `.ts` file.'],
-    hinglish: ['Iski ek `.ts` file hoti hai.'],
+    points: ['It has a `.ts` file. And a template.', 'It is standalone.'],
+    hinglish: ['Iski ek `.ts` file hoti hai. Aur ek template.', 'Ye standalone hai.'],
+    groups: [
+      { title: 'Files', from: 0 },
+      { title: 'Imports', from: 1 },
+    ],
     illustration: TestPicture,
     tryIt: ['Hover the card.'],
     code: [{ file: 'weather-card.ts', code: 'class WeatherCard {}' }],
@@ -28,6 +32,7 @@ const lessons: Lesson[] = [
     summary: 'A signal is a box.',
     points: ['Read it with `unit()`.'],
     hinglish: ['`unit()` se padho.'],
+    groups: [{ title: 'Reading', from: 0 }],
     tryIt: ['Click Show °F.'],
     code: [{ file: 'weather-card.ts', code: "signal('C')" }],
     oldWay: 'getter',
@@ -177,6 +182,16 @@ describe('LearnPanel', () => {
     expect(line.style.width).toBe('100%');
   });
 
+  // Headings to skim, then each point's key sentence, then its detail.
+  it('shows the points under headings, each starting with its key sentence', () => {
+    const titles = [...panel.querySelectorAll('.point-group-title')].map((title) =>
+      title.textContent?.trim(),
+    );
+    expect(titles).toEqual(['Files', 'Imports']);
+    expect(getText('.point-lead')).toBe('It has a .ts file.');
+    expect(getText('.point-detail')).toBe('And a template.');
+  });
+
   describe('Hinglish', () => {
     const getPoint = () => panel.querySelector('.lesson-point')!;
 
@@ -185,14 +200,14 @@ describe('LearnPanel', () => {
     });
 
     it('shows each point in English while the switch is off', () => {
-      expect(getPoint().textContent?.trim()).toBe('It has a .ts file.');
+      expect(getPoint().textContent?.trim()).toBe('It has a .ts file. And a template.');
       expect(getPoint().hasAttribute('lang')).toBe(false);
     });
 
     it('shows each point in Hinglish instead when it is on, never both', async () => {
       TestBed.inject(Hinglish).toggleHinglish();
       await fixture.whenStable();
-      expect(getPoint().textContent?.trim()).toBe('Iski ek .ts file hoti hai.');
+      expect(getPoint().textContent?.trim()).toBe('Iski ek .ts file hoti hai. Aur ek template.');
       // Tells screen readers to read it as Hindi written in Latin letters.
       expect(getPoint().getAttribute('lang')).toBe('hi-Latn');
     });

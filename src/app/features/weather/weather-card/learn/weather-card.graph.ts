@@ -175,6 +175,17 @@ export const WEATHER_GRAPH: GraphNode[] = [
     reads: ['selectedDay', 'days'],
     code: 'computed(() => days()[selectedDay()])',
     about: 'The day you picked. Follows both `selectedDay` and `days`.',
-    shows: 'the highlighted tile and the line under the days',
+    shows: 'the highlighted tile, the line under the days and the hourly chart',
+  },
+  {
+    id: 'hourlyOpen',
+    kind: 'signal',
+    row: 5,
+    column: 4,
+    reads: [],
+    code: 'signal(false)',
+    about:
+      'Only the template reads it, in `@defer (when hourlyOpen())`. While it is `false`, nobody downloads the chart.',
+    shows: 'the hourly chart',
   },
 ];

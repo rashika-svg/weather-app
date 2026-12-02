@@ -27,17 +27,19 @@ import { getAirQualityUrl, parseUsAqi } from '../api/air-quality';
 import { getPlacesUrl, parsePlaces } from '../api/geocoding';
 import { getForecastUrl, parseForecast } from '../api/open-meteo';
 import { CitySearch } from '../city-search/city-search';
+import { HourlyChart } from '../hourly-chart/hourly-chart';
 import { City } from '../models/city';
 import { CurrentPlace } from '../services/current-place';
 import { createCityParams, getCityFromLink, isSameCity } from '../utils/city-link';
 import { describeAir } from '../utils/describe-air';
 import { describeWeather } from '../utils/describe-weather';
-import { getDayLabel, getTabTitle } from '../utils/labels';
+import { getDayLabel, getHourLabel, getTabTitle } from '../utils/labels';
 import { COVER } from './learn/weather-card.cover';
 import { WEATHER_GRAPH } from './learn/weather-card.graph';
 import {
   createCityStory,
   createDayStory,
+  createHourlyStory,
   createRefreshStory,
   createSearchStory,
   createUnitStory,
@@ -57,6 +59,8 @@ const LESSON_WIDTHS = { min: 25, normal: 34, wide: 58, max: 65 };
     AirBadge,
     AnimateChange,
     CitySearch,
+    // Only used inside @defer, so the build puts it in a file of its own.
+    HourlyChart,
     LearnPanel,
     SplitDivider,
     UnderTheHood,
@@ -161,10 +165,17 @@ export class WeatherCard {
       max: convertTemperature(day.maxCelsius, this.unit()),
       min: convertTemperature(day.minCelsius, this.unit()),
       rainChance: day.rainChance,
+      hours: day.hours.map((hour) => ({
+        time: getHourLabel(hour.time),
+        temperature: convertTemperature(hour.celsius, this.unit()),
+      })),
     })),
   );
 
   protected readonly forecastDay = computed(() => this.days()[this.selectedDay()]);
+
+  // The template's @defer waits for this. It only ever becomes true, because a shown chart stays.
+  protected readonly hourlyOpen = signal(false);
 
   // The boxes of the signal graph, and what each one holds right now.
   protected readonly graph = WEATHER_GRAPH;
@@ -195,6 +206,7 @@ export class WeatherCard {
       temperature: `${this.temperature()}`,
       days: `${this.days().length} days`,
       forecastDay: day ? `${day.label} ${day.max}°` : 'undefined',
+      hourlyOpen: `${this.hourlyOpen()}`,
     };
   });
 
@@ -227,6 +239,8 @@ export class WeatherCard {
           this.places.status(),
           this.places.hasValue() ? this.places.value().length : 0,
         );
+      case 'hourly':
+        return createHourlyStory();
       default:
         return null;
     }
@@ -304,6 +318,11 @@ export class WeatherCard {
   private reloadWeather() {
     this.forecast.reload();
     this.air.reload();
+  }
+
+  protected openHourlyChart() {
+    this.lastAction.set({ type: 'hourly' });
+    this.hourlyOpen.set(true);
   }
 
   protected updateUnit(unit: Unit) {

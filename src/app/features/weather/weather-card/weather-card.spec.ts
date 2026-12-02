@@ -21,16 +21,29 @@ const createAir = (usAqi: number) => ({ current: { us_aqi: usAqi } });
 // Real time, not fake timers: just past the 300 ms debounce.
 const pauseTyping = () => new Promise((resolve) => setTimeout(resolve, 350));
 
+// Every 3 hours, like the real answer. Each day starts at its low and warms up by a degree each time.
+const HOURS = ['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00'];
+
+function createHourly(dates: string[], lows: number[]) {
+  return {
+    time: dates.flatMap((date) => HOURS.map((hour) => `${date}T${hour}`)),
+    temperature_2m: lows.flatMap((low) => HOURS.map((_, index) => low + index)),
+  };
+}
+
 function createForecast(celsius: number) {
+  const dates = ['2026-11-27', '2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01'];
+  const lows = [9, 7, 10, 6, -1];
   return {
     current: { temperature_2m: celsius, weather_code: 3, is_day: 1 },
     daily: {
-      time: ['2026-11-27', '2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01'],
+      time: dates,
       weather_code: [3, 61, 0, 3, 71],
       temperature_2m_max: [15, 12, 18, 11, 2],
-      temperature_2m_min: [9, 7, 10, 6, -1],
+      temperature_2m_min: lows,
       precipitation_probability_max: [10, 80, 0, 20, 60],
     },
+    hourly: createHourly(dates, lows),
   };
 }
 
@@ -494,6 +507,78 @@ describe('WeatherCard', () => {
         expect(getNodeValue('forecast')).toBe('reloading');
         await answerForecast(createForecast(15));
         expect(getText('.temperature')).toContain('15°C');
+      });
+    });
+
+    describe('the hourly chart (@defer)', () => {
+      const getTexts = (selector: string) =>
+        [...card.querySelectorAll(selector)].map((element) => element.textContent?.trim());
+
+      // The click starts the download, and whenStable() waits for the chart's file to arrive.
+      async function openHourlyChart() {
+        await clickElementByText('.hourly-open', 'Show hourly');
+        await fixture.whenStable();
+      }
+
+      it('shows a button, and no chart, until you ask', () => {
+        expect(getText('.hourly-open')).toContain('Show hourly');
+        expect(card.querySelector('app-hourly-chart')).toBeNull();
+      });
+
+      it('downloads the chart when you ask, with the picked day every 3 hours', async () => {
+        await openHourlyChart();
+        expect(card.querySelector('app-hourly-chart')).not.toBeNull();
+        expect(card.querySelector('.hourly-open')).toBeNull();
+        expect(getTexts('.hour-time')).toEqual([
+          '12am',
+          '3am',
+          '6am',
+          '9am',
+          '12pm',
+          '3pm',
+          '6pm',
+          '9pm',
+        ]);
+        expect(getTexts('.hour-temperature')).toEqual([
+          '9°',
+          '10°',
+          '11°',
+          '12°',
+          '13°',
+          '14°',
+          '15°',
+          '16°',
+        ]);
+      });
+
+      it('makes no new request, because the hours came with the forecast', async () => {
+        await openHourlyChart();
+        http.expectNone((req) => req.url.startsWith(FORECAST_API));
+      });
+
+      it('follows the day you pick and the unit', async () => {
+        await openHourlyChart();
+        await clickElementByText('.forecast-day', 'Sun');
+        expect(getTexts('.hour-temperature')[0]).toBe('10°');
+        await clickElementByText('.unit-option', '°F');
+        expect(getTexts('.hour-temperature')[0]).toBe('50°');
+      });
+
+      // A @defer block is a one-way door. Once it shows its content, it never goes back.
+      it('stays open for the next city', async () => {
+        await openHourlyChart();
+        await pickPlace({ name: 'Tokyo', latitude: 35.68, longitude: 139.69 });
+        await answerForecast(createForecast(9), 35.68);
+        expect(card.querySelector('app-hourly-chart')).not.toBeNull();
+      });
+
+      it('lights up hourlyOpen in the graph, and nothing else changes', async () => {
+        await openHourlyChart();
+        expect(getText('.caption-handler')).toBe('hourlyOpen.set(true)');
+        expect(getNodeValue('hourlyOpen')).toBe('true');
+        expect(getGraphNode('hourlyOpen')?.classList).toContain('is-lit');
+        expect(getGraphNode('forecast')?.classList).toContain('is-idle');
+        expect(getGraphNode('city')?.classList).toContain('is-quiet');
       });
     });
 

@@ -27,4 +27,9 @@ export const TOPICS: Topic[] = [
     title: 'Routing and lazy loading',
     load: () => import('./lessons/routing.lesson').then((file) => file.LESSON),
   },
+  {
+    step: 6,
+    title: '@defer and performance',
+    load: () => import('./lessons/defer.lesson').then((file) => file.LESSON),
+  },
 ];

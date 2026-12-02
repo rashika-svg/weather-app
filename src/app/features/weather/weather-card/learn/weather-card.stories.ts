@@ -9,7 +9,8 @@ export type WeatherAction =
   | ({ type: 'city' } & CityChange)
   | ({ type: 'day' } & DayChange)
   | ({ type: 'search' } & SearchChange)
-  | { type: 'refresh' };
+  | { type: 'refresh' }
+  | { type: 'hourly' };
 
 export interface SearchChange {
   from: string;
@@ -291,5 +292,31 @@ export function createSearchStory(
     ],
     whyItMatters:
       '`debounced()` turns a jumpy signal into a calm resource, and `chain()` makes the search wait for it. No `debounceTime`, no `switchMap`, no `subscribe`. Return `undefined` from the URL function and nothing is fetched at all.',
+  };
+}
+
+export function createHourlyStory(): ActionStory {
+  return {
+    action: 'You opened the hourly chart',
+    handler: 'hourlyOpen.set(true)',
+    changes: [
+      {
+        name: 'hourlyOpen',
+        was: 'false',
+        note: '`@defer (when hourlyOpen())` was waiting for this, so it swapped the button for the chart. It flips only once: a `@defer` block never goes back.',
+      },
+      {
+        name: 'forecastDay',
+        idle: true,
+        note: "Already had the day's eight readings. The chart just reads them, so nothing had to recalculate.",
+      },
+      {
+        name: 'forecast',
+        idle: true,
+        note: 'No new request. The hours came with the forecast, for about 0.2 kB more. Only the code was missing.',
+      },
+    ],
+    whyItMatters:
+      '`@defer` delays code, not data. The button is in the first download, and the chart is not. `prefetch on idle` fetched the chart once the page was quiet, so by your click it was already there. Watch it in DevTools, under Network.',
   };
 }

@@ -17,12 +17,20 @@ export interface Lesson {
   points: string[];
   // The same points explained in Hinglish, in the same order. They show when the Hinglish switch is on.
   hinglish: string[];
+  // Headings that split the points into a few groups, so the page isn't one long list.
+  groups: PointGroup[];
   illustration?: Type<unknown>;
   tryIt: string[];
   code: CodeFile[];
   oldWay: string;
   newWay: string;
   questions: InterviewQuestion[];
+}
+
+// A heading over the points. Its group starts at point number `from` and runs until the next heading.
+export interface PointGroup {
+  title: string;
+  from: number;
 }
 
 // What the menu needs. The lesson itself downloads when you open it.

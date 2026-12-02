@@ -1,4 +1,4 @@
-import { getDayLabel, getTabTitle } from './labels';
+import { getDayLabel, getHourLabel, getTabTitle } from './labels';
 
 describe('getDayLabel', () => {
   it('calls the first day "Today" and the rest by weekday', () => {
@@ -16,5 +16,18 @@ describe('getTabTitle', () => {
 describe('getTabTitle before a place is known', () => {
   it('shows just the app name', () => {
     expect(getTabTitle(undefined)).toBe('Weather App');
+  });
+});
+
+describe('getHourLabel', () => {
+  // Shorter than 15:00, so eight of them fit side by side on a phone.
+  it('turns 24-hour times into short am and pm labels', () => {
+    expect(['00:00', '03:00', '12:00', '15:00', '21:00'].map(getHourLabel)).toEqual([
+      '12am',
+      '3am',
+      '12pm',
+      '3pm',
+      '9pm',
+    ]);
   });
 });

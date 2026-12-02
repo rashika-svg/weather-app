@@ -25,6 +25,11 @@ export const LESSON: Lesson = {
     '`linkedSignal` ek ==writable signal hai, reset button ke saath==, jo doosre signal se juda hai. Pick Sunday, switch city, and it snaps back to today.',
     '`effect()` ==signals ke bahar ki duniya== se baat karne ke liye hai, jaise tab ka title. Ek signal ko doosre mein copy karna hai? Woh `computed` ka kaam hai.',
   ],
+  groups: [
+    { title: 'Requests follow signals', from: 0 },
+    { title: 'Loading and errors', from: 2 },
+    { title: 'Resets and side effects', from: 4 },
+  ],
   tryIt: [
     'Search for Paris and pick it. Watch the orange `forecast` box go from `loading` to `resolved`. When the data lands, a second wave lights up everything below it.',
     'Pick Sunday, then search for another city. `selectedDay` resets to today: that is `linkedSignal` doing its thing.',

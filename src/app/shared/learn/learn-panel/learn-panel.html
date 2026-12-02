@@ -38,15 +38,23 @@
       >
         <mat-tab label="Learn">
           <div class="section ruled">
-            <ul class="lesson-points">
-              <!-- One language at a time. lang tells screen readers it's Hindi in Latin letters. -->
-              @for (point of current.points; track $index) {
-                @let note = hinglish.shown() ? current.hinglish[$index] : undefined;
-                <li class="lesson-point" [attr.lang]="note ? 'hi-Latn' : null">
-                  <app-rich-text [text]="note ?? point" />
-                </li>
-              }
-            </ul>
+            <!-- Headings to skim, then each point's key sentence, then its detail. -->
+            @for (group of pointGroups(); track group.title) {
+              <section class="point-group">
+                <h3 class="point-group-title">{{ group.title }}</h3>
+                <ul class="lesson-points">
+                  <!-- One language at a time. lang tells screen readers it's Hindi in Latin letters. -->
+                  @for (point of group.points; track $index) {
+                    <li class="lesson-point" [attr.lang]="point.inHinglish ? 'hi-Latn' : null">
+                      <app-rich-text class="point-lead" [text]="point.lead" />
+                      @if (point.detail) {
+                        &ngsp;<app-rich-text class="point-detail" [text]="point.detail" />
+                      }
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
             @if (current.illustration) {
               <ng-container *ngComponentOutlet="current.illustration" />
             }

@@ -232,8 +232,9 @@ $temperature-size: clamp(3.75rem, 12vw, 4.75rem);
   filter: drop-shadow(0 0.5rem 1rem rgb(0 0 0 / 0.25));
 }
 
+// The card's own text is already body-large, so this only needs a little room and a softer white.
 .error-text {
-  @apply m-0 mt-2 max-w-sm text-body-large text-white/90;
+  @apply m-0 mt-2 max-w-sm text-white/90;
 }
 
 .retry {
@@ -302,14 +303,33 @@ $temperature-size: clamp(3.75rem, 12vw, 4.75rem);
 
 .day-rain {
   @apply flex items-center gap-0.5 text-label-medium opacity-80;
+}
 
+.day-rain,
+.hourly-open {
   .mat-icon {
     @apply h-3.5 w-3.5 text-[0.875rem];
   }
 }
 
+// The picked day in words, with the hourly button beside it. The chart wraps onto a row of its own.
+.day-row {
+  @apply flex flex-wrap items-center gap-2 px-2 pb-1;
+}
+
+// The chart's loading and error lines look like the line about the day, so they share its style.
+.day-detail,
+.hourly-status {
+  @apply m-0 text-body-medium text-white/90;
+}
+
 .day-detail {
-  @apply m-0 px-2 pb-1 text-body-medium text-white/90;
+  @apply flex-1;
+}
+
+.hourly-open {
+  @extend %glass-button;
+  @apply flex shrink-0 items-center gap-1 px-3 py-1;
 }
 
 // Small print, but still easy to read and clearly links.
