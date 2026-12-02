@@ -17,11 +17,11 @@ export const LESSON: Lesson = {
     'Template fields are `protected`: the template can see them, other classes cannot. A VIP door, not an open house.',
   ],
   hinglish: [
-    'v19 se ==standalone hi default hai==. Aaj `standalone: true` likhna waisa hi hai jaise emails "just in case" print karna.',
-    '`imports` bouncer ki list hai. Jo tag list mein nahi, woh andar nahi jaata: build NG8001 se fail ho jaata hai.',
-    'v22 mein naye components by default `OnPush` hain: woh refresh hote hain ==jab unka signal ya input change ho==, har chheenk par nahi.',
-    '==Zoneless bhi default hai==. Ab zone.js duniya ke har `setTimeout` ko monkey-patch nahi karta.',
-    'Template fields `protected` hote hain: template unhe dekh sakta hai, baaki classes nahi. VIP entry hai, open house nahi.',
+    'v19 se ==standalone hi default hai==. Aaj `standalone: true` likhna is like printing your emails "just in case".',
+    "`imports` is the bouncer's list. Jo tag ismein nahi hai, woh template mein use nahi ho sakta: build NG8001 se fail ho jaata hai.",
+    'v22 mein naye components by default `OnPush` hain: woh refresh hote hain ==jab unka signal ya input change ho==, not every time someone sneezes.',
+    '==Zoneless bhi default hai==. No zone.js monkey-patching every `setTimeout` on the planet.',
+    'Template fields `protected` hote hain: template unhe dekh sakta hai, doosri classes nahi. A VIP door, not an open house.',
   ],
   tryIt: [
     'Hover the big temperature and wait. That tooltip with the current weather comes from a `[title]` property binding.',

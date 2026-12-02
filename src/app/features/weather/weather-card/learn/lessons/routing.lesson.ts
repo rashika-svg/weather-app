@@ -22,11 +22,11 @@ export const LESSON: Lesson = {
   hinglish: [
     '`provideRouter(routes)` router ko routes ki list deta hai. Woh ==link se match hone wala pehla route== use karta hai, aur `<router-outlet />` batata hai component kahan aayega.',
     '`/lesson/5?city=Paris` mein `5` route param `:step` hai: aapko kaunsa page chahiye. `city` query param hai: us page ka optional extra.',
-    '`withComponentInputBinding()` dono ko same naam ke plain inputs mein de deta hai. Na `ActivatedRoute`, na `subscribe`.',
+    '`withComponentInputBinding()` dono ko same naam ke plain inputs mein de deta hai. No `ActivatedRoute`, no `subscribe`.',
     '==Link sirf text hai, aur koi bhi edit kar sakta hai==. `numberAttribute` `"5"` ko `5` banata hai, aur `getCityFromLink()` city ko trust karne se pehle check karta hai.',
     '`city` ab pehle `cityInLink` check karta hai. Link mein city hai toh `here` ke `params` `undefined` hain, loader chalta hi nahi, aur koi location nahi poochta.',
     'City select karne par `city` set hota hai aur link update hota hai. Phir link wahi city naye object mein lautata hai, aur `equal: isSameCity` doosri request rok deta hai.',
-    '==Aapki apni location kabhi link mein nahi jaati==. Link share karo toh friends ko weather milna chahiye, aapka address nahi.',
+    '==Aapki apni location kabhi link mein nahi jaati==. If you share it, friends should get the weather, not your whereabouts.',
     '`import()` ==code ko alag file mein rakhta hai==, aur woh line chalne par browser use download karta hai. Har lesson aisa hi hai, isliye naya lesson first download mein lagbhag kuch nahi jodta.',
     '==Lazy hamesha better nahi==. Weather card lagbhag sab kholte hain, isliye woh lazy nahi. Shared links intro skip karte hain, aur not-found page kam hi chahiye, isliye woh dono lazy hain.',
     '`canMatch` lesson number check karta hai. `/lesson/99` fail hota hai, toh router `**` route par chala jaata hai: not-found page.',

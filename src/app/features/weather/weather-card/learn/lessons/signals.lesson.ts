@@ -20,10 +20,10 @@ export const LESSON: Lesson = {
     'Angular knows which templates read which signals, so it ==refreshes only those components==. A scalpel, not a leaf blower.',
   ],
   hinglish: [
-    'Value read karne ke liye call karo: `unit()`. Haan, yeh function hai. Aur haan, brackets ek baar toh zaroor bhoologe.',
+    'Value read karne ke liye use call karo: `unit()`. Yes, it is a function. Yes, you will forget the brackets at least once.',
     '`set()` ==value replace karta hai==. `update()` purani value se nayi value banata hai.',
-    '`computed()` ==lazy aur memoized hai==: jab tak koi read na kare, kuch nahi karta. Phir answer cache kar leta hai, jaise winter se pehle squirrel.',
-    'Angular ko pata hai kaunsa template kaunsa signal read karta hai, isliye ==sirf wahi components refresh hote hain==. Scalpel, leaf blower nahi.',
+    '`computed()` ==lazy aur memoized hai==: jab tak koi read na kare, kuch nahi karta, phir answer cache kar leta hai like a squirrel before winter.',
+    'Angular ko pata hai kaunsa template kaunsa signal read karta hai, isliye ==sirf wahi components refresh hote hain==. A scalpel, not a leaf blower.',
   ],
   tryIt: [
     'Click °F and watch the signal graph: `unit` lights up, then the wire carries it to `temperature` and `days`.',

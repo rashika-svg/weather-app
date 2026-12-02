@@ -76,7 +76,7 @@ describe('Intro', () => {
       TestBed.tick();
       const reasons = [...page.querySelectorAll('.intro-step-reason')];
       expect(reasons[1].textContent?.trim()).toBe(
-        'temperature unit ko read karta hai, isliye update hota hai. forecast nahi karta, isliye sota rehta hai.',
+        'temperature unit read karta hai, isliye update hota hai. forecast nahi karta, so it sleeps through it.',
       );
       expect(reasons.every((reason) => reason.getAttribute('lang') === 'hi-Latn')).toBe(true);
       expect(getTexts('.intro-step-joke')).toEqual(jokes);

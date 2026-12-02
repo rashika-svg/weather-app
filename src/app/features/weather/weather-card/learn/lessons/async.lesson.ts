@@ -18,11 +18,11 @@ export const LESSON: Lesson = {
     '`effect()` is for talking to ==the world outside signals==, like the tab title. Copying one signal into another? That is a job for `computed`.',
   ],
   hinglish: [
-    '`httpResource(() => url)` phir se fetch karta hai ==jab bhi function ke andar ka signal change ho==. Na `subscribe`, na `switchMap`, na `takeUntil`, na aansu.',
+    '`httpResource(() => url)` phir se fetch karta hai ==jab bhi function ke andar ka signal change ho==. No `subscribe`, no `switchMap`, no `takeUntil`, no tears.',
     'URL function ke andar jo bhi read karoge, woh dependency hai. Wahan `unit()` read kiya, toh har °F click ek network call ban jaayega.',
     'Chhe statuses hain: `idle`, `loading`, `reloading`, `resolved`, `error` aur `local`. `reloading` mein ==purani value screen par rehti hai==, `loading` mein nahi.',
-    'v22 mein `error` state mein `value()` read karoge toh error throw hoga. Pehle `hasValue()` check karo, responsible adult ki tarah.',
-    '`linkedSignal` ek ==writable signal hai, reset button ke saath==, jo doosre signal se juda hai. Sunday select karo, city change karo, aur woh wapas aaj par.',
+    'v22 mein `error` state mein `value()` read karoge toh error throw hoga. Pehle `hasValue()` check karo, like a responsible adult.',
+    '`linkedSignal` ek ==writable signal hai, reset button ke saath==, jo doosre signal se juda hai. Pick Sunday, switch city, and it snaps back to today.',
     '`effect()` ==signals ke bahar ki duniya== se baat karne ke liye hai, jaise tab ka title. Ek signal ko doosre mein copy karna hai? Woh `computed` ka kaam hai.',
   ],
   tryIt: [
