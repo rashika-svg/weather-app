@@ -34,16 +34,18 @@ describe('App', () => {
     expect(brand.getAttribute('href')).toBe('/');
   });
 
-  it('ends with a footer that says what this is, with links that open in a new tab', () => {
+  it('ends with a footer that says who built it and what this is, with links that open in a new tab', () => {
     const fixture = TestBed.createComponent(App);
     TestBed.tick();
     // By class, because the lesson has a <footer> of its own.
     const footer = (fixture.nativeElement as HTMLElement).querySelector('.footer')!;
     expect(footer.previousElementSibling?.tagName).toBe('MAIN');
+    expect(footer.textContent).toContain('© 2026 Rashika Varshney. All rights reserved.');
     expect(footer.textContent).toContain('independent learning project');
 
     const links = [...footer.querySelectorAll('a')];
     expect(links.map((link) => [link.textContent?.trim(), link.getAttribute('href')])).toEqual([
+      ['Rashika Varshney', 'https://github.com/rashika-svg'],
       ['Source code', 'https://github.com/rashika-svg/weather-app'],
       ['Report a problem', 'https://github.com/rashika-svg/weather-app/issues'],
       ['Angular docs', 'https://angular.dev'],

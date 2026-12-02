@@ -1,4 +1,5 @@
 import { DOCUMENT, effect, inject, Service, signal } from '@angular/core';
+import { getSavedChoice, saveChoice } from '@shared/utils/storage';
 import { PageTransition } from '../page-transition/page-transition';
 
 export type ThemeMode = 'light' | 'dark';
@@ -58,21 +59,4 @@ function getSavedMode(): ThemeMode | undefined {
 function getSavedColor(): ThemeColor | undefined {
   const saved = getSavedChoice(COLOR_KEY);
   return THEME_COLORS.find((color) => color.id === saved)?.id;
-}
-
-// Storage throws in some private windows. That counts as "nothing saved" too.
-function getSavedChoice(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function saveChoice(key: string, choice: string) {
-  try {
-    localStorage.setItem(key, choice);
-  } catch {
-    // Not saved this time. The theme still works until you reload.
-  }
 }

@@ -28,6 +28,24 @@
   @apply truncate;
 }
 
+// In a narrow notebook the Hinglish switch is just its icon, as small as the widen button, so the topic name
+// fits. Screen readers still read its name.
+.notebook .hinglish-label {
+  @container (width < 36rem) {
+    @apply sr-only;
+  }
+}
+
+.notebook .hinglish-button.mat-mdc-button {
+  @container (width < 36rem) {
+    @apply min-w-8 px-1;
+
+    .mat-icon {
+      @apply m-0;
+    }
+  }
+}
+
 // In a narrow notebook the link back is just an arrow. Screen readers still read its name.
 .notebook .lesson-prev .mdc-button__label {
   @container (width < 36rem) {

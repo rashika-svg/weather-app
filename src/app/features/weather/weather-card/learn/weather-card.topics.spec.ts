@@ -35,5 +35,20 @@ describe('TOPICS', () => {
       expect(highlighted.length).toBeGreaterThan(0);
       expect(highlighted.length).toBeLessThan(points.length);
     });
+
+    // The Hinglish switch swaps each point for its mixed Hinglish and English version.
+    it(`has a Hinglish version of every point in ${topic.step}. ${topic.title}`, async () => {
+      const { points, hinglish } = await topic.load();
+      expect(hinglish.length).toBe(points.length);
+      hinglish.forEach((version, index) => {
+        expect(version.trim()).not.toBe('');
+        // About as long as the English, so the page doesn't suddenly grow.
+        expect(version.length).toBeLessThanOrEqual(points[index].length * 1.35);
+        // The same key phrases stand out, in either language.
+        const highlights = getHighlights(version);
+        expect(highlights.length).toBe(getHighlights(points[index]).length);
+        expect(highlights.filter((phrase) => phrase.length > 50)).toEqual([]);
+      });
+    });
   }
 });

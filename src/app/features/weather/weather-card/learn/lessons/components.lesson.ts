@@ -16,6 +16,13 @@ export const LESSON: Lesson = {
     '==Zoneless is the default== too. No zone.js monkey-patching every `setTimeout` on the planet.',
     'Template fields are `protected`: the template can see them, other classes cannot. A VIP door, not an open house.',
   ],
+  hinglish: [
+    'v19 se ==standalone hi default hai==. Aaj `standalone: true` likhna waisa hi hai jaise emails "just in case" print karna.',
+    '`imports` bouncer ki list hai. Jo tag list mein nahi, woh andar nahi jaata: build NG8001 se fail ho jaata hai.',
+    'v22 mein naye components by default `OnPush` hain: woh refresh hote hain ==jab unka signal ya input change ho==, har chheenk par nahi.',
+    '==Zoneless bhi default hai==. Ab zone.js duniya ke har `setTimeout` ko monkey-patch nahi karta.',
+    'Template fields `protected` hote hain: template unhe dekh sakta hai, baaki classes nahi. VIP entry hai, open house nahi.',
+  ],
   tryIt: [
     'Hover the big temperature and wait. That tooltip with the current weather comes from a `[title]` property binding.',
     'Inspect the card. Those odd `_ngcontent-…` attributes are Angular fencing in your styles, so `.city-name` cannot leak out.',

@@ -17,8 +17,9 @@
 
 <footer class="footer">
   <p class="footer-text">
-    An independent learning project, not affiliated with Google or the Angular team. No NgModules
-    were harmed.
+    © 2026 <a [href]="author.profileUrl" target="_blank" rel="noopener">{{ author.name }}</a>. All
+    rights reserved. An independent learning project, not affiliated with Google or the Angular
+    team. No NgModules were harmed.
   </p>
   <nav class="footer-links" aria-label="Project links">
     @for (link of footerLinks; track link.url) {

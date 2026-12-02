@@ -1,0 +1,105 @@
+<div class="intro">
+  <section class="intro-hero">
+    <div class="intro-text">
+      <h1 class="intro-title" animate.enter="enter-rise">Angular 22 Lab</h1>
+      <p class="intro-tagline" animate.enter="enter-rise" style="--enter-order: 1">
+        <app-rich-text [text]="tagline" />
+      </p>
+      <p class="intro-description" animate.enter="enter-rise" style="--enter-order: 2">
+        Learn Angular 22 on a real weather app. Click anything, and a live graph tells you which
+        signals changed and which ones slept through it. A notebook next to it explains the code,
+        jokes included.
+      </p>
+      <div class="intro-actions" animate.enter="enter-rise" style="--enter-order: 3">
+        <!-- "preserve" keeps a city that's already in the link. -->
+        <a
+          matButton="filled"
+          class="intro-open"
+          routerLink="/lesson/0"
+          queryParamsHandling="preserve"
+        >
+          Open the app<mat-icon iconPositionEnd>arrow_forward</mat-icon>
+        </a>
+        <p class="intro-note">No sign-up. It only asks where you are once you're inside.</p>
+      </div>
+
+      <div class="intro-credit" animate.enter="enter-rise" style="--enter-order: 4">
+        <p class="intro-credit-text">
+          Built by <a [href]="profileUrl" target="_blank" rel="noopener">{{ builtBy() }}</a>
+        </p>
+        <app-code-block class="intro-signature" [code]="signature" />
+      </div>
+    </div>
+
+    <section
+      class="demo"
+      aria-labelledby="demo-title"
+      animate.enter="enter-rise"
+      style="--enter-order: 2"
+    >
+      <header class="demo-bar">
+        <h2 id="demo-title" class="demo-title">Psst. Click °F.</h2>
+        <div class="demo-units" role="group" aria-label="Temperature unit">
+          @for (option of units; track option) {
+            <button
+              type="button"
+              class="demo-unit"
+              [attr.aria-pressed]="option === unit()"
+              (click)="updateUnit(option)"
+            >
+              °{{ option }}
+            </button>
+          }
+        </div>
+      </header>
+
+      <!-- Each box is a real signal. A box only moves when its value really changes. -->
+      <ul class="demo-boxes" aria-live="polite">
+        <li class="demo-box is-unit" [appAnimateChange]="unit()">
+          <span class="demo-label"><code class="demo-name">unit</code>signal</span>
+          <span class="demo-value">'{{ unit() }}'</span>
+          <p class="demo-note">{{ unitNote() }}</p>
+        </li>
+        <li class="demo-box is-temperature" [appAnimateChange]="temperature()">
+          <span class="demo-label"
+            ><code class="demo-name">temperature</code>computed, reads unit</span
+          >
+          <span class="demo-value">{{ temperature() }}°{{ unit() }}</span>
+          <p class="demo-note">{{ temperatureNote() }}</p>
+        </li>
+        <li class="demo-box is-forecast is-asleep">
+          <span class="demo-label"
+            ><code class="demo-name">forecast</code>httpResource, reads city</span
+          >
+          <span class="demo-value">5 days</span>
+          <p class="demo-note">{{ forecastNote() }}</p>
+        </li>
+      </ul>
+    </section>
+  </section>
+
+  <section class="intro-how" aria-labelledby="how-title">
+    <header class="intro-how-bar">
+      <h2 id="how-title" class="intro-how-title">How it works</h2>
+      <app-hinglish-toggle />
+    </header>
+
+    <ol class="intro-steps">
+      @for (step of steps; track step.title; let index = $index) {
+        <li class="intro-step">
+          <span class="intro-step-number" aria-hidden="true">{{ index + 1 }}</span>
+          <h3 class="intro-step-title">{{ step.title }}</h3>
+          <p class="intro-step-joke"><app-rich-text [text]="step.joke" /></p>
+          <!-- lang tells screen readers to read it as Hindi written in Latin letters. -->
+          @if (hinglish.shown()) {
+            <p class="intro-step-reason" lang="hi-Latn" animate.enter="enter-fade">
+              <app-rich-text [text]="step.hinglish" />
+            </p>
+          } @else {
+            <p class="intro-step-reason"><app-rich-text [text]="step.reason" /></p>
+          }
+        </li>
+      }
+    </ol>
+  </section>
+</div>

@@ -19,6 +19,12 @@ export const LESSON: Lesson = {
     '`computed()` is ==lazy and memoized==: it does nothing until someone reads it, then caches the answer like a squirrel before winter.',
     'Angular knows which templates read which signals, so it ==refreshes only those components==. A scalpel, not a leaf blower.',
   ],
+  hinglish: [
+    'Value read karne ke liye call karo: `unit()`. Haan, yeh function hai. Aur haan, brackets ek baar toh zaroor bhoologe.',
+    '`set()` ==value replace karta hai==. `update()` purani value se nayi value banata hai.',
+    '`computed()` ==lazy aur memoized hai==: jab tak koi read na kare, kuch nahi karta. Phir answer cache kar leta hai, jaise winter se pehle squirrel.',
+    'Angular ko pata hai kaunsa template kaunsa signal read karta hai, isliye ==sirf wahi components refresh hote hain==. Scalpel, leaf blower nahi.',
+  ],
   tryIt: [
     'Click °F and watch the signal graph: `unit` lights up, then the wire carries it to `temperature` and `days`.',
     'Spot `forecast` during that click: dashed and quiet. It never reads `unit`, so it did nothing. Laziness, but make it a feature.',

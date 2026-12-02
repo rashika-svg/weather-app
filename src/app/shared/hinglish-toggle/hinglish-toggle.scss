@@ -1,0 +1,17 @@
+@use 'mixins' as *;
+@use 'tailwind-theme';
+
+:host {
+  @apply block shrink-0;
+}
+
+// Pressed, it's filled in, like a highlighted chip.
+.hinglish-button {
+  @include smooth(background-color, color);
+  --mat-button-text-label-text-color: var(--mat-sys-on-surface-variant);
+
+  &[aria-pressed='true'] {
+    --mat-button-text-label-text-color: var(--mat-sys-on-secondary-container);
+    @apply bg-secondary-container;
+  }
+}

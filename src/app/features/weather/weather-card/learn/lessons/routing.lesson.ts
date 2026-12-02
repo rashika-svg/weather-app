@@ -16,8 +16,20 @@ export const LESSON: Lesson = {
     'Picking a city sets `city` and updates the link. Then the link hands back the same city as a new object, and `equal: isSameCity` stops a second request.',
     '==Your own location never goes in the link==. If you share it, friends should get the weather, not your whereabouts.',
     '`import()` ==puts code in its own file==, and the browser downloads it when that line runs. Every lesson works this way, so a new one adds almost nothing to the first download.',
-    '==Lazy is not always better==. Everyone needs the weather card right away, so it is not lazy. Hardly anyone needs the not-found page, so it is.',
+    '==Lazy is not always better==. Almost everyone opens the weather card, so it is not lazy. Shared links skip the intro, and hardly anyone needs the not-found page, so those two are.',
     '`canMatch` checks the lesson number. `/lesson/99` fails the check, so the router moves on to the `**` route: the not-found page.',
+  ],
+  hinglish: [
+    '`provideRouter(routes)` router ko routes ki list deta hai. Woh ==link se match hone wala pehla route== use karta hai, aur `<router-outlet />` batata hai component kahan aayega.',
+    '`/lesson/5?city=Paris` mein `5` route param `:step` hai: aapko kaunsa page chahiye. `city` query param hai: us page ka optional extra.',
+    '`withComponentInputBinding()` dono ko same naam ke plain inputs mein de deta hai. Na `ActivatedRoute`, na `subscribe`.',
+    '==Link sirf text hai, aur koi bhi edit kar sakta hai==. `numberAttribute` `"5"` ko `5` banata hai, aur `getCityFromLink()` city ko trust karne se pehle check karta hai.',
+    '`city` ab pehle `cityInLink` check karta hai. Link mein city hai toh `here` ke `params` `undefined` hain, loader chalta hi nahi, aur koi location nahi poochta.',
+    'City select karne par `city` set hota hai aur link update hota hai. Phir link wahi city naye object mein lautata hai, aur `equal: isSameCity` doosri request rok deta hai.',
+    '==Aapki apni location kabhi link mein nahi jaati==. Link share karo toh friends ko weather milna chahiye, aapka address nahi.',
+    '`import()` ==code ko alag file mein rakhta hai==, aur woh line chalne par browser use download karta hai. Har lesson aisa hi hai, isliye naya lesson first download mein lagbhag kuch nahi jodta.',
+    '==Lazy hamesha better nahi==. Weather card lagbhag sab kholte hain, isliye woh lazy nahi. Shared links intro skip karte hain, aur not-found page kam hi chahiye, isliye woh dono lazy hain.',
+    '`canMatch` lesson number check karta hai. `/lesson/99` fail hota hai, toh router `**` route par chala jaata hai: not-found page.',
   ],
   illustration: LinkStateIllustration,
   tryIt: [
@@ -36,7 +48,9 @@ export const LESSON: Lesson = {
       code: `{
   path: '',
   pathMatch: 'full',
-  redirectTo: 'lesson/0',
+  loadComponent: () =>
+    import('./intro')
+      .then((file) => file.Intro),
 },
 {
   path: 'lesson/:step',

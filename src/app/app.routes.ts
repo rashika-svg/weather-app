@@ -1,4 +1,5 @@
 import { CanMatchFn, Routes } from '@angular/router';
+import { AUTHOR } from './core/credits/credits';
 import { TOPICS } from './features/weather/weather-card/learn/weather-card.topics';
 import { WeatherCard } from './features/weather/weather-card/weather-card';
 
@@ -11,8 +12,14 @@ const checkLesson: CanMatchFn = (_route, segments) =>
 
 export const routes: Routes = [
   // pathMatch 'full' means only an empty path. Without it, '' would match the start of every link.
-  { path: '', pathMatch: 'full', redirectTo: 'lesson/0' },
-  // Not lazy: every visitor needs the weather card right away, so loading it later would only add a wait.
+  // Lazy: shared links skip the intro, so people who open one never download it.
+  {
+    path: '',
+    pathMatch: 'full',
+    title: `Angular 22 Lab by ${AUTHOR.name}`,
+    loadComponent: () => import('./features/intro/intro').then((file) => file.Intro),
+  },
+  // Not lazy: almost everyone opens it, so loading it later would only add a wait.
   { path: 'lesson/:step', component: WeatherCard, canMatch: [checkLesson] },
   // Lazy: most people never see this page, so it only downloads for someone who gets lost.
   {

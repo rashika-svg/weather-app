@@ -1,0 +1,194 @@
+@use 'mixins' as *;
+@use 'tailwind-theme';
+@use 'variables' as *;
+
+// The front page, in the notebook's handwriting. On big screens the window doesn't scroll, so this does.
+:host {
+  @apply flex-1 overflow-y-auto;
+  font-family: $handwriting-font-family;
+  text-wrap: pretty;
+}
+
+.intro {
+  @apply mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-8 lg:gap-16 lg:px-8 lg:py-12;
+}
+
+// The words on the left and the demo on the right. On smaller screens the demo goes below.
+.intro-hero {
+  @apply grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14;
+}
+
+// Measures its own width, so the title can be as big as fits on one line.
+.intro-text {
+  container-type: inline-size;
+  @apply flex flex-col items-start gap-4;
+}
+
+.intro-title {
+  @include heading-font($title-letter-spacing);
+  @apply m-0 text-primary;
+  font-size: clamp(2.75rem, 15cqi, 5.5rem);
+  // Room for the tail of the g.
+  line-height: 1.15;
+}
+
+.intro-tagline {
+  @apply m-0 text-headline-small text-on-surface;
+}
+
+.intro-description {
+  @apply m-0 max-w-[52ch] text-body-large text-on-surface-variant;
+}
+
+.intro-actions {
+  @apply mt-2 flex flex-wrap items-center gap-x-4 gap-y-2;
+}
+
+.intro-note {
+  @apply m-0 text-body-medium text-on-surface-variant;
+}
+
+// Signed at the bottom, like the last page of a school notebook.
+.intro-credit {
+  @apply mt-4 flex w-full max-w-lg flex-col gap-2 border-0 border-t border-dashed border-outline-variant pt-4;
+}
+
+.intro-credit-text {
+  @include heading-font;
+  @apply m-0 text-title-large text-on-surface;
+
+  a {
+    @include smooth(color);
+    @apply rounded-small text-primary underline-offset-4;
+
+    &:hover {
+      @apply text-on-surface;
+    }
+
+    &:focus-visible {
+      @apply outline-2 outline-offset-2 outline-primary;
+    }
+  }
+}
+
+.intro-signature {
+  @apply w-full;
+}
+
+// A tiny signal graph you can poke. Each kind has the graph's colour: signal, computed and resource.
+.demo {
+  @apply flex flex-col gap-4 rounded-large border border-solid border-outline-variant bg-surface-container-lowest p-5;
+}
+
+.demo-bar {
+  @apply flex items-center justify-between gap-3;
+}
+
+.demo-title {
+  @include heading-font;
+  @apply m-0 text-title-large text-on-surface;
+}
+
+.demo-units {
+  @apply flex shrink-0 rounded-full bg-surface-container p-1;
+}
+
+.demo-unit {
+  @include smooth(background-color, color);
+  @apply cursor-pointer rounded-full border-0 bg-transparent px-3 py-1 text-label-large text-on-surface-variant;
+  font-family: inherit;
+
+  &[aria-pressed='true'] {
+    @apply bg-primary text-on-primary;
+  }
+
+  &:focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+}
+
+.demo-boxes {
+  @apply m-0 flex list-none flex-col gap-3 p-0;
+}
+
+.demo-box {
+  @apply grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 rounded-medium border-2 border-solid px-4 py-3;
+  border-color: var(--kind);
+  background: var(--kind-container);
+
+  &.is-unit {
+    --kind: var(--signal);
+    --kind-container: var(--signal-container);
+  }
+
+  &.is-temperature {
+    --kind: var(--computed);
+    --kind-container: var(--computed-container);
+  }
+
+  &.is-forecast {
+    --kind: var(--async);
+    --kind-container: var(--async-container);
+  }
+
+  // Dashed and faded, like a box in the graph that had nothing to do.
+  &.is-asleep {
+    @apply border-dashed opacity-75;
+  }
+}
+
+.demo-label {
+  @apply flex min-w-0 flex-wrap items-baseline gap-x-2 text-label-medium text-on-surface-variant;
+}
+
+.demo-name {
+  @apply font-mono text-title-small text-on-surface;
+}
+
+.demo-value {
+  @apply font-mono text-title-medium text-on-surface;
+}
+
+.demo-note {
+  @apply col-span-full m-0 text-body-medium text-on-surface;
+}
+
+.intro-how {
+  @apply flex flex-col gap-6;
+}
+
+.intro-how-bar {
+  @apply flex items-center justify-between gap-4 border-0 border-b border-solid border-outline-variant pb-3;
+}
+
+.intro-how-title {
+  @include heading-font;
+  @apply m-0 text-headline-small text-on-surface;
+}
+
+.intro-steps {
+  @apply m-0 grid list-none gap-8 p-0 sm:grid-cols-2 xl:grid-cols-4;
+}
+
+.intro-step {
+  @apply flex flex-col items-start gap-2;
+}
+
+.intro-step-number {
+  @include heading-font($title-letter-spacing);
+  @apply text-display-medium leading-none text-primary;
+}
+
+.intro-step-title {
+  @include heading-font;
+  @apply m-0 text-title-large text-on-surface;
+}
+
+.intro-step-joke {
+  @apply m-0 text-body-large text-on-surface;
+}
+
+// The technical reason, in the same second ink as the notebook's Hinglish notes.
+.intro-step-reason {
+  @apply m-0 text-body-medium text-tertiary;
+}
