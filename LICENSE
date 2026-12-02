@@ -1,17 +1,17 @@
 Copyright (c) 2026 Rashika Varshney. All rights reserved.
 
-This repository is public so that people can read the code and see how Angular 22 Lab is built.
+This repository is public so that people can read the code on GitHub and see how Angular 22 Lab
+is built.
 
-You may:
-- read the code
-- run it on your own computer to try it out or review it
+You may read the code on GitHub.
 
 Without written permission, you may not:
-- copy, publish or share this code, its lessons, its text or its design, in whole or in part
+- clone, download or copy this repository, or run it
+- publish or share this code, its lessons, its text or its design, in whole or in part
 - use any of them in your own project, course, product or website
 
-GitHub's Terms of Service also let people view and fork public repositories on GitHub. That
-doesn't give anyone the rights listed above.
+GitHub's Terms of Service let people view and fork public repositories on GitHub. That doesn't
+give anyone the rights listed above.
 
 To ask for permission, open an issue on this repository.
 

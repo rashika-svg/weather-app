@@ -66,24 +66,11 @@ Angular 22, Angular Material, TypeScript, SCSS, Tailwind CSS v4 and Vitest. GitH
 
 There's no backend, no API keys, and no `.env` file that only one person on the team has.
 
-## Run it on your computer
+## Running it
 
-You need Node.js 22 (22.22.3 or newer), 24 (24.15 or newer), or 26 and above.
+There's nothing to install. The [live app](https://rashika-svg.github.io/weather-app/) is the whole thing, and nobody has to make tea while `npm install` runs. ☕
 
-```bash
-git clone https://github.com/rashika-svg/weather-app.git
-cd weather-app
-npm install
-npm start
-```
-
-While `npm install` runs, make some tea. ☕ Then open http://localhost:4200/ to see the weather you could also see through a window.
-
-| Command                     | What it does                            |
-| --------------------------- | --------------------------------------- |
-| `npm start`                 | Runs the app while you work on it       |
-| `npx ng test --watch=false` | Runs all the tests once (green is good) |
-| `npm run build`             | Builds the app into `dist/`             |
+The code is here to read, not to download, so please don't clone it. See [Licence](#licence).
 
 ## Project structure
 
@@ -125,7 +112,7 @@ GitHub Pages has no file called `/lesson/2`, so that link would normally show Gi
 
 ## Licence
 
-© 2026 Rashika Varshney. All rights reserved. You're welcome to read the code and run it on your computer to try it out. Please don't copy or republish the code, the lessons, the text or the design. See [LICENSE](LICENSE) for the details. The libraries, fonts and data below keep their own licences.
+© 2026 Rashika Varshney. All rights reserved. The code is public so you can read it here on GitHub. Please don't clone, download, copy or republish it, or reuse the lessons, the text or the design. See [LICENSE](LICENSE) for the details. The libraries, fonts and data below keep their own licences.
 
 ## Credits
 
