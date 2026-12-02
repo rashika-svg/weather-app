@@ -162,10 +162,27 @@
                   }
                 </div>
                 @if (forecastDay(); as chosen) {
-                  <p class="day-detail" [appAnimateChange]="chosen">
-                    <strong>{{ chosen.label }}</strong> · {{ chosen.look.label }} ·
-                    {{ chosen.max }}° / {{ chosen.min }}° · {{ chosen.rainChance }}% chance of rain
-                  </p>
+                  <div class="day-row">
+                    <p class="day-detail" [appAnimateChange]="chosen">
+                      <strong>{{ chosen.label }}</strong> · {{ chosen.look.label }} ·
+                      {{ chosen.max }}° / {{ chosen.min }}° · {{ chosen.rainChance }}% chance of
+                      rain
+                    </p>
+                    <!-- The chart's code downloads once the page is idle. Clicking sets hourlyOpen, and the chart shows. -->
+                    @defer (when hourlyOpen(); prefetch on idle) {
+                      <app-hourly-chart [hours]="chosen.hours" />
+                    } @placeholder {
+                      <button type="button" class="hourly-open" (click)="openHourlyChart()">
+                        <mat-icon>schedule</mat-icon>Show hourly
+                      </button>
+                    } @loading (after 100ms; minimum 500ms) {
+                      <p class="hourly-status" role="status">Drawing the hours…</p>
+                    } @error {
+                      <p class="hourly-status" role="alert">
+                        The chart didn't download. Check your connection, then reload the page.
+                      </p>
+                    }
+                  </div>
                 }
               </div>
             } @else if (!errorMessage()) {

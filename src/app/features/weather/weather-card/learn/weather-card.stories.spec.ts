@@ -3,6 +3,7 @@ import { WEATHER_GRAPH } from './weather-card.graph';
 import {
   createCityStory,
   createDayStory,
+  createHourlyStory,
   createRefreshStory,
   createSearchStory,
   createUnitStory,
@@ -160,6 +161,22 @@ describe('createSearchStory', () => {
   });
 });
 
+describe('createHourlyStory', () => {
+  it('names the button and the signal it set', () => {
+    const story = createHourlyStory();
+    expect(story.action).toBe('You opened the hourly chart');
+    expect(story.handler).toBe('hourlyOpen.set(true)');
+  });
+
+  // The hours came with the forecast, so only the chart's code had to download.
+  it('changes hourlyOpen, and nothing has to load again', () => {
+    const story = createHourlyStory();
+    expect(getRow(story, 'hourlyOpen')).toMatchObject({ was: 'false' });
+    expect(getRow(story, 'forecastDay')).toMatchObject({ idle: true });
+    expect(getRow(story, 'forecast')).toMatchObject({ idle: true });
+  });
+});
+
 describe('every story', () => {
   it('only talks about boxes that are in the graph', () => {
     const boxes = new Set(WEATHER_GRAPH.map((node) => node.id));
@@ -170,6 +187,7 @@ describe('every story', () => {
       createDayStory({ from: 0, to: 2, fromLabel: 'Today', toLabel: 'Sun' }),
       createRefreshStory('reloading'),
       createSearchStory({ from: 'Be', to: 'Ber' }, 'resolved', 'resolved', 3),
+      createHourlyStory(),
     ];
     const unknown = stories
       .flatMap((story) => story.changes.map((change) => change.name))

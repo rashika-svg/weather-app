@@ -31,6 +31,11 @@ export const LESSON: Lesson = {
     '==Lazy hamesha better nahi==. Weather card lagbhag sab kholte hain, isliye woh lazy nahi. Shared links intro skip karte hain, aur not-found page kam hi chahiye, isliye woh dono lazy hain.',
     '`canMatch` lesson number check karta hai. `/lesson/99` fail hota hai, toh router `**` route par chala jaata hai: not-found page.',
   ],
+  groups: [
+    { title: 'Routes and the link', from: 0 },
+    { title: 'Trusting the link', from: 3 },
+    { title: 'Lazy loading and guards', from: 7 },
+  ],
   illustration: LinkStateIllustration,
   tryIt: [
     'Pick a city and watch the address bar. In the graph, `cityInLink` lights up and `here` goes `idle`.',

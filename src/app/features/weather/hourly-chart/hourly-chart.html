@@ -1,0 +1,14 @@
+<!-- A new day or unit moves every point, so the whole chart replays its entrance. -->
+<div class="hourly" [appAnimateChange]="linePoints()">
+  <svg class="hourly-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <polyline [attr.points]="linePoints()" />
+  </svg>
+  <ol class="hourly-hours" aria-label="Every 3 hours">
+    @for (hour of hours(); track hour.time) {
+      <li class="hourly-hour" [style.--level]="levels()[$index]">
+        <span class="hour-time">{{ hour.time }}</span>
+        <span class="hour-temperature">{{ hour.temperature }}°</span>
+      </li>
+    }
+  </ol>
+</div>

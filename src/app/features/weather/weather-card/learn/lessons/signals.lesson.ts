@@ -25,6 +25,10 @@ export const LESSON: Lesson = {
     '`computed()` ==lazy aur memoized hai==: jab tak koi read na kare, kuch nahi karta, phir answer cache kar leta hai like a squirrel before winter.',
     'Angular ko pata hai kaunsa template kaunsa signal read karta hai, isliye ==sirf wahi components refresh hote hain==. A scalpel, not a leaf blower.',
   ],
+  groups: [
+    { title: 'Reading and writing', from: 0 },
+    { title: 'Who reacts', from: 2 },
+  ],
   tryIt: [
     'Click °F and watch the signal graph: `unit` lights up, then the wire carries it to `temperature` and `days`.',
     'Spot `forecast` during that click: dashed and quiet. It never reads `unit`, so it did nothing. Laziness, but make it a feature.',
@@ -107,10 +111,11 @@ temperature = computed(() =>
       question: 'Why `unit()` with brackets in the template?',
       answer:
         'Calling it does two jobs: it reads the value AND ==signs the template up as a reader==. No brackets, no tracking, and a very confused screen.',
-      example: `{{ unit() }}   →  shows C              (right)
-{{ unit }}     →  shows [Signal: C]    (wrong)
+      example: `{{ unit() }}  →  C            (right)
+{{ unit }}    →  [Signal: C]  (wrong)
 
-Angular warns: "unit is a function and should be invoked: unit()"`,
+Angular warns: "unit is a function
+and should be invoked: unit()"`,
     },
     {
       question: 'Is `computed()` lazy? Is it cached?',

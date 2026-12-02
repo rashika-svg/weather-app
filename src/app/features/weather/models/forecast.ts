@@ -10,4 +10,17 @@ export interface ForecastDay {
   maxCelsius: number;
   minCelsius: number;
   rainChance: number;
+  hours: ForecastHour[];
+}
+
+// One reading every 3 hours. `time` is the local time, like "15:00".
+export interface ForecastHour {
+  time: string;
+  celsius: number;
+}
+
+// One point on the hourly chart: a label like "3pm", and the temperature in the unit you picked.
+export interface HourReading {
+  time: string;
+  temperature: number;
 }

@@ -79,6 +79,8 @@ html {
   --insight-container: #{themed($insight-container)};
   --highlighter: #{themed($highlighter-color)};
   --code-font: #{$code-font-family};
+  // Tailwind's reset gives <code> and <pre> this font. Without it they fall back to Consolas.
+  --default-mono-font-family: var(--code-font);
   // The full-strength text colour. Dark mode softens it, below.
   --ink: var(--mat-sys-on-surface);
 }

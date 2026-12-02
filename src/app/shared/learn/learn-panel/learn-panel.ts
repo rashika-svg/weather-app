@@ -16,6 +16,7 @@ import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTab, MatTabGroup } from '@angular/material/tabs';
 import { RouterLink } from '@angular/router';
+import { getPointGroups } from '@shared/utils/point-groups';
 import { Hinglish } from '../../../core/hinglish/hinglish';
 import { HinglishToggle } from '../../hinglish-toggle/hinglish-toggle';
 import { AnimateChange } from '../../motion/animate-change';
@@ -80,6 +81,12 @@ export class LearnPanel {
   protected readonly selectedTab = signal(0);
   protected readonly interviewTab = INTERVIEW_TAB;
   protected readonly hinglish = inject(Hinglish);
+
+  // The Learn points under their headings, in English or Hinglish.
+  protected readonly pointGroups = computed(() => {
+    const lesson = this.shownLesson();
+    return lesson ? getPointGroups(lesson, this.hinglish.shown()) : [];
+  });
 
   private readonly document = inject(DOCUMENT);
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');

@@ -12,16 +12,20 @@ export const LESSON: Lesson = {
   points: [
     '==Standalone is the default== since v19. Writing `standalone: true` today is like printing your emails "just in case".',
     "`imports` is the bouncer's list. A tag that is not on it does not get in: the build fails with NG8001.",
+    'Template fields are `protected`: the template can see them, other classes cannot. A VIP door, not an open house.',
     'v22 makes new components `OnPush` by default: they refresh ==when a signal or input they use changes==, not every time someone sneezes.',
     '==Zoneless is the default== too. No zone.js monkey-patching every `setTimeout` on the planet.',
-    'Template fields are `protected`: the template can see them, other classes cannot. A VIP door, not an open house.',
   ],
   hinglish: [
     'v19 se ==standalone hi default hai==. Aaj `standalone: true` likhna is like printing your emails "just in case".',
     "`imports` is the bouncer's list. Jo tag ismein nahi hai, woh template mein use nahi ho sakta: build NG8001 se fail ho jaata hai.",
+    'Template fields `protected` hote hain: template unhe dekh sakta hai, doosri classes nahi. A VIP door, not an open house.',
     'v22 mein naye components by default `OnPush` hain: woh refresh hote hain ==jab unka signal ya input change ho==, not every time someone sneezes.',
     '==Zoneless bhi default hai==. No zone.js monkey-patching every `setTimeout` on the planet.',
-    'Template fields `protected` hote hain: template unhe dekh sakta hai, doosri classes nahi. A VIP door, not an open house.',
+  ],
+  groups: [
+    { title: 'Standalone components', from: 0 },
+    { title: 'Change detection', from: 3 },
   ],
   tryIt: [
     'Hover the big temperature and wait. That tooltip with the current weather comes from a `[title]` property binding.',
@@ -103,8 +107,10 @@ export class App {}
       question: 'What happens if you forget to add a component to `imports`?',
       answer:
         'The bouncer stops it at the door: ==the build fails==, loudly and helpfully. We tried it so you do not have to:',
-      example: `✘ [ERROR] NG8001: 'app-weather-card' is not a known element
-  Error occurs in the template of component App.`,
+      example: `✘ [ERROR] NG8001:
+'app-weather-card' is not a known element
+  Error occurs in the template
+  of component App.`,
     },
     {
       question: 'What is `:host`, and why can my styles not leak?',

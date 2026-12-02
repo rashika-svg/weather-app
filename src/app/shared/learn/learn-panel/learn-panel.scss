@@ -231,6 +231,23 @@ $wires: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0
   line-height: var(--line);
 }
 
+// A handwritten heading on one line, then its points. The gap between groups is one blank line.
+.point-group-title {
+  @include heading-font;
+  @apply m-0 text-primary;
+  font-size: 1.1875rem;
+  line-height: var(--line);
+}
+
+// The key sentence stands out, and the rest is quieter, so you can skim the bold parts.
+.point-lead {
+  @apply font-semibold;
+}
+
+.point-detail {
+  @apply text-on-surface-variant;
+}
+
 .lesson-points {
   @apply m-0 flex list-none flex-col p-0;
 }
