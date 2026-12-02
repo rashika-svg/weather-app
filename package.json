@@ -1,6 +1,8 @@
 {
   "name": "weather-app",
   "version": "0.0.0",
+  "author": "Rashika Varshney",
+  "license": "UNLICENSED",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

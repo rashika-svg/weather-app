@@ -15,6 +15,8 @@ export interface Lesson {
   title: string;
   summary: string;
   points: string[];
+  // The same points explained in Hinglish, in the same order. They show when the Hinglish switch is on.
+  hinglish: string[];
   illustration?: Type<unknown>;
   tryIt: string[];
   code: CodeFile[];

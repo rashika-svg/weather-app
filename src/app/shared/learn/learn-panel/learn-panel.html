@@ -2,6 +2,7 @@
 <div class="notebook" [attr.inert]="onCover() ? '' : null">
   <div class="pane-bar">
     <app-topic-menu [topics]="pages()" [step]="step()" />
+    <app-hinglish-toggle class="hinglish-toggle" />
     <!-- The parent's own buttons, like "Widen the lesson". -->
     <ng-content />
     <span class="lesson-progress" aria-hidden="true" [style.width.%]="progress()"></span>
@@ -38,8 +39,12 @@
         <mat-tab label="Learn">
           <div class="section ruled">
             <ul class="lesson-points">
+              <!-- One language at a time. lang tells screen readers it's Hindi in Latin letters. -->
               @for (point of current.points; track $index) {
-                <li class="lesson-point"><app-rich-text [text]="point" /></li>
+                @let note = hinglish.shown() ? current.hinglish[$index] : undefined;
+                <li class="lesson-point" [attr.lang]="note ? 'hi-Latn' : null">
+                  <app-rich-text [text]="note ?? point" />
+                </li>
               }
             </ul>
             @if (current.illustration) {

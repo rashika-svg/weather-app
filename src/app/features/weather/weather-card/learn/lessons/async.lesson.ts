@@ -17,6 +17,14 @@ export const LESSON: Lesson = {
     '`linkedSignal` is ==a writable signal with a reset button== wired to another signal. Pick Sunday, switch city, and it snaps back to today.',
     '`effect()` is for talking to ==the world outside signals==, like the tab title. Copying one signal into another? That is a job for `computed`.',
   ],
+  hinglish: [
+    '`httpResource(() => url)` phir se fetch karta hai ==jab bhi function ke andar ka signal change ho==. Na `subscribe`, na `switchMap`, na `takeUntil`, na aansu.',
+    'URL function ke andar jo bhi read karoge, woh dependency hai. Wahan `unit()` read kiya, toh har °F click ek network call ban jaayega.',
+    'Chhe statuses hain: `idle`, `loading`, `reloading`, `resolved`, `error` aur `local`. `reloading` mein ==purani value screen par rehti hai==, `loading` mein nahi.',
+    'v22 mein `error` state mein `value()` read karoge toh error throw hoga. Pehle `hasValue()` check karo, responsible adult ki tarah.',
+    '`linkedSignal` ek ==writable signal hai, reset button ke saath==, jo doosre signal se juda hai. Sunday select karo, city change karo, aur woh wapas aaj par.',
+    '`effect()` ==signals ke bahar ki duniya== se baat karne ke liye hai, jaise tab ka title. Ek signal ko doosre mein copy karna hai? Woh `computed` ka kaam hai.',
+  ],
   tryIt: [
     'Search for Paris and pick it. Watch the orange `forecast` box go from `loading` to `resolved`. When the data lands, a second wave lights up everything below it.',
     'Pick Sunday, then search for another city. `selectedDay` resets to today: that is `linkedSignal` doing its thing.',

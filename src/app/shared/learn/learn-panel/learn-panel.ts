@@ -16,6 +16,8 @@ import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTab, MatTabGroup } from '@angular/material/tabs';
 import { RouterLink } from '@angular/router';
+import { Hinglish } from '../../../core/hinglish/hinglish';
+import { HinglishToggle } from '../../hinglish-toggle/hinglish-toggle';
 import { AnimateChange } from '../../motion/animate-change';
 import { CodeBlock } from '../code-block/code-block';
 import { InterviewQuestions } from '../interview-questions/interview-questions';
@@ -37,6 +39,7 @@ const INTERVIEW_TAB = 3;
     MatTab,
     MatIcon,
     CodeBlock,
+    HinglishToggle,
     InterviewQuestions,
     NotebookCover,
     RichText,
@@ -76,6 +79,7 @@ export class LearnPanel {
   // Lives here, so you stay on the same tab when the lesson changes.
   protected readonly selectedTab = signal(0);
   protected readonly interviewTab = INTERVIEW_TAB;
+  protected readonly hinglish = inject(Hinglish);
 
   private readonly document = inject(DOCUMENT);
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');

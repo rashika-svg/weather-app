@@ -54,18 +54,19 @@
 
 .footer-links {
   @apply flex flex-wrap gap-x-4;
+}
 
-  // The padding makes each link tall enough to tap.
-  a {
-    @include smooth(color);
-    @apply rounded-small py-1.5 text-on-surface no-underline underline-offset-2;
+// The padding makes each link tall enough to tap.
+.footer-text a,
+.footer-links a {
+  @include smooth(color);
+  @apply rounded-small py-1.5 text-on-surface no-underline underline-offset-2;
 
-    &:hover {
-      @apply text-primary underline;
-    }
+  &:hover {
+    @apply text-primary underline;
+  }
 
-    &:focus-visible {
-      @apply outline-2 outline-primary;
-    }
+  &:focus-visible {
+    @apply outline-2 outline-primary;
   }
 }

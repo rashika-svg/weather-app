@@ -53,6 +53,11 @@ $wires: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0
   grid-area: 1 / 1;
 }
 
+// After the topic menu, next to the parent's buttons on the right.
+.hinglish-toggle {
+  @apply ml-auto;
+}
+
 // On small screens nothing else sets the height, so a closed notebook is as tall as its cover.
 .notebook[inert],
 .cover {

@@ -21,9 +21,15 @@ describe('routes', () => {
     });
   });
 
-  it('starts at the cover, and keeps the city in the link', async () => {
+  it('starts at the intro, and keeps a city in the link for the way in', async () => {
     await openLink('/?city=Mysuru&lat=12.31&lon=76.64');
-    expect(getLink()).toBe('/lesson/0?city=Mysuru&lat=12.31&lon=76.64');
+    expect(getLink()).toBe('/?city=Mysuru&lat=12.31&lon=76.64');
+    expect(page?.tagName).toBe('APP-INTRO');
+    expect(TestBed.inject(Title).getTitle()).toBe('Angular 22 Lab by Rashika Varshney');
+  });
+
+  it('opens the notebook on its cover at lesson 0', async () => {
+    await openLink('/lesson/0?city=Mysuru&lat=12.31&lon=76.64');
     expect(page?.tagName).toBe('APP-WEATHER-CARD');
     expect(page?.querySelector('app-notebook-cover')).not.toBeNull();
   });

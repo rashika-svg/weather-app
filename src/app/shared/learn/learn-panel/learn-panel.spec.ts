@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { Hinglish } from '../../../core/hinglish/hinglish';
 import { Cover, Lesson, Topic } from '../lesson.model';
 import { LearnPanel } from './learn-panel';
 
@@ -13,6 +14,7 @@ const lessons: Lesson[] = [
     title: 'Components',
     summary: 'A component is a LEGO block.',
     points: ['It has a `.ts` file.'],
+    hinglish: ['Iski ek `.ts` file hoti hai.'],
     illustration: TestPicture,
     tryIt: ['Hover the card.'],
     code: [{ file: 'weather-card.ts', code: 'class WeatherCard {}' }],
@@ -25,6 +27,7 @@ const lessons: Lesson[] = [
     title: 'Signals',
     summary: 'A signal is a box.',
     points: ['Read it with `unit()`.'],
+    hinglish: ['`unit()` se padho.'],
     tryIt: ['Click Show °F.'],
     code: [{ file: 'weather-card.ts', code: "signal('C')" }],
     oldWay: 'getter',
@@ -59,6 +62,7 @@ describe('LearnPanel', () => {
   });
 
   beforeEach(async () => {
+    localStorage.clear();
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     downloaded = [];
     fixture = TestBed.createComponent(LearnPanel);
@@ -171,6 +175,27 @@ describe('LearnPanel', () => {
     await showLesson(2);
     expect(getText('.pane-bar .topic-current')).toBe('2. Signals');
     expect(line.style.width).toBe('100%');
+  });
+
+  describe('Hinglish', () => {
+    const getPoint = () => panel.querySelector('.lesson-point')!;
+
+    it('has the Hinglish switch in the title bar', () => {
+      expect(panel.querySelector('.pane-bar app-hinglish-toggle')).not.toBeNull();
+    });
+
+    it('shows each point in English while the switch is off', () => {
+      expect(getPoint().textContent?.trim()).toBe('It has a .ts file.');
+      expect(getPoint().hasAttribute('lang')).toBe(false);
+    });
+
+    it('shows each point in Hinglish instead when it is on, never both', async () => {
+      TestBed.inject(Hinglish).toggleHinglish();
+      await fixture.whenStable();
+      expect(getPoint().textContent?.trim()).toBe('Iski ek .ts file hoti hai.');
+      // Tells screen readers to read it as Hindi written in Latin letters.
+      expect(getPoint().getAttribute('lang')).toBe('hi-Latn');
+    });
   });
 
   describe('the cover', () => {
