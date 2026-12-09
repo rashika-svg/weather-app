@@ -1,6 +1,7 @@
 @use 'sass:list';
 @use 'mixins' as *;
 @use 'tailwind-theme';
+@use 'glass';
 @use 'variables' as *;
 
 // One line on a phone, much bigger on a desktop.
@@ -139,31 +140,6 @@ $temperature-size: clamp(3.75rem, 12vw, 4.75rem);
   @apply flex items-center gap-1 sm:gap-2;
 }
 
-// Everything on the sky is white glass: see-through when idle, solid white when picked.
-%glass-button {
-  @include smooth(background-color, color, scale);
-  @apply cursor-pointer rounded-full border-0 bg-white/15 text-label-large text-white;
-  font-family: inherit;
-
-  &:hover {
-    @apply bg-white/25;
-  }
-
-  &:focus-visible {
-    @apply outline-2 outline-offset-2 outline-white;
-  }
-
-  // A small squeeze, so a press feels like a press.
-  &:active {
-    scale: 0.96;
-  }
-
-  // Dark text on the white pill that slides in underneath.
-  &.is-selected {
-    @apply bg-transparent text-neutral-900;
-  }
-}
-
 // The white pill under the picked option. --picked is its position, so changing it slides the pill.
 %sliding-pill {
   @apply relative grid;
@@ -191,7 +167,8 @@ $temperature-size: clamp(3.75rem, 12vw, 4.75rem);
   @apply relative bg-transparent px-3 py-1.5;
 }
 
-.mat-mdc-icon-button.refresh {
+.mat-mdc-icon-button.refresh,
+.mat-mdc-icon-button.favourite {
   @apply text-white;
 }
 
@@ -228,7 +205,6 @@ $temperature-size: clamp(3.75rem, 12vw, 4.75rem);
 
 .mat-icon.weather-icon {
   @apply h-auto w-auto shrink-0 text-[clamp(4rem,14vw,5.5rem)] leading-none text-white;
-  font-variation-settings: 'FILL' 1;
   filter: drop-shadow(0 0.5rem 1rem rgb(0 0 0 / 0.25));
 }
 
@@ -284,7 +260,6 @@ $temperature-size: clamp(3.75rem, 12vw, 4.75rem);
 
   .mat-icon {
     @apply h-6 w-6 text-[1.5rem];
-    font-variation-settings: 'FILL' 1;
   }
 }
 
@@ -306,28 +281,28 @@ $temperature-size: clamp(3.75rem, 12vw, 4.75rem);
 }
 
 .day-rain,
-.hourly-open {
+.day-action {
   .mat-icon {
     @apply h-3.5 w-3.5 text-[0.875rem];
   }
 }
 
-// The picked day in words, with the hourly button beside it. The chart wraps onto a row of its own.
+// The picked day in words, with its two buttons beside it. The chart wraps onto a row of its own.
 .day-row {
   @apply flex flex-wrap items-center gap-2 px-2 pb-1;
 }
 
-// The chart's loading and error lines look like the line about the day, so they share its style.
+// The loading and error lines of the chart and the place form look like the line about the day.
 .day-detail,
-.hourly-status {
+.status-line {
   @apply m-0 text-body-medium text-white/90;
 }
 
 .day-detail {
-  @apply flex-1;
+  @apply flex-[1_1_12rem];
 }
 
-.hourly-open {
+.day-action {
   @extend %glass-button;
   @apply flex shrink-0 items-center gap-1 px-3 py-1;
 }

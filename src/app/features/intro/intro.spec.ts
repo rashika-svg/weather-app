@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { Hinglish } from '../../core/hinglish/hinglish';
+import { Wallpaper } from '../../core/wallpaper/wallpaper';
 import { Intro } from './intro';
 
 describe('Intro', () => {
@@ -25,6 +26,12 @@ describe('Intro', () => {
       .click();
     TestBed.tick();
   }
+
+  it('draws the background you picked behind the page', () => {
+    TestBed.inject(Wallpaper).updateLook('paper');
+    TestBed.tick();
+    expect(page.querySelector('app-intro-wallpaper .art-paper')).not.toBeNull();
+  });
 
   it('says what the app is, with the tagline', () => {
     expect(getText('h1.intro-title')).toBe('Angular 22 Lab');

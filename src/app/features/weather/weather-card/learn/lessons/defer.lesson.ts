@@ -2,7 +2,7 @@ import { BundleSizesIllustration } from '@shared/learn/illustrations/bundle-size
 import { DeferBlockIllustration } from '@shared/learn/illustrations/defer-block-illustration';
 import { Lesson } from '@shared/learn/lesson.model';
 
-// The sizes here come from ng build on 2 December 2026. Measure again after big changes.
+// The sizes here come from ng build on 4 December 2026. Measure again after big changes.
 export const LESSON: Lesson = {
   step: 6,
   title: '@defer and performance',
@@ -18,8 +18,8 @@ export const LESSON: Lesson = {
     "==Measure before you pick==. We tried `prefetch on hover` first, and it added 1.6 kB of Angular code to everyone's first download. Idle was already in use for the Interview tab.",
     '`@placeholder` is what you see first: the `Show hourly` button. `@loading` only shows if the download is slow, and then ==stays long enough not to flicker==.',
     'A `@defer` block is ==a one-way door==. Once the chart shows, it stays. To hide it again, wrap the block in `@if`.',
-    'The budget in `angular.json` warns at 750 kB, and we are at 737. The intro is lazy because it once pushed us to 751. ==Every kilobyte has to earn its place==.',
-    'New in v22: `injectAsync()` does for services what `@defer` does for components. A service downloads the first time you call it, and no service here is big enough to need it.',
+    'The budget in `angular.json` warns at 750 kB, and we are at 690. The intro is lazy because it once pushed us to 751. ==Every kilobyte has to earn its place==.',
+    'New in v22: `injectAsync()` does for services what `@defer` does for components. Our `CSV` button uses it, but a 0.7 kB service saves nothing: ==it pays off for big ones==.',
   ],
   hinglish: [
     '`@defer` andar ke components ko ==alag file mein rakhta hai==. Hourly chart 4.4 kB ka hai, aur first download mein uska kuch nahi hai.',
@@ -31,8 +31,8 @@ export const LESSON: Lesson = {
     '==Pick karne se pehle measure karo==. Pehle humne `prefetch on hover` try kiya, aur sabke first download mein 1.6 kB Angular code add ho gaya. Idle toh Interview tab ke liye pehle se tha.',
     '`@placeholder` sabse pehle dikhta hai: `Show hourly` button. `@loading` sirf slow download pe aata hai, aur phir ==itni der rukta hai ki flicker na ho==.',
     '`@defer` block ==a one-way door== hai. Chart ek baar dikh gaya, toh dikhta rahega. Hide karna ho, toh block ko `@if` mein wrap karo.',
-    '`angular.json` ka budget 750 kB pe warn karta hai, aur hum 737 pe hain. Intro isliye lazy hai, kyunki usne ek baar humein 751 tak pahuncha diya tha. ==Every kilobyte has to earn its place==.',
-    'New in v22: `injectAsync()` services ke liye wahi karta hai, jo `@defer` components ke liye. Service pehli baar call karne pe download hoti hai, aur yahan koi service itni badi nahi hai.',
+    '`angular.json` ka budget 750 kB pe warn karta hai, aur hum 690 pe hain. Intro isliye lazy hai, kyunki usne ek baar humein 751 tak pahuncha diya tha. ==Every kilobyte has to earn its place==.',
+    'New in v22: `injectAsync()` services ke liye wahi karta hai, jo `@defer` components ke liye. Hamara `CSV` button ise use karta hai, par 0.7 kB ki service pe kuch nahi bachta: ==yeh badi services ke liye hai==.',
   ],
   groups: [
     { title: 'What gets deferred', from: 0 },
@@ -44,10 +44,20 @@ export const LESSON: Lesson = {
   tryIt: [
     'Open DevTools, then Network, and refresh. Once the page settles, two small JavaScript files arrive together: the Interview questions and the chart. Both use `prefetch on idle`.',
     'Click `Show hourly`. The chart shows, no request goes out, and only `hourlyOpen` lights up in the graph.',
+    'With Network still open, click `CSV`. One small JavaScript file arrives first: the exporter. Click again, and only your CSV file downloads.',
     'Pick another day, then switch to °F. The chart follows, because it reads `forecastDay`.',
     'Pick another city. The chart comes back by itself: the block is rebuilt with the new forecast, and `hourlyOpen()` is still `true`.',
     "Refresh, right-click the chart's file in Network and choose Block request URL. Refresh again and click `Show hourly`. The `@error` block shows instead.",
     'Open the Interview tab. Its questions use the same trick: `prefetch on idle`, then `when` you open the tab.',
+  ],
+  tryItHinglish: [
+    'Open DevTools, then Network, and refresh. Page settle hote hi do chhoti JavaScript files saath aati hain: Interview questions aur chart. Dono `prefetch on idle` use karti hain.',
+    'Click `Show hourly`. Chart dikhta hai, koi request nahi jaati, aur graph mein sirf `hourlyOpen` light up hota hai.',
+    'With Network still open, click `CSV`. Pehle ek chhoti JavaScript file aati hai: exporter. Click again, aur sirf aapki CSV file download hoti hai.',
+    'Pick another day, then switch to °F. Chart bhi follow karta hai, kyunki woh `forecastDay` read karta hai.',
+    'Pick another city. Chart khud wapas aa jaata hai: block naye forecast ke saath rebuild hota hai, aur `hourlyOpen()` abhi bhi `true` hai.',
+    "Refresh, right-click the chart's file in Network and choose Block request URL. Refresh again and click `Show hourly`. Ab chart ki jagah `@error` block dikhta hai.",
+    'Open the Interview tab. Uske questions bhi same trick use karte hain: `prefetch on idle`, then `when` you open the tab.',
   ],
   code: [
     {
@@ -109,6 +119,25 @@ temporal_resolution: 'hourly_3',`,
           hour.temperature,
       ),
     ),
+  );
+}`,
+    },
+    {
+      file: 'weather-card.ts (the CSV button)',
+      code: `exporter = injectAsync(() =>
+  import('./forecast-exporter')
+    .then((file) =>
+      file.ForecastExporter),
+);
+
+async downloadForecast() {
+  // waits on the first click only
+  const exporter =
+    await this.exporter();
+  exporter.downloadForecast(
+    city.name,
+    this.days(),
+    this.unit(),
   );
 }`,
     },
@@ -245,10 +274,13 @@ async openHourlyChart() {
       points: [
         '`DeferBlockBehavior.Manual` lets you show each state yourself: placeholder, loading, complete or error. `under-the-hood.spec.ts` uses it to check the error message of the What just happened tab.',
       ],
-      example: `TestBed.configureTestingModule({
-  deferBlockBehavior:
-    DeferBlockBehavior.Manual,
-});
+      example: `const manual =
+  DeferBlockBehavior.Manual;
+TestBed
+  .configureTestingModule({
+    deferBlockBehavior:
+      manual,
+  });
 const blocks =
   await fixture
     .getDeferBlocks();
@@ -262,7 +294,7 @@ await blocks[0].render(
       answer:
         "`ng build` lists the first download and every lazy file. For the details, build with `--stats-json` and ==drop the file into esbuild's bundle analyzer==.",
       points: [
-        'Ours is 737 kB, or about 160 kB compressed. Angular, Material and the router are most of it. Our own code is about a fifth.',
+        'Ours is 690 kB, or about 151 kB compressed. Angular, Material and the router are most of it. Our own code is about a quarter.',
         "Budgets in `angular.json` turn the numbers into a rule. Ours warn at 750 kB for the first download, and at 16 kB for one component's styles.",
         'Compare two builds before you believe a guess. That is how we found the 1.6 kB that `prefetch on hover` cost.',
       ],
@@ -284,22 +316,21 @@ await blocks[0].render(
       answer:
         '`injectAsync()` ==loads a service only when you need it==. `on idle(500)` waits for a quiet moment, but no longer than 500 ms.',
       points: [
+        'Our `CSV` button uses it with no `prefetch`. Downloads are rare, and a few milliseconds of waiting after a click is fine.',
+        'We measured it. The exporter is 0.7 kB, and `injectAsync()` added about as much Angular code to the first download. A draw. Save it for big services, like a PDF or Excel library.',
         "`injectAsync()` only works with services that provide themselves, with `@Service()` or `providedIn: 'root'`.",
         '`provideIdleServiceWith()` lets you change what "idle" means, for both `on idle` and `onIdle`.',
         'If you use SSR, incremental hydration is now the default, so blocks can use `hydrate on viewport` and friends.',
       ],
-      example: `exporter = injectAsync(
-  () => import('./exporter')
-    .then((file) =>
-      file.Exporter),
+      example: `// To fetch it early instead:
+exporter = injectAsync(
+  () =>
+    import(
+      './forecast-exporter'
+    ).then((file) =>
+      file.ForecastExporter),
   { prefetch: onIdle },
-);
-
-async exportCsv() {
-  const exporter =
-    await this.exporter();
-  exporter.save();
-}`,
+);`,
       trap: 'Calling `injectAsync()` inside a click handler. Like `inject()`, it has to run in an injection context, such as a field.',
     },
   ],

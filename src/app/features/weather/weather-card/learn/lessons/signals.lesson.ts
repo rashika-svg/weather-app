@@ -34,6 +34,11 @@ export const LESSON: Lesson = {
     'Spot `forecast` during that click: dashed and quiet. It never reads `unit`, so it did nothing. Laziness, but make it a feature.',
     'Tap any box in the graph to hear its side of the story.',
   ],
+  tryItHinglish: [
+    'Click °F and watch the signal graph: `unit` light up hota hai, phir wire use `temperature` aur `days` tak le jaati hai.',
+    'Spot `forecast` during that click: dashed aur quiet. Woh `unit` read hi nahi karta, toh usne kuch nahi kiya. Laziness, but make it a feature.',
+    'Tap any box in the graph: har box apni side of the story sunata hai.',
+  ],
   code: [
     {
       file: 'weather-card.ts',

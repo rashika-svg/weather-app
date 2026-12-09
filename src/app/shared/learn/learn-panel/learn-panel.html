@@ -30,75 +30,111 @@
         <p class="lesson-summary"><app-rich-text [text]="current.summary" /></p>
       </header>
 
-      <mat-tab-group
-        class="sections"
-        mat-stretch-tabs="false"
-        mat-align-tabs="start"
-        [(selectedIndex)]="selectedTab"
-      >
-        <mat-tab label="Learn">
-          <div class="section ruled">
-            <!-- Headings to skim, then each point's key sentence, then its detail. -->
-            @for (group of pointGroups(); track group.title) {
-              <section class="point-group">
-                <h3 class="point-group-title">{{ group.title }}</h3>
-                <ul class="lesson-points">
-                  <!-- One language at a time. lang tells screen readers it's Hindi in Latin letters. -->
-                  @for (point of group.points; track $index) {
-                    <li class="lesson-point" [attr.lang]="point.inHinglish ? 'hi-Latn' : null">
-                      <app-rich-text class="point-lead" [text]="point.lead" />
-                      @if (point.detail) {
-                        &ngsp;<app-rich-text class="point-detail" [text]="point.detail" />
-                      }
-                    </li>
-                  }
-                </ul>
-              </section>
-            }
-            @if (current.illustration) {
-              <ng-container *ngComponentOutlet="current.illustration" />
-            }
-          </div>
-        </mat-tab>
-
-        <mat-tab label="Try it">
-          <div class="section ruled">
-            <ol class="try-steps">
-              @for (stepText of current.tryIt; track $index) {
-                <li class="try-step"><app-rich-text [text]="stepText" /></li>
+      @if (partsLesson(); as parts) {
+        <!-- Its own file, so only people who open a lesson in parts download it. -->
+        @defer (on immediate) {
+          <app-lesson-parts
+            [lesson]="parts"
+            [moment]="moment()"
+            [linkPart]="part()"
+            [ownsLink]="parts.step === step()"
+          />
+        } @placeholder {
+          <p class="lesson-loading" role="status">Loading the lesson…</p>
+        } @error {
+          <p class="lesson-error-text" role="alert">
+            This lesson didn't download. Check your connection, then reload the page.
+          </p>
+        }
+      } @else if (tabbedLesson(); as tabbed) {
+        <mat-tab-group
+          class="sections"
+          mat-stretch-tabs="false"
+          mat-align-tabs="start"
+          [selectedIndex]="selectedTab()"
+          (selectedIndexChange)="updateTab($event)"
+        >
+          <mat-tab label="Learn">
+            <div class="section ruled">
+              <!-- Headings to skim, then each point's key sentence, then its detail. -->
+              @for (group of pointGroups(); track group.title) {
+                <section class="point-group">
+                  <h3 class="point-group-title">{{ group.title }}</h3>
+                  <ul class="lesson-points">
+                    <!-- One language at a time. lang tells screen readers it's Hindi in Latin letters. -->
+                    @for (point of group.points; track $index) {
+                      <li class="lesson-point" [attr.lang]="point.inHinglish ? 'hi-Latn' : null">
+                        <app-rich-text class="point-lead" [text]="point.lead" />
+                        @if (point.detail) {
+                          &ngsp;<app-rich-text class="point-detail" [text]="point.detail" />
+                        }
+                      </li>
+                    }
+                  </ul>
+                </section>
               }
-            </ol>
-            <p class="section-hint">Keep an eye on the signal graph while you do it.</p>
-          </div>
-        </mat-tab>
-
-        <mat-tab label="Code">
-          <div class="section">
-            @for (file of current.code; track file.file) {
-              <app-code-block class="real-code" [title]="file.file" [code]="file.code" />
-            }
-            <div class="compare">
-              <app-code-block class="old-way" tone="old" title="Old way" [code]="current.oldWay" />
-              <app-code-block class="new-way" tone="new" title="New way" [code]="current.newWay" />
+              @if (tabbed.illustration) {
+                <ng-container *ngComponentOutlet="tabbed.illustration" />
+              }
             </div>
-          </div>
-        </mat-tab>
+          </mat-tab>
 
-        <mat-tab label="Interview">
-          <div class="section">
-            <!-- Downloads in the background, so it's usually ready before you open the tab. -->
-            @defer (when selectedTab() === interviewTab; prefetch on idle) {
-              <app-interview-questions [questions]="current.questions" />
-            } @loading (after 300ms) {
-              <p class="lesson-loading" role="status">Loading the questions…</p>
-            } @error {
-              <p class="lesson-error-text" role="alert">
-                The questions didn't download. Check your connection, then reload the page.
+          <mat-tab label="Try it">
+            <!-- One language at a time, like the Learn points. -->
+            <div class="section ruled" [attr.lang]="hinglish.shown() ? 'hi-Latn' : null">
+              <ol class="try-steps">
+                @for (stepText of tryItSteps(); track $index) {
+                  <li class="try-step"><app-rich-text [text]="stepText" /></li>
+                }
+              </ol>
+              <p class="section-hint">
+                @if (hinglish.shown()) {
+                  Yeh sab karte waqt signal graph pe nazar rakhna.
+                } @else {
+                  Keep an eye on the signal graph while you do it.
+                }
               </p>
-            }
-          </div>
-        </mat-tab>
-      </mat-tab-group>
+            </div>
+          </mat-tab>
+
+          <mat-tab label="Code">
+            <div class="section">
+              @for (file of current.code; track file.file) {
+                <app-code-block class="real-code" [title]="file.file" [code]="file.code" />
+              }
+              <div class="compare">
+                <app-code-block
+                  class="old-way"
+                  tone="old"
+                  title="Old way"
+                  [code]="current.oldWay"
+                />
+                <app-code-block
+                  class="new-way"
+                  tone="new"
+                  title="New way"
+                  [code]="current.newWay"
+                />
+              </div>
+            </div>
+          </mat-tab>
+
+          <mat-tab label="Interview">
+            <div class="section">
+              <!-- Downloads in the background, so it's usually ready before you open the tab. -->
+              @defer (when selectedTab() === interviewTab; prefetch on idle) {
+                <app-interview-questions [questions]="current.questions" />
+              } @loading (after 300ms) {
+                <p class="lesson-loading" role="status">Loading the questions…</p>
+              } @error {
+                <p class="lesson-error-text" role="alert">
+                  The questions didn't download. Check your connection, then reload the page.
+                </p>
+              }
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      }
     } @else {
       <p class="lesson-loading" role="status">Loading the lesson…</p>
     }
@@ -110,7 +146,8 @@
         matButton
         class="lesson-prev"
         [routerLink]="['/lesson', before.step]"
-        queryParamsHandling="preserve"
+        [queryParams]="{ part: null }"
+        queryParamsHandling="merge"
         animate.enter="enter-fade"
       >
         <mat-icon>arrow_back</mat-icon>{{ before.title }}
@@ -121,7 +158,8 @@
         matButton="filled"
         class="lesson-next"
         [routerLink]="['/lesson', after.step]"
-        queryParamsHandling="preserve"
+        [queryParams]="{ part: null }"
+        queryParamsHandling="merge"
       >
         Next: {{ after.title }}<mat-icon iconPositionEnd>arrow_forward</mat-icon>
       </a>

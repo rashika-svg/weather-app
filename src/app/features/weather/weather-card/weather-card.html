@@ -1,6 +1,13 @@
 <div class="tutorial" [style.--lesson-width.%]="lessonWidth()">
   <aside class="pane lesson-pane" aria-label="Lesson">
-    <app-learn-panel [cover]="cover" [topics]="topics" [step]="step()">
+    <app-learn-panel
+      [cover]="cover"
+      [topics]="topics"
+      [step]="step()"
+      [tab]="tab()"
+      [part]="part()"
+      [moment]="lessonMoment()"
+    >
       <button
         matIconButton
         class="lesson-widen"
@@ -64,6 +71,30 @@
                     </button>
                   }
                 </div>
+                <!-- Only for places you picked. A favourite goes in the link, and your own location never does. -->
+                @if (savedPlace(); as saved) {
+                  <button
+                    matIconButton
+                    class="favourite"
+                    type="button"
+                    [attr.aria-label]="'Remove ' + saved.nickname + ' from favourites'"
+                    [title]="'Remove ' + saved.nickname + ' from favourites'"
+                    (click)="removePlace(saved)"
+                  >
+                    <mat-icon class="is-filled">star</mat-icon>
+                  </button>
+                } @else if (cityInLink(); as linked) {
+                  <button
+                    matIconButton
+                    class="favourite"
+                    type="button"
+                    [attr.aria-label]="'Save ' + linked.name + ' as a favourite'"
+                    [title]="'Save ' + linked.name + ' as a favourite'"
+                    (click)="openPlaceForm()"
+                  >
+                    <mat-icon>star</mat-icon>
+                  </button>
+                }
                 <button
                   matIconButton
                   class="refresh"
@@ -83,6 +114,34 @@
               [searching]="places.isLoading()"
               (picked)="updateCity($event)"
             />
+
+            <!-- Signal Forms are about 60 kB, so the form waits in its own file until you click the star. -->
+            @defer (when placeFormOpen()) {
+              @if (placeFormOpen()) {
+                <app-place-form
+                  animate.enter="enter-rise"
+                  [(place)]="newPlace"
+                  [places]="favourites()"
+                  [cityName]="city()?.name ?? ''"
+                  (submitted)="savePlace()"
+                  (closed)="closePlaceForm()"
+                  (refused)="refusePlace($event)"
+                />
+              }
+            } @loading (after 100ms; minimum 500ms) {
+              <p class="status-line" role="status">Fetching the form…</p>
+            } @error {
+              <p class="status-line" role="alert">
+                The form didn't download. Check your connection, then reload the page.
+              </p>
+            }
+            @if (favourites().length && !placeFormOpen()) {
+              <app-favourite-places
+                [places]="favourites()"
+                [current]="savedPlace()"
+                (picked)="updateCity($event.city)"
+              />
+            }
 
             <div class="weather-now">
               <div class="reading" [title]="now?.label ?? ''">
@@ -126,9 +185,12 @@
                 }
               </div>
               @let icon = now?.icon ?? (errorMessage() ? 'cloud_off' : 'cloud');
-              <mat-icon class="weather-icon" aria-hidden="true" [appAnimateChange]="icon">{{
-                icon
-              }}</mat-icon>
+              <mat-icon
+                class="weather-icon is-filled"
+                aria-hidden="true"
+                [appAnimateChange]="icon"
+                >{{ icon }}</mat-icon
+              >
             </div>
 
             @if (days().length) {
@@ -151,12 +213,13 @@
                       (click)="updateSelectedDay($index)"
                     >
                       <span class="day-name">{{ day.label }}</span>
-                      <mat-icon class="day-icon">{{ day.look.icon }}</mat-icon>
+                      <mat-icon class="day-icon is-filled">{{ day.look.icon }}</mat-icon>
                       <span class="day-temperatures" [appAnimateChange]="day.max + '/' + day.min"
                         >{{ day.max }}° <span class="day-min">{{ day.min }}°</span></span
                       >
                       <span class="day-rain"
-                        ><mat-icon>water_drop</mat-icon>{{ day.rainChance }}%</span
+                        ><mat-icon class="is-filled">water_drop</mat-icon
+                        >{{ day.rainChance }}%</span
                       >
                     </button>
                   }
@@ -168,17 +231,30 @@
                       {{ chosen.max }}° / {{ chosen.min }}° · {{ chosen.rainChance }}% chance of
                       rain
                     </p>
+                    <button
+                      type="button"
+                      class="day-action download-forecast"
+                      aria-label="Download the forecast as a CSV file"
+                      title="Download the forecast as a CSV file"
+                      (click)="downloadForecast()"
+                    >
+                      <mat-icon>download</mat-icon>CSV
+                    </button>
                     <!-- The chart's code downloads once the page is idle. Clicking sets hourlyOpen, and the chart shows. -->
                     @defer (when hourlyOpen(); prefetch on idle) {
                       <app-hourly-chart [hours]="chosen.hours" />
                     } @placeholder {
-                      <button type="button" class="hourly-open" (click)="openHourlyChart()">
+                      <button
+                        type="button"
+                        class="day-action hourly-open"
+                        (click)="openHourlyChart()"
+                      >
                         <mat-icon>schedule</mat-icon>Show hourly
                       </button>
                     } @loading (after 100ms; minimum 500ms) {
-                      <p class="hourly-status" role="status">Drawing the hours…</p>
+                      <p class="status-line" role="status">Drawing the hours…</p>
                     } @error {
-                      <p class="hourly-status" role="alert">
+                      <p class="status-line" role="alert">
                         The chart didn't download. Check your connection, then reload the page.
                       </p>
                     }

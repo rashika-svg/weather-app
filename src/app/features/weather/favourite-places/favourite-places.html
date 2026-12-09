@@ -1,0 +1,16 @@
+<div class="place-chips" role="group" aria-label="Favourite places">
+  @for (place of places(); track place.nickname) {
+    @let here = place === current();
+    <button
+      type="button"
+      class="place-chip"
+      [class.is-selected]="here"
+      [attr.aria-pressed]="here"
+      [title]="place.city.name"
+      animate.enter="enter-pop"
+      (click)="picked.emit(place)"
+    >
+      {{ place.nickname }}
+    </button>
+  }
+</div>

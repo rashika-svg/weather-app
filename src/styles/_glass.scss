@@ -1,0 +1,28 @@
+// The white glass of the weather card. The card, its chips and its form all use it, so they look like one piece.
+@use 'mixins' as *;
+@use 'tailwind-theme';
+
+// Everything on the sky is white glass: see-through when idle, solid white when picked.
+%glass-button {
+  @include smooth(background-color, color, scale);
+  @apply cursor-pointer rounded-full border-0 bg-white/15 text-label-large text-white;
+  font-family: inherit;
+
+  &:hover {
+    @apply bg-white/25;
+  }
+
+  &:focus-visible {
+    @apply outline-2 outline-offset-2 outline-white;
+  }
+
+  // A small squeeze, so a press feels like a press.
+  &:active {
+    scale: 0.96;
+  }
+
+  // Dark text on the white pill that slides in underneath.
+  &.is-selected {
+    @apply bg-transparent text-neutral-900;
+  }
+}

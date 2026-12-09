@@ -43,6 +43,15 @@ export const LESSON: Lesson = {
     'Pick a place. The search empties, `city` changes, and the whole weather wave from step 3 runs again.',
     'Search for "zzqq". The geocoder finds nothing, and the dropdown says so instead of sulking.',
   ],
+  tryItHinglish: [
+    'Click `Angular 22 Lab` in the top bar, then `Open the app`. Link se city chali gayi, toh app poochta hai aap kahan ho. Allow it, aur weather wahin se start hota hai. Block it, aur London steps in, no drama.',
+    'Pick a place and watch `forecast` and `air` light up together: do requests, ek signal change.',
+    'Type "Berlin" quickly and watch the graph: `query` har key pe light up hota hai, `searchTerm` `loading` rehta hai, aur rukte hi settle ho jaata hai.',
+    'Type one letter. `places` dashed aur `idle` ho jaata hai: URL function ne `undefined` return kiya, toh kuch fetch nahi hua.',
+    'Open DevTools, then Network, and type fast. Har pause pe ek geocoding request, har key pe nahi.',
+    'Pick a place. Search khaali ho jaata hai, `city` change hota hai, aur step 3 wali poori weather wave phir se chalti hai.',
+    'Search for "zzqq". Geocoder ko kuch nahi milta, aur dropdown yeh bata deta hai instead of sulking.',
+  ],
   code: [
     {
       file: 'weather-card.ts',

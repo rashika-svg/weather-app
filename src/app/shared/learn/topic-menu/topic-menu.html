@@ -12,12 +12,13 @@
 <!-- A popover: the browser opens it, and closes it on Esc or on a click outside. A pick closes it too. -->
 <nav #list id="topic-list" class="popover-panel topic-list" popover aria-label="Topics">
   @for (topic of topics(); track topic.step) {
-    <!-- Real links: you can copy them or open them in a new tab. "preserve" keeps the city in the link. -->
+    <!-- Real links: you can copy them or open them in a new tab. "merge" keeps the city, and the part stays behind. -->
     <!-- autofocus: the menu opens with the keyboard focus on the current topic, even in a long list. -->
     <a
       class="topic-option"
       [routerLink]="['/lesson', topic.step]"
-      queryParamsHandling="preserve"
+      [queryParams]="{ part: null }"
+      queryParamsHandling="merge"
       routerLinkActive="is-current"
       ariaCurrentWhenActive="page"
       [attr.autofocus]="topic.step === step() ? '' : null"

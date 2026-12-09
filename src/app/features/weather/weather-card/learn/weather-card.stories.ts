@@ -10,7 +10,42 @@ export type WeatherAction =
   | ({ type: 'day' } & DayChange)
   | ({ type: 'search' } & SearchChange)
   | { type: 'refresh' }
-  | { type: 'hourly' };
+  | { type: 'hourly' }
+  | { type: 'download' }
+  | { type: 'placeForm' }
+  | ({ type: 'save' } & SaveChange)
+  | ({ type: 'remove' } & RemoveChange)
+  | { type: 'closeForm' }
+  | { type: 'refuse'; reason: string };
+
+// The compiler checks this list is complete, so a lesson can only wait for an action that exists.
+const ACTION_TYPES: Record<WeatherAction['type'], true> = {
+  unit: true,
+  city: true,
+  day: true,
+  search: true,
+  refresh: true,
+  hourly: true,
+  download: true,
+  placeForm: true,
+  save: true,
+  remove: true,
+  closeForm: true,
+  refuse: true,
+};
+export const WEATHER_ACTION_TYPES = Object.keys(ACTION_TYPES);
+
+// `from` is the list of nicknames before the click.
+export interface SaveChange {
+  nickname: string;
+  cityName: string;
+  from: string[];
+}
+
+export interface RemoveChange {
+  nickname: string;
+  from: string[];
+}
 
 export interface SearchChange {
   from: string;
@@ -318,5 +353,183 @@ export function createHourlyStory(): ActionStory {
     ],
     whyItMatters:
       '`@defer` delays code, not data. The button is in the first download, and the chart is not. `prefetch on idle` fetched the chart once the page was quiet, so by your click it was already there. Watch it in DevTools, under Network.',
+  };
+}
+
+export function createDownloadStory(): ActionStory {
+  return {
+    action: 'You downloaded the forecast',
+    handler: 'downloadForecast()',
+    changes: [
+      {
+        name: 'days',
+        idle: true,
+        note: 'Read once to fill the file. Nothing changed, so nothing on screen had to update.',
+      },
+      {
+        name: 'unit',
+        idle: true,
+        note: 'The file uses whatever it says: °F on screen means °F in the file.',
+      },
+      {
+        name: 'forecast',
+        idle: true,
+        note: 'No new request. The file is made from data the card already has.',
+      },
+    ],
+    whyItMatters:
+      '`injectAsync()` downloaded `ForecastExporter` on your first click, with the CSV code inside it. Nobody pays for a button they never press. Click again, and it is already here.',
+  };
+}
+
+// How the favourites box shows a list of nicknames: "Home, Office", or [] for none.
+export function getPlaceNames(names: string[]): string {
+  return names.length ? names.join(', ') : '[]';
+}
+
+export function createPlaceFormStory(): ActionStory {
+  return {
+    action: 'You opened the place form',
+    handler: 'placeFormOpen.set(true)',
+    changes: [
+      {
+        name: 'placeFormOpen',
+        was: 'false',
+        note: "`@defer (when placeFormOpen())` was waiting for this. The first time, the form's file downloads, with Signal Forms inside.",
+      },
+      {
+        name: 'newPlace',
+        idle: true,
+        note: 'Handed to the form with `[(place)]`. Type a name and watch this box, not the form.',
+      },
+      {
+        name: 'favourites',
+        idle: true,
+        note: "The form's `validate()` rule reads it, to say no to a name you already used. Reading is not changing.",
+      },
+    ],
+    whyItMatters:
+      'Signal Forms bring about 60 kB of Angular code. In the first download, that would break our 750 kB budget. Behind `@defer`, only the people who click the star download it.',
+  };
+}
+
+export function createSaveStory(change: SaveChange): ActionStory {
+  return {
+    action: `You saved ${change.cityName} as ${change.nickname}`,
+    handler: 'savePlace()',
+    changes: [
+      {
+        name: 'favourites',
+        was: getPlaceNames(change.from),
+        note: '`update()` added the place to a new array. Push into the old one, and the signal would never notice.',
+      },
+      {
+        name: 'storage',
+        note: 'An effect that reads `favourites`, so it ran and wrote the list into localStorage. Reload the page: your place is still here.',
+      },
+      {
+        name: 'newPlace',
+        was: `"${change.nickname}"`,
+        note: 'Emptied for the next place. The form never had a copy of its own to clean up.',
+      },
+      {
+        name: 'placeFormOpen',
+        was: 'true',
+        note: 'Closed the form. Its file stays downloaded, so next time it opens at once.',
+      },
+      {
+        name: 'city',
+        idle: true,
+        note: 'Read, never changed. You saved the place that is on screen.',
+      },
+    ],
+    whyItMatters:
+      '`submit()` marked the field as touched, checked every rule, and only then told the card to save. Try the same name twice: the `validate()` rule reads `favourites`, so it already knows.',
+  };
+}
+
+export function createRemoveStory(change: RemoveChange): ActionStory {
+  return {
+    action: `You removed ${change.nickname}`,
+    handler: 'removePlace(saved)',
+    changes: [
+      {
+        name: 'favourites',
+        was: getPlaceNames(change.from),
+        note: '`update()` with `filter()`: a new array, minus one place. Same rule as adding.',
+      },
+      {
+        name: 'storage',
+        note: 'Ran again and wrote the shorter list. An effect never asks why something changed.',
+      },
+      {
+        name: 'city',
+        idle: true,
+        note: 'Still here. Removing a favourite never moves you anywhere.',
+      },
+    ],
+    whyItMatters:
+      'Saving and removing never touch localStorage. They only change `favourites`, and the effect keeps storage in step. One place to get it right, instead of two.',
+  };
+}
+
+export function createCloseFormStory(): ActionStory {
+  return {
+    action: 'You closed the place form',
+    handler: 'placeFormOpen.set(false)',
+    changes: [
+      {
+        name: 'placeFormOpen',
+        was: 'true',
+        note: 'The `@if` inside the `@defer` block removed the form. The block itself stays loaded: a one-way door.',
+      },
+      {
+        name: 'newPlace',
+        idle: true,
+        note: 'Kept what you typed. The form is gone, but the data lives in the card, so opening it again brings it all back.',
+      },
+      {
+        name: 'favourites',
+        idle: true,
+        note: 'Nothing saved, nothing changed.',
+      },
+    ],
+    whyItMatters:
+      'The card owns the data, and the form only borrows it. That is the big idea of Signal Forms: your signal is the one source of truth, not a copy hidden inside a `FormGroup`.',
+  };
+}
+
+// Why Save said no, by the rule that failed.
+const REFUSE_REASONS: Record<string, string> = {
+  required:
+    'Errors wait until a field is `touched()`, so nobody gets told off mid-typing. Pressing Save counts as touching every field, so now you see it.',
+  taken:
+    'Your `validate()` rule reads `favourites`, so it knew the name was taken before you pressed Save. All `submit()` had to do was show it and stop.',
+};
+
+export function createRefuseStory(reason: string): ActionStory {
+  return {
+    action: 'The rules said no',
+    handler: 'submit(placeForm, …)',
+    changes: [
+      {
+        name: 'placeFormOpen',
+        idle: true,
+        note: 'Still open, so you can fix the name. Saying no closes nothing.',
+      },
+      {
+        name: 'newPlace',
+        idle: true,
+        note: 'Kept what you typed. Nothing was saved, so nothing was cleared.',
+      },
+      {
+        name: 'favourites',
+        idle: true,
+        note: 'Untouched. `submit()` never ran the save.',
+      },
+    ],
+    whyItMatters:
+      REFUSE_REASONS[reason === 'blank' ? 'required' : reason] ??
+      'A rule failed, so `submit()` showed the error and skipped the save. The action only runs when every rule passes.',
   };
 }

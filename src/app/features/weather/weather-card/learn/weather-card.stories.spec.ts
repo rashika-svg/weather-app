@@ -3,10 +3,17 @@ import { WEATHER_GRAPH } from './weather-card.graph';
 import {
   createCityStory,
   createDayStory,
+  createDownloadStory,
+  createCloseFormStory,
   createHourlyStory,
+  createPlaceFormStory,
   createRefreshStory,
+  createRefuseStory,
+  createRemoveStory,
+  createSaveStory,
   createSearchStory,
   createUnitStory,
+  WEATHER_ACTION_TYPES,
 } from './weather-card.stories';
 
 const getRow = (story: ActionStory, name: string) =>
@@ -177,6 +184,121 @@ describe('createHourlyStory', () => {
   });
 });
 
+describe('createDownloadStory', () => {
+  it('names the button and the method that ran', () => {
+    const story = createDownloadStory();
+    expect(story.action).toBe('You downloaded the forecast');
+    expect(story.handler).toBe('downloadForecast()');
+  });
+
+  // The file is made from data the card already has.
+  it('reads the days and the unit, and sends no request', () => {
+    const story = createDownloadStory();
+    expect(getRow(story, 'days')).toMatchObject({ idle: true });
+    expect(getRow(story, 'unit')).toMatchObject({ idle: true });
+    expect(getRow(story, 'forecast')).toMatchObject({ idle: true });
+  });
+});
+
+const saved = { nickname: 'Home', cityName: 'Mysuru', from: [] };
+const removed = { nickname: 'Home', from: ['Home', 'Office'] };
+
+describe('createPlaceFormStory', () => {
+  it('names the button and the signal it set', () => {
+    const story = createPlaceFormStory();
+    expect(story.action).toBe('You opened the place form');
+    expect(story.handler).toBe('placeFormOpen.set(true)');
+  });
+
+  // Signal Forms are big, so the form waits in its own file.
+  it('flips placeFormOpen, and leaves the list alone', () => {
+    const story = createPlaceFormStory();
+    expect(getRow(story, 'placeFormOpen')).toMatchObject({ was: 'false' });
+    expect(getRow(story, 'newPlace')).toMatchObject({ idle: true });
+    expect(getRow(story, 'favourites')).toMatchObject({ idle: true });
+  });
+});
+
+describe('createSaveStory', () => {
+  it('names the place and the method that ran', () => {
+    const story = createSaveStory(saved);
+    expect(story.action).toBe('You saved Mysuru as Home');
+    expect(story.handler).toBe('savePlace()');
+  });
+
+  it('adds to the list, writes it down, and empties the form', () => {
+    const story = createSaveStory(saved);
+    expect(getRow(story, 'favourites')).toMatchObject({ was: '[]' });
+    expect(getRow(story, 'storage')?.idle).toBeFalsy();
+    expect(getRow(story, 'newPlace')).toMatchObject({ was: '"Home"' });
+    expect(getRow(story, 'placeFormOpen')).toMatchObject({ was: 'true' });
+  });
+
+  it('remembers the places from before', () => {
+    const story = createSaveStory({ ...saved, from: ['Office', 'Gym'] });
+    expect(getRow(story, 'favourites')).toMatchObject({ was: 'Office, Gym' });
+  });
+});
+
+describe('createRemoveStory', () => {
+  it('names the place you removed', () => {
+    const story = createRemoveStory(removed);
+    expect(story.action).toBe('You removed Home');
+    expect(story.handler).toBe('removePlace(saved)');
+  });
+
+  it('takes it off the list, and the effect writes that down too', () => {
+    const story = createRemoveStory(removed);
+    expect(getRow(story, 'favourites')).toMatchObject({ was: 'Home, Office' });
+    expect(getRow(story, 'storage')?.idle).toBeFalsy();
+    expect(getRow(story, 'city')).toMatchObject({ idle: true });
+  });
+});
+
+describe('createCloseFormStory', () => {
+  it('closes the form, and keeps what you typed in the card', () => {
+    const story = createCloseFormStory();
+    expect(story.handler).toBe('placeFormOpen.set(false)');
+    expect(getRow(story, 'placeFormOpen')).toMatchObject({ was: 'true' });
+    expect(getRow(story, 'newPlace')).toMatchObject({ idle: true });
+  });
+});
+
+describe('createRefuseStory', () => {
+  it('says no without changing a thing', () => {
+    const story = createRefuseStory('required');
+    expect(story.action).toBe('The rules said no');
+    expect(story.handler).toBe('submit(placeForm, …)');
+    for (const name of ['placeFormOpen', 'newPlace', 'favourites']) {
+      expect(getRow(story, name), name).toMatchObject({ idle: true });
+    }
+  });
+
+  it('explains an empty name with touched()', () => {
+    expect(createRefuseStory('required').whyItMatters).toContain('`touched()`');
+    expect(createRefuseStory('blank').whyItMatters).toContain('`touched()`');
+  });
+
+  it('explains a name you already used with validate()', () => {
+    expect(createRefuseStory('taken').whyItMatters).toContain('`validate()`');
+  });
+
+  it('keeps to two sentences', () => {
+    for (const reason of ['required', 'taken', 'maxLength']) {
+      const sentences = createRefuseStory(reason).whyItMatters.match(/[.!?](\s|$)/g) ?? [];
+      expect(sentences.length, reason).toBeLessThanOrEqual(2);
+    }
+  });
+});
+
+describe('WEATHER_ACTION_TYPES', () => {
+  it('lists every action the card can record', () => {
+    expect(WEATHER_ACTION_TYPES).toContain('refuse');
+    expect(WEATHER_ACTION_TYPES).toContain('placeForm');
+    expect(WEATHER_ACTION_TYPES.length).toBe(12);
+  });
+});
+
 describe('every story', () => {
   it('only talks about boxes that are in the graph', () => {
     const boxes = new Set(WEATHER_GRAPH.map((node) => node.id));
@@ -188,6 +310,12 @@ describe('every story', () => {
       createRefreshStory('reloading'),
       createSearchStory({ from: 'Be', to: 'Ber' }, 'resolved', 'resolved', 3),
       createHourlyStory(),
+      createDownloadStory(),
+      createPlaceFormStory(),
+      createSaveStory(saved),
+      createRemoveStory(removed),
+      createCloseFormStory(),
+      createRefuseStory('taken'),
     ];
     const unknown = stories
       .flatMap((story) => story.changes.map((change) => change.name))

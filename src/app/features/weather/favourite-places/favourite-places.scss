@@ -1,0 +1,21 @@
+@use 'tailwind-theme';
+@use 'glass';
+
+:host {
+  @apply block;
+}
+
+// One row of chips that wraps onto a second when it runs out of room.
+.place-chips {
+  @apply flex flex-wrap gap-2;
+}
+
+.place-chip {
+  @extend %glass-button;
+  @apply max-w-full truncate px-3 py-1;
+}
+
+// The place on screen is solid white, like the picked day. There is no sliding pill here to paint it.
+.place-chip.is-selected {
+  @apply bg-white;
+}

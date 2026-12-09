@@ -32,6 +32,11 @@ export const LESSON: Lesson = {
     'Inspect the card. Those odd `_ngcontent-…` attributes are Angular fencing in your styles, so `.city-name` cannot leak out.',
     'Search `package.json` for zone.js. Go on, we will wait. (It is not there.)',
   ],
+  tryItHinglish: [
+    'Hover the big temperature and wait. Current weather wala tooltip ek `[title]` property binding se aata hai.',
+    'Inspect the card. Woh ajeeb `_ngcontent-…` attributes aapke styles ke around Angular ki fence hain, toh `.city-name` bahar leak nahi ho sakta.',
+    'Search `package.json` for zone.js. Go on, we will wait. (Woh wahan hai hi nahi.)',
+  ],
   code: [
     {
       file: 'weather-card.ts',

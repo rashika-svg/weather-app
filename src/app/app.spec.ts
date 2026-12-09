@@ -17,13 +17,35 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('has a top bar with the platform name, and the two theme buttons on the right', () => {
+  it('has a top bar with the platform name, and the two theme buttons on the right', async () => {
     const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/lesson/1');
     TestBed.tick();
     const bar = (fixture.nativeElement as HTMLElement).querySelector('.top-bar')!;
     expect(bar.querySelector('.brand-name')?.textContent).toContain('Angular 22 Lab');
     const buttons = [...bar.lastElementChild!.children].map((button) => button.tagName);
     expect(buttons).toEqual(['APP-COLOR-PICKER', 'APP-THEME-TOGGLE']);
+  });
+
+  it('adds the background button on the intro page only, where the background is', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/?city=Mysuru&lat=12.31&lon=76.64');
+    TestBed.tick();
+    const actions = (fixture.nativeElement as HTMLElement).querySelector('.top-actions')!;
+    const buttons = [...actions.children].map((button) => button.tagName);
+    expect(buttons).toEqual(['APP-WALLPAPER-PICKER', 'APP-COLOR-PICKER', 'APP-THEME-TOGGLE']);
+  });
+
+  // Before the first page arrives, the router's isActive() says every link is '/'.
+  it('has no background button while the first page is still loading', async () => {
+    const fixture = TestBed.createComponent(App);
+    const loading = TestBed.inject(Router).navigateByUrl('/does-not-exist');
+    TestBed.tick();
+    const actions = (fixture.nativeElement as HTMLElement).querySelector('.top-actions')!;
+    expect(actions.querySelector('app-wallpaper-picker')).toBeNull();
+    await loading;
+    TestBed.tick();
+    expect(actions.querySelector('app-wallpaper-picker')).toBeNull();
   });
 
   it('makes the platform name a link to the start', () => {

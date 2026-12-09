@@ -37,7 +37,28 @@
   }
 }
 
-// These live in the overlay panel, but they come from this template, so they still get its styles.
+// A paper card that drops over the weather below it. It lives inside the weather card, so it can't escape it,
+// but five places and the credit fit with room to spare.
+.suggestions {
+  @apply absolute inset-x-0 top-full z-10 mt-2 overflow-hidden rounded-large bg-surface-container text-on-surface;
+  box-shadow: var(--mat-sys-level2);
+}
+
+.place-list {
+  @apply m-0 list-none p-0 py-1;
+}
+
+.place-option {
+  @include smooth(background-color);
+  @apply cursor-pointer px-4 py-2.5;
+
+  // The arrow keys and the mouse light up a place the same way.
+  &:hover,
+  &.is-active {
+    @apply bg-on-surface/8;
+  }
+}
+
 .place-name {
   @apply text-body-large text-on-surface;
 }
@@ -47,15 +68,13 @@
 }
 
 .place-status {
-  @apply text-body-medium text-on-surface-variant;
+  @apply m-0 px-4 py-3 text-body-medium text-on-surface-variant;
 }
 
 .place-hint {
   @apply block text-body-medium text-on-surface-variant;
 }
 
-// Small print pinned to the bottom of the list, so it shows without scrolling.
-// Two classes, so this beats Material's see-through background and the list can't show through.
-.place-status.place-credit {
-  @apply sticky bottom-0 min-h-9 border-t border-outline-variant bg-surface-container text-label-small;
+.place-credit {
+  @apply m-0 border-0 border-t border-solid border-outline-variant px-4 py-2 text-label-small text-on-surface-variant;
 }

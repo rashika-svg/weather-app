@@ -12,7 +12,7 @@ Built by [Rashika Varshney](https://github.com/rashika-svg).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/app-dark.webp" />
-  <img src="docs/app-light.webp" alt="A lesson about signals in a spiral notebook, the weather app showing London in Fahrenheit, and the signal graph with four boxes lit up after switching to Fahrenheit" />
+  <img src="docs/app-light.webp" alt="A lesson about signals in a spiral notebook, the weather app showing London in Fahrenheit, saved as a favourite called Rainy days, and the signal graph with four boxes lit up after switching to Fahrenheit" />
 </picture>
 
 ## Try it
@@ -22,44 +22,48 @@ Built by [Rashika Varshney](https://github.com/rashika-svg).
 3. **Click °F.** `unit`, `temperature`, `days` and `forecastDay` light up, but `forecast` stays asleep. 😴 Changing °C to °F is just maths, so there's no new request. The server never finds out.
 4. **Click Show hourly.** The chart was downloaded quietly while you read, so it appears at once, with no new request. Only `hourlyOpen` lights up, because `@defer` moves code, not data.
 5. **Search for a city and pick it.** The forecast and air quality load at the same time, and nobody had to invite `forkJoin`.
-6. **Click a box in the graph.** It shows you its code and where its value is on the screen. It also has opinions.
-7. **Copy the link and send it to a friend.** They'll see the same lesson and the city you picked. They may not thank you for the homework.
-8. **Turn on Hinglish.** Every lesson point switches to Hinglish: Hindi and English mixed, the way people actually explain code. The jokes and highlights come along too.
-9. **Open the Interview tab.** Say your answer out loud, then check it. Your flatmates will have questions too.
+6. **Click the star and call the place Home.** The form downloads only now, because most people never click it. Pick a second city and try Home again. The form says no, politely. Two homes is a lot of rent.
+7. **Click a box in the graph.** It shows you its code and where its value is on the screen. It also has opinions.
+8. **Copy the link and send it to a friend.** They'll see the same lesson, the same tab and the city you picked. They may not thank you for the homework.
+9. **Turn on Hinglish.** Every lesson point and Try it step switches to Hinglish: Hindi and English mixed, the way people actually explain code. The jokes and highlights come along too.
+10. **Open the Interview tab.** Say your answer out loud, then check it. Your flatmates will have questions too.
 
 ## Features
 
 - 👋 **An intro page:** what the app is, who built it, and a tiny demo where a signal, a computed and a resource gossip about your click. Shared lesson links skip it, so nobody has to read the welcome twice.
-- 🌤️ **Weather:** the weather now, a 5-day forecast with an hourly chart for each day, and the US air quality index (AQI). See it for your location, or search for a city or state. You can't pick a whole country, because "the weather in India" is at least twelve different answers.
+- 🌤️ **Weather:** the weather now, a 5-day forecast with an hourly chart for each day, the US air quality index (AQI), and a CSV download for your spreadsheet. See it for your location, or search for a city or state, with the mouse or the arrow keys. You can't pick a whole country, because "the weather in India" is at least twelve different answers.
+- ⭐ **Favourite places:** star a city you picked, give it a nickname, and it becomes a chip that takes you back in one click. The form won't let you save two places called Home, and it only downloads when you click the star. Your places stay in your browser, not on a server.
 - 🕸️ **Signal graph:** the app's real signals, their live values and what each action changed. It's gossip, but strongly typed.
 - 🕵️ **What just happened:** a detective's report on your last action, with the old and new values as evidence.
-- 🎓 **Lessons:** components, signals, async reactivity, search with location and air quality, routing with lazy loading, and `@defer` with performance. Each one has Learn, Try it, Code and Interview tabs, and only downloads when you open it. The app practises what it teaches.
+- 🎓 **Lessons:** components, signals, async reactivity, search with location and air quality, routing with lazy loading, `@defer` with performance, and Signal Forms. Each one only downloads when you open it, because the app practises what it teaches. Signal Forms is the first you learn by doing: one task at a time, then a summary and a few questions to check yourself. The others still have Learn, Try it, Code and Interview tabs, for now.
 - 📓 **A notebook for the lessons:** a spiral notebook with a cloth cover, ruled lines, divider tabs and pages that turn. Everything is handwritten except the code, because nobody wants to debug a handwritten semicolon. Key phrases are highlighted, but not whole pages, unlike that one friend's notes. The text even sits on the lines, which is more than most of us managed at school.
-- 🗣️ **Explain in Hinglish:** one switch shows every lesson point in Hinglish instead, Hindi and English mixed, with the same jokes and highlights. On the intro, it explains the technical part of each step. The interview answers stay in English, because that's how you'll say them.
-- 🔗 **Links with a memory:** the link remembers your lesson and the city you picked. You can refresh, go Back or share it without losing your place. Wrong links open a page that had a 0% chance of existing.
+- 🗣️ **Explain in Hinglish:** one switch shows every lesson point and Try it step in Hinglish instead, Hindi and English mixed, with the same jokes and highlights. On the intro, it explains the technical part of each step. The interview answers stay in English, because that's how you'll say them.
+- 🔗 **Links with a memory:** the link remembers your lesson, the tab or part you're on and the city you picked. You can refresh, go Back or share it without losing your place. Back skips the tabs and parts you only peeked at. Wrong links open a page that had a 0% chance of existing.
 - 🎨 **Design:** panes you can resize, a phone layout, smooth animations and four colour themes, each in light and dark. If your system asks for less motion, the animations politely sit down.
 
 ## Angular features in the code
 
 The app uses standalone components, keeps its state in signals and doesn't use `zone.js`. NgModules were invited, but they've retired. 🏖️
 
-| Feature                             | What it does here                                                                               | Where                                                                                        |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `httpResource()`                    | Loads the forecast, air quality and search results, without a single `subscribe()`              | [weather-card.ts](src/app/features/weather/weather-card/weather-card.ts)                     |
-| `debounced()` and `chain()`         | Wait until you stop typing before they search, like good listeners                              | [weather-card.ts](src/app/features/weather/weather-card/weather-card.ts)                     |
-| `resource()`                        | Turns "where am I?" into signals (for your location, not your career)                           | [weather-card.ts](src/app/features/weather/weather-card/weather-card.ts)                     |
-| `linkedSignal()`                    | Goes back to today when you change the city, so London's Thursday doesn't follow you to Tokyo   | [weather-card.ts](src/app/features/weather/weather-card/weather-card.ts)                     |
-| `withComponentInputBinding()`       | Fills in the weather card's inputs from the link, so `ActivatedRoute` gets a day off            | [app.config.ts](src/app/app.config.ts)                                                       |
-| `canMatch`                          | Checks that a lesson exists before opening it, like a polite bouncer                            | [app.routes.ts](src/app/app.routes.ts)                                                       |
-| `import()`                          | Downloads each lesson only when you open it, because nobody reads the whole textbook on day one | [weather-card.topics.ts](src/app/features/weather/weather-card/learn/weather-card.topics.ts) |
-| `loadComponent`                     | Downloads the intro only for people who see it, because shared links skip straight to a lesson  | [app.routes.ts](src/app/app.routes.ts)                                                       |
-| `asReadonly()`                      | Signs the intro with the author's name, so nobody else gets to `set()` it                       | [intro.ts](src/app/features/intro/intro.ts)                                                  |
-| `@defer`                            | Keeps the hourly chart, the interview questions and the story tab out of the first download     | [weather-card.html](src/app/features/weather/weather-card/weather-card.html)                 |
-| `model()`                           | Keeps the divider and the lesson's width in sync, so they never argue                           | [split-divider.ts](src/app/shared/split-divider/split-divider.ts)                            |
-| `@Service()`                        | Replaces `@Injectable({ providedIn: 'root' })`, and your keyboard says thanks                   | [current-place.ts](src/app/features/weather/services/current-place.ts)                       |
-| `animate.enter` and `animate.leave` | Animate things as they appear and disappear, so the notebook's cover gets a proper exit         | [weather-card.html](src/app/features/weather/weather-card/weather-card.html)                 |
-| A custom directive                  | Replays an animation when a value changes, because going from 9° to 48° deserves a moment       | [animate-change.ts](src/app/shared/motion/animate-change.ts)                                 |
-| `ApplicationRef.tick()`             | Updates the page before the browser takes its "after" photo for a View Transition               | [page-transition.ts](src/app/core/page-transition/page-transition.ts)                        |
+| Feature                             | What it does here                                                                                           | Where                                                                                        |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `httpResource()`                    | Loads the forecast, air quality and search results, without a single `subscribe()`                          | [weather-card.ts](src/app/features/weather/weather-card/weather-card.ts)                     |
+| `debounced()` and `chain()`         | Wait until you stop typing before they search, like good listeners                                          | [weather-card.ts](src/app/features/weather/weather-card/weather-card.ts)                     |
+| `resource()`                        | Turns "where am I?" into signals (for your location, not your career)                                       | [weather-card.ts](src/app/features/weather/weather-card/weather-card.ts)                     |
+| `linkedSignal()`                    | Goes back to today when you change the city, so London's Thursday doesn't follow you to Tokyo               | [weather-card.ts](src/app/features/weather/weather-card/weather-card.ts)                     |
+| `withComponentInputBinding()`       | Fills in the weather card's inputs from the link, so `ActivatedRoute` gets a day off                        | [app.config.ts](src/app/app.config.ts)                                                       |
+| `canMatch`                          | Checks that a lesson exists before opening it, like a polite bouncer                                        | [app.routes.ts](src/app/app.routes.ts)                                                       |
+| `import()`                          | Downloads each lesson only when you open it, because nobody reads the whole textbook on day one             | [weather-card.topics.ts](src/app/features/weather/weather-card/learn/weather-card.topics.ts) |
+| `loadComponent`                     | Downloads the intro only for people who see it, because shared links skip straight to a lesson              | [app.routes.ts](src/app/app.routes.ts)                                                       |
+| `asReadonly()`                      | Signs the intro with the author's name, so nobody else gets to `set()` it                                   | [intro.ts](src/app/features/intro/intro.ts)                                                  |
+| `@defer`                            | Keeps the hourly chart, the place form, the interview questions and the story tab out of the first download | [weather-card.html](src/app/features/weather/weather-card/weather-card.html)                 |
+| `form()` and `[formField]`          | Checks a place's nickname before it's saved. Your signal keeps the data, and the form only keeps the rules  | [place-form.ts](src/app/features/weather/place-form/place-form.ts)                           |
+| `model()`                           | Keeps the divider and the lesson's width in sync, so they never argue                                       | [split-divider.ts](src/app/shared/split-divider/split-divider.ts)                            |
+| `@Service()`                        | Replaces `@Injectable({ providedIn: 'root' })`, and your keyboard says thanks                               | [current-place.ts](src/app/features/weather/services/current-place.ts)                       |
+| `injectAsync()`                     | Loads the CSV exporter on the first download, and we measured that a service this small saves nothing       | [weather-card.ts](src/app/features/weather/weather-card/weather-card.ts)                     |
+| `animate.enter` and `animate.leave` | Animate things as they appear and disappear, so the notebook's cover gets a proper exit                     | [weather-card.html](src/app/features/weather/weather-card/weather-card.html)                 |
+| A custom directive                  | Replays an animation when a value changes, because going from 9° to 48° deserves a moment                   | [animate-change.ts](src/app/shared/motion/animate-change.ts)                                 |
+| `ApplicationRef.tick()`             | Updates the page before the browser takes its "after" photo for a View Transition                           | [page-transition.ts](src/app/core/page-transition/page-transition.ts)                        |
 
 ## Built with
 
@@ -78,21 +82,23 @@ The code is here to read, not to download, so please don't clone it. See [Licenc
 ```text
 src/
 ├── app/
-│   ├── app.routes.ts          Which link opens which page
-│   ├── core/                  Theme, page transitions, the Hinglish switch and the credits
+│   ├── app.routes.ts              Which link opens which page
+│   ├── core/                      Theme, page transitions, the Hinglish switch and the credits
 │   ├── features/
-│   │   ├── intro/             The front page, with the gossip demo
-│   │   ├── not-found/         The page for links that go nowhere
+│   │   ├── intro/                 The front page, with the gossip demo
+│   │   ├── not-found/             The page for links that go nowhere
 │   │   └── weather/
-│   │       ├── api/           Request URLs, and turning responses into the app's own types
-│   │       ├── city-search/   Search field and suggestions
-│   │       ├── hourly-chart/  The hourly chart, in a file of its own thanks to @defer
-│   │       ├── air-badge/     Air quality badge
-│   │       ├── services/      The visitor's location
-│   │       ├── utils/         Small helpers, such as reading a city from the link
-│   │       └── weather-card/  The main page, plus its lessons, graph and stories in learn/
-│   └── shared/                Lesson panel, topic menu, signal graph, divider, theme and Hinglish switches, animations
-└── styles/                    Colours, fonts, animation speeds and shared styles
+│   │       ├── api/               Request URLs, and turning responses into the app's own types
+│   │       ├── city-search/       Search field and suggestions, built by hand to keep the first download small
+│   │       ├── hourly-chart/      The hourly chart, in a file of its own thanks to @defer
+│   │       ├── place-form/        The star's form, also in a file of its own
+│   │       ├── favourite-places/  The chips for your saved places
+│   │       ├── air-badge/         Air quality badge
+│   │       ├── services/          The visitor's location and the CSV exporter
+│   │       ├── utils/             Small helpers, such as reading a city from the link or saving your places
+│   │       └── weather-card/      The main page, plus its lessons, graph and stories in learn/
+│   └── shared/                    Lesson panel, topic menu, signal graph, divider, theme and Hinglish switches, animations
+└── styles/                        Colours, fonts, animation speeds and shared styles
 ```
 
 Tests live next to the code they check, in files ending in `.spec.ts`. They're nosy neighbours, but helpful ones.
@@ -109,7 +115,7 @@ GitHub Pages has no file called `/lesson/2`, so that link would normally show Gi
 - Your own location never goes in the link, so sharing the link doesn't share where you are.
 - Your searches go to Photon. When you pick a place, its coordinates go to Open-Meteo. Its name and coordinates also go in the link, so your browser history keeps them. If you open or refresh that link, GitHub Pages sees them too.
 - The fonts (even the handwriting) and icons come from Google Fonts.
-- Your colour theme, your light or dark choice and the Hinglish switch are saved only in your browser.
+- Your colour theme, your light or dark choice, the Hinglish switch and your favourite places are saved only in your browser.
 - There are no accounts and no analytics. The graph does watch what you do, but it has the memory of a goldfish. Refresh the page, and it forgets everything. 🐠
 
 ## Licence

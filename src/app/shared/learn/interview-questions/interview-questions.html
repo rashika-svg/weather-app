@@ -22,6 +22,9 @@
         <mat-panel-title class="question-title">
           <span class="question-number">Q{{ index + 1 }}</span>
           <span class="question-text"><app-rich-text [text]="item.question" /></span>
+          @if (item.notInApp) {
+            <span class="not-in-app-tag">Not in this app</span>
+          }
         </mat-panel-title>
       </mat-expansion-panel-header>
 
@@ -30,6 +33,13 @@
           <h4 class="answer-label">In short</h4>
           <p class="answer-text"><app-rich-text [text]="item.answer" /></p>
         </section>
+        <!-- Knowing why you didn't use something is a good answer too. -->
+        @if (item.notInApp; as reason) {
+          <section class="answer-part">
+            <h4 class="answer-label">Why not in this app</h4>
+            <p class="answer-text not-in-app-text"><app-rich-text [text]="reason" /></p>
+          </section>
+        }
         @if (item.points; as points) {
           <section class="answer-part">
             <h4 class="answer-label">Go deeper</h4>

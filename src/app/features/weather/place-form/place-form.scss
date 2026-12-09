@@ -1,0 +1,68 @@
+@use 'mixins' as *;
+@use 'tailwind-theme';
+@use 'glass';
+
+:host {
+  @apply block;
+}
+
+// A darker panel on the sky, like the forecast, so it reads as one thing.
+.place-form {
+  @apply flex flex-col gap-2 rounded-extra-large bg-black/20 p-3;
+}
+
+.place-label {
+  @apply text-label-large text-white/90;
+}
+
+.place-row {
+  @apply flex items-center gap-2;
+}
+
+// White glass, like the search field above it.
+.place-input {
+  @include smooth(background-color);
+  @apply min-w-0 flex-1 rounded-full border-0 bg-white/15 px-4 py-2 text-body-large text-white outline-none placeholder:text-white/70;
+  font-family: inherit;
+
+  &:hover,
+  &:focus {
+    @apply bg-white/25;
+  }
+
+  &:focus-visible {
+    @apply outline-2 outline-offset-2 outline-white;
+  }
+
+  // Amber, not red: red is hard to read on a blue sky.
+  &[aria-invalid='true'] {
+    @apply outline-2 outline-offset-2 outline-amber-200;
+  }
+}
+
+// The main action is solid white, so it stands out from the glass around it.
+.place-save {
+  @extend %glass-button;
+  @apply bg-white px-4 py-2 text-neutral-900;
+
+  &:hover {
+    @apply bg-white/85;
+  }
+}
+
+.place-close {
+  @extend %glass-button;
+  @apply flex h-9 w-9 shrink-0 items-center justify-center bg-transparent;
+
+  .mat-icon {
+    @apply h-5 w-5 text-[1.25rem];
+  }
+}
+
+.place-error {
+  @apply m-0 flex items-center gap-1.5 text-body-medium text-white;
+
+  .mat-icon {
+    @apply h-4.5 w-4.5 shrink-0 text-[1.125rem] text-amber-200;
+  }
+}

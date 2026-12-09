@@ -38,6 +38,14 @@ export const LESSON: Lesson = {
     'Open DevTools, go to Network, and pick a few places quickly. Requests that are no longer needed show up as cancelled.',
     'Look at your browser tab: an `effect()` wrote that title.',
   ],
+  tryItHinglish: [
+    'Search for Paris and pick it. Watch the orange `forecast` box go from `loading` to `resolved`. Data aate hi, ek second wave uske neeche sab light up kar deti hai.',
+    'Pick Sunday, then search for another city. `selectedDay` wapas today pe reset ho jaata hai: yeh `linkedSignal` apna kaam kar raha hai.',
+    'Hit refresh. Reload ke time numbers screen pe hi rehte hain: `reloading`, not `loading`.',
+    'In DevTools, set Network to Offline and hit refresh. Enjoy the error state, aur dekho, kuch crash nahi hua.',
+    'Open DevTools, go to Network, and pick a few places quickly. Jo requests ab kaam ki nahi, woh cancelled dikhti hain.',
+    'Look at your browser tab: woh title ek `effect()` ne likha hai.',
+  ],
   code: [
     {
       file: 'weather-card.ts',
@@ -162,6 +170,8 @@ forecast = httpResource(
   const unit = untracked(this.unit);
   log(city.name, unit);
 });`,
+      notInApp:
+        'No effect here needs to ignore a signal it reads. Each one should run again when anything it reads changes.',
     },
     {
       question: 'How do you chain one resource off another in v22?',

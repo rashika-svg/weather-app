@@ -6,7 +6,7 @@ export const LESSON: Lesson = {
   step: 5,
   title: 'Routing and lazy loading',
   summary:
-    'The link remembers your lesson and city, and each lesson only downloads when you show up.',
+    'The link remembers your lesson, tab and city, and each lesson only downloads when you show up.',
   points: [
     '`provideRouter(routes)` gives the router a list of routes. It uses ==the first one that matches the link==, and `<router-outlet />` marks where its component goes.',
     'In `/lesson/5?city=Paris`, `5` fills the route param `:step`: which page you want. `city` is a query param: an optional extra for that page.',
@@ -40,12 +40,22 @@ export const LESSON: Lesson = {
   tryIt: [
     'Pick a city and watch the address bar. In the graph, `cityInLink` lights up and `here` goes `idle`.',
     'Press Back. The last city returns with fresh weather, and the story in the graph ends. Forward brings your pick back.',
-    'Refresh the page. Same lesson, same city, and nobody asks where you are.',
+    'Open the Code tab, then refresh the page. Same lesson, same tab, same city, and nobody asks where you are.',
     'Open DevTools, then Network, and open a lesson you have not seen yet. It downloads then. Open it again and nothing downloads.',
     'Change the lesson number in the link to 99. Enjoy the weather forecast for that page.',
     'Change `lat` in the link to 999. No such place, so the app ignores that city and finds you instead.',
     'In DevTools, set Network to Offline, then open a lesson you have not seen yet. Only the lesson shows an error. Go back online and press `Reload the page`.',
     'Middle-click a lesson in the topic menu. It opens in a new tab, because it is a real link.',
+  ],
+  tryItHinglish: [
+    'Pick a city and watch the address bar. Graph mein `cityInLink` light up hota hai aur `here` `idle` ho jaata hai.',
+    'Press Back. Pichhli city fresh weather ke saath wapas aati hai, aur graph ki story khatam ho jaati hai. Forward se aapka pick wapas aata hai.',
+    'Open the Code tab, then refresh the page. Same lesson, same tab, same city, aur koi nahi poochta ki aap kahan ho.',
+    'Open DevTools, then Network, and open a lesson you have not seen yet. Woh tabhi download hota hai. Open it again, aur kuch download nahi hota.',
+    'Change the lesson number in the link to 99. Ab us page ka weather forecast enjoy karo.',
+    'Change `lat` in the link to 999. Aisi koi jagah nahi hai, toh app us city ko ignore karke aapko dhoondh leta hai.',
+    'In DevTools, set Network to Offline, then open a lesson you have not seen yet. Error sirf lesson mein dikhta hai. Go back online and press `Reload the page`.',
+    'Middle-click a lesson in the topic menu. Woh new tab mein khulta hai, kyunki woh ek real link hai.',
   ],
   code: [
     {
@@ -113,7 +123,9 @@ city = linkedSignal(
 updateLink(city: City) {
   // [] means "stay on this page"
   this.router.navigate([], {
-    queryParams: createCityParams(city),
+    queryParams:
+      createCityParams(city),
+    queryParamsHandling: 'merge',
   });
 }`,
     },
@@ -135,6 +147,19 @@ updateLink(city: City) {
   loader: ({ params: topic }) =>
     topic.load(),
 });`,
+    },
+    {
+      file: 'learn-panel.ts (tabs)',
+      code: `// Back skips tab clicks
+updateTab(index: number) {
+  this.selectedTab.set(index);
+  this.router.navigate([], {
+    queryParams:
+      createTabParams(index),
+    queryParamsHandling: 'merge',
+    replaceUrl: true,
+  });
+}`,
     },
     {
       file: 'topic-menu.html',
@@ -254,7 +279,7 @@ step = input.required({
       answer:
         'A plain `href` ==reloads the whole app==, and everything in memory is lost. `routerLink` ==only changes the page==. On an `<a>`, it also adds a real `href`, so people can still copy the link or open it in a new tab.',
       points: [
-        '`queryParamsHandling="preserve"` keeps the current query params, like our city. `"merge"` keeps them and adds yours. By default, they are dropped.',
+        '`queryParamsHandling="preserve"` keeps the current query params, like our city. `"merge"` keeps them and adds yours, like our tab. By default, they are dropped.',
         '`routerLinkActive` adds a class to the link of the current page. `ariaCurrentWhenActive="page"` tells screen readers the same thing.',
       ],
       trap: 'A `<button>` that calls `router.navigate()` is not a link. Nobody can copy it or open it in a new tab.',
@@ -290,6 +315,8 @@ step = input.required({
         '`errorComponent` with `withErrorBoundaries()` (22.3) replaces a page that crashes. It is also in developer preview.',
       ],
       trap: '`errorComponent` does not catch errors from guards or resolvers. Those go to `withNavigationErrorHandler()`.',
+      notInApp:
+        'This app has no child routes, route resources or crash pages, so these changes pass it by. Our `canMatch` guard simply ignores the new third argument.',
     },
   ],
 };

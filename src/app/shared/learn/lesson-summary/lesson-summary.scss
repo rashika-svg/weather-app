@@ -1,0 +1,54 @@
+@use 'mixins' as *;
+@use 'tailwind-theme';
+
+// The revision page: the rules first, then folds you open when you want more.
+:host {
+  @apply flex flex-col gap-5;
+}
+
+.summary-part {
+  @apply flex flex-col gap-3;
+}
+
+.summary-title,
+.fold-label {
+  @include heading-font;
+}
+
+.summary-title {
+  @apply m-0 text-title-medium text-on-surface;
+}
+
+.summary-rules {
+  @apply m-0 flex list-decimal flex-col gap-2 pl-6 text-body-large leading-7 font-semibold text-on-surface marker:text-primary;
+}
+
+.summary-hint {
+  @apply m-0 text-body-medium text-on-surface-variant;
+}
+
+// No side padding, so the code gets the full width the 33-character lines are made for.
+.summary-fold {
+  @apply pt-3;
+  border-top: 1px dashed var(--mat-sys-outline-variant);
+}
+
+.fold-label {
+  @apply cursor-pointer text-title-small text-primary;
+}
+
+.fold-body {
+  @apply mt-3 flex flex-col gap-4;
+}
+
+.compare {
+  @apply grid grid-cols-1 gap-3;
+
+  @container (width >= 46rem) {
+    @apply grid-cols-2;
+  }
+}
+
+.restart {
+  @apply self-start;
+}

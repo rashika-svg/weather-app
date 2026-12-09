@@ -43,6 +43,22 @@ describe('InterviewQuestions', () => {
     expect(getTexts('.interview-count')).toEqual(['1 question']);
   });
 
+  // Worth knowing for an interview, even though this app has no use for it.
+  it('tags a question the app does not use, and says why', async () => {
+    await showQuestions([
+      {
+        question: 'What does untracked() do?',
+        answer: 'Reads without following.',
+        notInApp: 'Nothing here needs it.',
+      },
+      questions[1],
+    ]);
+    expect(getTexts('.not-in-app-tag')).toEqual(['Not in this app']);
+    await toggleAll();
+    expect(getTexts('.answer-label')).toEqual(['In short', 'Why not in this app', 'In short']);
+    expect(getTexts('.not-in-app-text')).toEqual(['Nothing here needs it.']);
+  });
+
   it('labels each part of an answer', () => {
     expect(getTexts('.answer-label')).toEqual(['In short', 'Example', 'In short']);
     expect(getTexts('.trap-label')).toEqual(['Watch out']);

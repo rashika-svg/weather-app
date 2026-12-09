@@ -61,6 +61,9 @@ $insight-container: (#ffdf99, #5c4300);
 $highlighter-color: (rgb(255 226 64 / 60%), #eddc80);
 $highlighter-text-color: #1a1c00;
 
+// The intro's Paper background: warm like an e-reader's page, and a soft black in dark mode.
+$paper-color: (#f5f0e6, #1d1c1a);
+
 // The sky behind the weather: (top, bottom) for each kind of weather. Deep enough for white text.
 $sky-clear: (#0b57d0, #3d7fe0);
 $sky-cloudy: (#34506d, #5f7a96);

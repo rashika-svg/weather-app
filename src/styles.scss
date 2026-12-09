@@ -12,8 +12,6 @@
 html {
   color-scheme: light dark;
   font-size: fluid($font-size-base, $font-size-5k);
-  // Keeps room for the scrollbar, so the page never jumps sideways when it appears.
-  scrollbar-gutter: stable;
   scrollbar-color: var(--mat-sys-outline-variant) transparent;
 
   @include mat.theme(
@@ -26,6 +24,11 @@ html {
       density: 0,
     )
   );
+
+  // Below lg the window scrolls, so keep room for its scrollbar and the page never jumps sideways.
+  @media (width < 64rem) {
+    scrollbar-gutter: stable;
+  }
 
   // A mouse can hit smaller buttons and tabs. Fingers get Material's full size.
   @media (pointer: fine) {
@@ -101,9 +104,9 @@ body {
   scrollbar-width: thin;
 }
 
-// Material fades disabled options to 38%, but "Searching…" and "No places" are messages to read.
-.mat-mdc-option.mdc-list-item--disabled.place-status .mdc-list-item__primary-text {
-  opacity: 1;
+// Material Symbols are outlines. This fills one in: the weather icons, and the star of a saved place.
+.mat-icon.is-filled {
+  font-variation-settings: 'FILL' 1;
 }
 
 // Registered as a percentage, so the lesson pane can glide to its new width.
@@ -124,4 +127,17 @@ body {
   syntax: '<color>';
   inherits: true;
   initial-value: #646d7a;
+}
+
+// Registered as lengths, so the intro's Motifs light can glide after the mouse.
+@property --cursor-x {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: -1000px;
+}
+
+@property --cursor-y {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: -1000px;
 }

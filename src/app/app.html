@@ -5,6 +5,10 @@
   </a>
   <span class="course-name">Build a weather app with signals</span>
   <div class="top-actions">
+    <!-- Only the intro page has a background to change. -->
+    @if (onIntro()) {
+      <app-wallpaper-picker />
+    }
     <app-color-picker />
     <app-theme-toggle />
   </div>
@@ -27,3 +31,6 @@
     }
   </nav>
 </footer>
+
+<!-- On a phone, a lesson in parts keeps its task here, next to the app. -->
+<app-task-bar-view />

@@ -1,15 +1,27 @@
 <div class="search">
   <mat-icon class="search-icon" aria-hidden="true">search</mat-icon>
+  <!-- A combobox: the field keeps the focus, and aria-activedescendant tells screen readers which place the arrows are on. -->
   <input
     #box
     class="search-input"
     type="text"
     enterkeyhint="search"
+    autocomplete="off"
     placeholder="Search any place"
     aria-label="Search for a place"
+    role="combobox"
+    aria-autocomplete="list"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="shownPlaces().length ? 'place-suggestions' : null"
+    [attr.aria-activedescendant]="active() >= 0 ? 'place-option-' + active() : null"
     [value]="query()"
-    (input)="query.set(box.value)"
-    [matAutocomplete]="suggestions"
+    (input)="updateQuery(box.value)"
+    (focus)="dismissed.set(false)"
+    (blur)="dismissed.set(true)"
+    (keydown.arrowdown)="moveActive($event, 1)"
+    (keydown.arrowup)="moveActive($event, -1)"
+    (keydown.enter)="pickActive($event)"
+    (keydown.escape)="dismissed.set(true)"
   />
   @if (query()) {
     <button
@@ -23,36 +35,44 @@
       <mat-icon>close</mat-icon>
     </button>
   }
-</div>
 
-<mat-autocomplete
-  #suggestions="matAutocomplete"
-  [displayWith]="getEmptyText"
-  (optionSelected)="selectPlace($event.option.value)"
->
-  @if (term().length >= 2) {
-    @if (searching()) {
-      <mat-option class="place-status" disabled>Searching…</mat-option>
-    } @else {
-      @for (place of places(); track place.name + place.latitude + place.longitude) {
-        <mat-option [value]="place">
-          <span class="place-name">{{ place.name }}</span>
-          @if (place.region) {
-            <span class="place-region">{{ place.region }}</span>
-          }
-        </mat-option>
-      } @empty {
-        <mat-option class="place-status" disabled>
-          <span class="place-name">No places called "{{ term() }}"</span>
-          <span class="place-hint">Check the spelling, or try a nearby town.</span>
-        </mat-option>
+  @if (open()) {
+    <!-- preventDefault on mousedown keeps the focus in the field, so a click on a place still lands. -->
+    <div class="suggestions" animate.enter="enter-fade" (mousedown)="$event.preventDefault()">
+      @if (searching()) {
+        <p class="place-status" role="status">Searching…</p>
+      } @else {
+        @if (shownPlaces().length) {
+          <ul id="place-suggestions" class="place-list" role="listbox" aria-label="Places">
+            @for (
+              place of shownPlaces();
+              track place.name + place.latitude + place.longitude;
+              let index = $index
+            ) {
+              <li
+                class="place-option"
+                role="option"
+                [id]="'place-option-' + index"
+                [class.is-active]="index === active()"
+                [attr.aria-selected]="index === active()"
+                (click)="selectPlace(place)"
+              >
+                <span class="place-name">{{ place.name }}</span>
+                @if (place.region) {
+                  <span class="place-region">{{ place.region }}</span>
+                }
+              </li>
+            }
+          </ul>
+          <!-- OpenStreetMap's licence asks for credit wherever its data is shown. -->
+          <p class="place-credit">Places © OpenStreetMap contributors</p>
+        } @else {
+          <p class="place-status" role="status">
+            <span class="place-name">No places called "{{ term() }}"</span>
+            <span class="place-hint">Check the spelling, or try a nearby town.</span>
+          </p>
+        }
       }
-      @if (places().length) {
-        <!-- OpenStreetMap's licence asks for credit wherever its data is shown. -->
-        <mat-option class="place-status place-credit" disabled>
-          Places © OpenStreetMap contributors
-        </mat-option>
-      }
-    }
+    </div>
   }
-</mat-autocomplete>
+</div>

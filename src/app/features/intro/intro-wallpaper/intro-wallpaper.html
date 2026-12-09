@@ -1,0 +1,39 @@
+<!-- Each look is its own layer, so switching crossfades the old one out and the new one in. -->
+@switch (look()) {
+  @case ('glow') {
+    <div class="art art-glow" animate.enter="enter-fade" animate.leave="leave-fade"></div>
+  }
+  @case ('grid') {
+    <div class="art art-grid" animate.enter="enter-fade" animate.leave="leave-fade"></div>
+  }
+  @case ('motifs') {
+    <div class="art art-motifs" animate.enter="enter-fade" animate.leave="leave-fade">
+      <svg class="motifs-layer">
+        <!-- One 320px tile of Angular bits, repeated across the page. -->
+        <pattern id="motifs" width="320" height="320" patternUnits="userSpaceOnUse">
+          <text x="28" y="56">&#123; &#125;</text>
+          <circle cx="198" cy="51" r="3.5" />
+          <path class="motif-line" d="M206 51h18m-5-4 5 4-5 4" />
+          <text x="136" y="174">&#64;</text>
+          <text x="232" y="266">&lt;/&gt;</text>
+          <circle class="motif-line" cx="58" cy="262" r="4.5" />
+        </pattern>
+        <rect width="100%" height="100%" fill="url(#motifs)" />
+      </svg>
+      <!-- The same tile again, brighter, shown only around the mouse. -->
+      <svg class="motifs-layer is-lit">
+        <rect width="100%" height="100%" fill="url(#motifs)" />
+      </svg>
+    </div>
+  }
+  @case ('paper') {
+    <svg class="art art-paper" animate.enter="enter-fade" animate.leave="leave-fade">
+      <!-- The grain: grey noise, laid faintly over the page colour. -->
+      <filter id="paper-grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+      <rect class="paper-grain" width="100%" height="100%" filter="url(#paper-grain)" />
+    </svg>
+  }
+}

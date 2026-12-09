@@ -1,6 +1,6 @@
 import { GraphNode } from '@shared/learn/lesson.model';
 
-// The weather card's signals as a map on a 4 × 5 grid. Each id in `reads` becomes a wire.
+// The weather card's signals as a map on a 4 × 6 grid. Each id in `reads` becomes a wire.
 export const WEATHER_GRAPH: GraphNode[] = [
   {
     id: 'cityInLink',
@@ -187,5 +187,48 @@ export const WEATHER_GRAPH: GraphNode[] = [
     about:
       'Only the template reads it, in `@defer (when hourlyOpen())`. While it is `false`, nobody downloads the chart.',
     shows: 'the hourly chart',
+  },
+  {
+    id: 'placeFormOpen',
+    kind: 'signal',
+    row: 6,
+    column: 1,
+    reads: [],
+    code: 'signal(false)',
+    about:
+      'Only the template reads it, in `@defer (when placeFormOpen())`. Signal Forms download the first time it turns `true`.',
+    shows: 'the place form',
+  },
+  {
+    id: 'newPlace',
+    kind: 'signal',
+    row: 6,
+    column: 2,
+    reads: [],
+    code: "signal({ nickname: '' })",
+    about:
+      "The form's data, and the card owns it. `[(place)]` hands it to the form, and every key you press is written back here.",
+    shows: 'the nickname field',
+  },
+  {
+    id: 'favourites',
+    kind: 'signal',
+    row: 6,
+    column: 3,
+    reads: [],
+    code: 'signal(getSavedPlaces())',
+    about: 'The places you starred. It starts with whatever this browser saved last time.',
+    shows: 'the star and the chips under the search',
+  },
+  {
+    id: 'storage',
+    kind: 'effect',
+    row: 6,
+    column: 4,
+    reads: ['favourites'],
+    code: 'effect(() => savePlaces(favourites()))',
+    about:
+      'Writes the list into localStorage every time it changes. Like `title`, its job is outside the world of signals.',
+    shows: "your browser's storage",
   },
 ];

@@ -1,0 +1,89 @@
+@use 'mixins' as *;
+@use 'tailwind-theme';
+
+// A loose page in the notebook: the question, then the answer once you ask, then how it went.
+:host {
+  --card-padding: 1rem;
+  @apply flex flex-col gap-3 rounded-large border border-solid border-outline-variant bg-surface-container-lowest;
+  padding: var(--card-padding);
+}
+
+// Code and pictures take the card's full width, so 33-character lines fit like everywhere else.
+.card-more-body app-code-block,
+.more-picture {
+  margin-inline: calc(-1 * var(--card-padding) - 1px);
+}
+
+.card-more-body app-code-block {
+  border-inline-width: 0;
+  border-radius: 0;
+}
+
+.card-top {
+  @apply flex items-start gap-3;
+}
+
+.card-question,
+.card-more-label,
+.more-label {
+  @include heading-font;
+}
+
+.card-question {
+  @apply m-0 flex-1 text-title-medium text-on-surface;
+}
+
+.not-in-app-tag {
+  @apply mt-1 shrink-0 rounded-full border border-solid border-outline-variant px-2 text-label-small text-on-surface-variant;
+}
+
+// The first thing to say out loud, set apart with a bar on its left.
+.card-answer {
+  @apply m-0 rounded-r-medium border-0 border-l-4 border-solid border-primary bg-surface-container-low px-4 py-3 text-body-large leading-7 text-on-surface;
+}
+
+.show-answer {
+  @apply self-start;
+}
+
+.card-more-label {
+  @apply w-fit cursor-pointer text-label-large text-primary;
+}
+
+.card-more-body {
+  @apply mt-3 flex flex-col gap-4;
+}
+
+.more-part {
+  @apply flex flex-col gap-1;
+}
+
+.more-label {
+  @apply m-0 text-label-large text-on-surface-variant;
+}
+
+.more-text {
+  @apply m-0 max-w-[68ch] text-body-large leading-7 text-on-surface;
+}
+
+.more-points {
+  @apply m-0 flex list-disc flex-col gap-2 pl-6 text-body-large leading-7 marker:text-primary;
+}
+
+.more-part.is-trap {
+  @apply rounded-medium bg-error-container px-4 py-3;
+
+  .more-label,
+  .more-text {
+    @apply text-on-error-container;
+  }
+}
+
+.card-marks {
+  @apply flex flex-wrap gap-2 border-0 border-t border-dashed border-outline-variant pt-2;
+}
+
+// A pressed mark is filled in, like ticking a box with a pen.
+.card-marks .is-marked {
+  @apply bg-secondary-container text-on-secondary-container;
+}

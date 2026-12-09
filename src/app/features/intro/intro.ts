@@ -5,10 +5,12 @@ import { RouterLink } from '@angular/router';
 import { convertTemperature, Unit } from '@shared/utils/temperature';
 import { AUTHOR } from '../../core/credits/credits';
 import { Hinglish } from '../../core/hinglish/hinglish';
+import { Wallpaper } from '../../core/wallpaper/wallpaper';
 import { HinglishToggle } from '../../shared/hinglish-toggle/hinglish-toggle';
 import { CodeBlock } from '../../shared/learn/code-block/code-block';
 import { RichText } from '../../shared/learn/rich-text/rich-text';
 import { AnimateChange } from '../../shared/motion/animate-change';
+import { IntroWallpaper } from './intro-wallpaper/intro-wallpaper';
 import { INTRO_STEPS } from './intro.steps';
 
 // The demo's temperature in °C, the same as in the signals lesson.
@@ -20,7 +22,16 @@ type DemoNews = 'none' | 'changed' | 'same';
 // The front page: what the app is, who built it, and a tiny signal demo to try before going in.
 @Component({
   selector: 'app-intro',
-  imports: [AnimateChange, CodeBlock, HinglishToggle, MatButton, MatIcon, RichText, RouterLink],
+  imports: [
+    AnimateChange,
+    CodeBlock,
+    HinglishToggle,
+    IntroWallpaper,
+    MatButton,
+    MatIcon,
+    RichText,
+    RouterLink,
+  ],
   templateUrl: './intro.html',
   styleUrl: './intro.scss',
 })
@@ -36,6 +47,7 @@ export class Intro {
   protected readonly tagline = "A weather app that ==can't keep a secret==.";
   protected readonly steps = INTRO_STEPS;
   protected readonly hinglish = inject(Hinglish);
+  protected readonly wallpaper = inject(Wallpaper);
 
   // The gossip demo. These are real signals, so they behave exactly like the app's.
   protected readonly units: Unit[] = ['C', 'F'];

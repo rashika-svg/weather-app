@@ -1,0 +1,20 @@
+@if (taskBar.current(); as state) {
+  <!-- Takes the bar's room at the end of the page, so the bar never hides the footer. -->
+  <div class="task-bar-space" aria-hidden="true"></div>
+  <div class="task-bar" role="region" aria-label="Your task">
+    <mat-icon class="task-bar-icon" [class.is-done]="state.done">
+      {{ state.done ? 'check_circle' : 'touch_app' }}
+    </mat-icon>
+    @if (state.done) {
+      <p class="task-bar-text">Done!</p>
+      <button matButton="filled" type="button" class="task-bar-action" (click)="state.showPart()">
+        See what happened
+      </button>
+    } @else {
+      <p class="task-bar-text">{{ state.task }}</p>
+      <button matButton="tonal" type="button" class="task-bar-action" (click)="state.revealPart()">
+        Just show me
+      </button>
+    }
+  </div>
+}

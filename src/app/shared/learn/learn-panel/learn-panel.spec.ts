@@ -1,8 +1,13 @@
 import { Component } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import {
+  ComponentFixture,
+  DeferBlockBehavior,
+  DeferBlockState,
+  TestBed,
+} from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { Hinglish } from '../../../core/hinglish/hinglish';
-import { Cover, Lesson, Topic } from '../lesson.model';
+import { Cover, Lesson, PartsLesson, Topic } from '../lesson.model';
 import { LearnPanel } from './learn-panel';
 
 @Component({ selector: 'app-test-picture', template: '<p class="test-picture">picture</p>' })
@@ -21,6 +26,7 @@ const lessons: Lesson[] = [
     ],
     illustration: TestPicture,
     tryIt: ['Hover the card.'],
+    tryItHinglish: ['Card pe hover karo.'],
     code: [{ file: 'weather-card.ts', code: 'class WeatherCard {}' }],
     oldWay: 'NgModule',
     newWay: 'standalone',
@@ -34,6 +40,7 @@ const lessons: Lesson[] = [
     hinglish: ['`unit()` se padho.'],
     groups: [{ title: 'Reading', from: 0 }],
     tryIt: ['Click Show °F.'],
+    tryItHinglish: ['Show °F click karo.'],
     code: [{ file: 'weather-card.ts', code: "signal('C')" }],
     oldWay: 'getter',
     newWay: 'computed',
@@ -48,6 +55,30 @@ const lessons: Lesson[] = [
     ],
   },
 ];
+
+// A lesson you do, one part at a time.
+const partsLesson: PartsLesson = {
+  step: 3,
+  title: 'Signal Forms',
+  summary: 'A form made of signals.',
+  parts: [
+    {
+      task: 'Switch to °F.',
+      doneWhen: { action: 'unit' },
+      rule: { english: 'Signals tell their readers.', hinglish: 'Signals readers ko batate hain.' },
+    },
+    {
+      task: 'Look at the graph.',
+      doneWhen: { nothing: true },
+      result: { english: 'Blue boxes are signals.', hinglish: 'Neele boxes signals hain.' },
+      rule: { english: 'Signals hold values.', hinglish: 'Signals values rakhte hain.' },
+    },
+  ],
+  code: [],
+  oldWay: '',
+  newWay: '',
+  questions: [],
+};
 
 const cover: Cover = { title: 'Notebook', subtitle: 'Notes', icon: 'cloud', label: [] };
 
@@ -211,6 +242,15 @@ describe('LearnPanel', () => {
       // Tells screen readers to read it as Hindi written in Latin letters.
       expect(getPoint().getAttribute('lang')).toBe('hi-Latn');
     });
+
+    it('swaps the Try it steps and their hint for Hinglish too', async () => {
+      TestBed.inject(Hinglish).toggleHinglish();
+      await showTab('Try it');
+      expect(getText('.try-steps')).toContain('Card pe hover karo.');
+      expect(getText('.try-steps')).not.toContain('Hover the card.');
+      expect(getText('.section-hint')).toContain('signal graph pe nazar');
+      expect(panel.querySelector('.try-steps')!.closest('[lang="hi-Latn"]')).not.toBeNull();
+    });
   });
 
   describe('the cover', () => {
@@ -254,6 +294,13 @@ describe('LearnPanel', () => {
     expect(getText('.lesson-done')).not.toBe('');
   });
 
+  it('keeps the city in Previous and Next, but leaves the part behind', async () => {
+    await TestBed.inject(Router).navigateByUrl('/?city=Mysuru&part=2');
+    await fixture.whenStable();
+    expect(panel.querySelector('.lesson-prev')?.getAttribute('href')).toBe('/lesson/0?city=Mysuru');
+    expect(panel.querySelector('.lesson-next')?.getAttribute('href')).toBe('/lesson/2?city=Mysuru');
+  });
+
   it('turns the whole page when the lesson changes', async () => {
     const page = panel.querySelector('.notebook .lesson-body')!;
     page.classList.remove('is-changing');
@@ -276,9 +323,29 @@ describe('LearnPanel', () => {
     expect(getText('[role="tab"][aria-selected="true"]')).toContain('Interview');
   });
 
+  describe('the tab in the link', () => {
+    const getLink = () => TestBed.inject(Router).url;
+
+    // Plays the router, which sets the tab from the link.
+    it('opens the tab the link names', async () => {
+      fixture.componentRef.setInput('tab', 'code');
+      await fixture.whenStable();
+      expect(getText('[role="tab"][aria-selected="true"]')).toContain('Code');
+    });
+
+    it('writes the tab you open into the link, so a refresh keeps it', async () => {
+      await showTab('Interview');
+      expect(getLink()).toBe('/?tab=interview');
+      await showTab('Learn');
+      expect(getLink()).toBe('/');
+    });
+  });
+
   it('shows the try-it steps on the Try it tab', async () => {
     await showTab('Try it');
     expect(getText('.try-steps')).toContain('Hover the card.');
+    expect(getText('.section-hint')).toContain('Keep an eye on the signal graph');
+    expect(panel.querySelector('.try-steps')!.closest('[lang]')).toBeNull();
   });
 
   it('shows each code file, plus old vs new, on the Code tab', async () => {
@@ -303,5 +370,69 @@ describe('LearnPanel', () => {
     expect(panel.querySelector('.question .test-picture')).not.toBeNull();
     expect(getText('.question app-code-block code')).toBe('{{ unit() }}');
     expect(getText('.trap')).toContain('Setting the same value does nothing.');
+  });
+
+  describe('a lesson in parts', () => {
+    beforeEach(async () => {
+      fixture.componentRef.setInput('topics', [...lessons, partsLesson].map(createTopic));
+      await showLesson(3);
+    });
+
+    it('shows a lesson in parts instead of tabs', () => {
+      expect(panel.querySelector('[role="tab"]')).toBeNull();
+      expect(panel.querySelectorAll('app-lesson-parts').length).toBe(1);
+      expect(getText('.lesson-title')).toContain('Signal Forms');
+      expect(getText('.lesson-prev')).toContain('Signals');
+    });
+
+    it('keeps the tabs for the other lessons', async () => {
+      await showLesson(2);
+      expect(panel.querySelector('app-lesson-parts')).toBeNull();
+      expect(panel.querySelectorAll('[role="tab"]').length).toBe(4);
+      expect(getText('.lesson-next')).toContain('Signal Forms');
+    });
+
+    it('hands what you do in the app to the parts', async () => {
+      fixture.componentRef.setInput('moment', {
+        action: { type: 'unit' },
+        story: 'You switched to °F',
+        values: {},
+      });
+      await fixture.whenStable();
+      expect(getText('.part-story')).toContain('You switched to °F');
+    });
+
+    it('downloads the parts only for a lesson in parts', async () => {
+      fixture.destroy();
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [provideRouter([])],
+        deferBlockBehavior: DeferBlockBehavior.Manual,
+      });
+      fixture = TestBed.createComponent(LearnPanel);
+      fixture.componentRef.setInput('cover', cover);
+      fixture.componentRef.setInput('topics', [...lessons, partsLesson].map(createTopic));
+      fixture.componentRef.setInput('step', 3);
+      await fixture.whenStable();
+      panel = fixture.nativeElement;
+      expect(getText('.lesson-loading')).toContain('Loading the lesson');
+      expect(panel.querySelector('app-lesson-parts')).toBeNull();
+
+      const [parts] = await fixture.getDeferBlocks();
+      await parts.render(DeferBlockState.Complete);
+      expect(panel.querySelector('app-lesson-parts')).not.toBeNull();
+    });
+
+    it('hands the part in the link to the parts', async () => {
+      fixture.destroy();
+      fixture = TestBed.createComponent(LearnPanel);
+      fixture.componentRef.setInput('cover', cover);
+      fixture.componentRef.setInput('topics', [...lessons, partsLesson].map(createTopic));
+      fixture.componentRef.setInput('step', 3);
+      fixture.componentRef.setInput('part', '2');
+      await fixture.whenStable();
+      panel = fixture.nativeElement;
+      expect(getText('.parts-progress')).toContain('Part 2 of 2');
+    });
   });
 });

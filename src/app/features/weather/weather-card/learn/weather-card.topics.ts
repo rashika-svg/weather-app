@@ -32,4 +32,9 @@ export const TOPICS: Topic[] = [
     title: '@defer and performance',
     load: () => import('./lessons/defer.lesson').then((file) => file.LESSON),
   },
+  {
+    step: 7,
+    title: 'Signal Forms',
+    load: () => import('./lessons/forms.lesson').then((file) => file.LESSON),
+  },
 ];

@@ -1,0 +1,37 @@
+<button
+  matIconButton
+  type="button"
+  class="wallpaper-button"
+  popovertarget="wallpaper-panel"
+  aria-label="Change the background"
+  title="Change the background"
+>
+  <mat-icon>wallpaper</mat-icon>
+</button>
+
+<div
+  id="wallpaper-panel"
+  class="popover-panel wallpaper-panel"
+  popover
+  role="radiogroup"
+  aria-labelledby="wallpaper-title"
+>
+  <p id="wallpaper-title" class="wallpaper-title">Background</p>
+  @for (option of looks; track option.id) {
+    @let picked = option.id === wallpaper.look();
+    <!-- Real radio buttons, like the colour picker: the arrow keys work without extra code. -->
+    <label class="wallpaper-option">
+      <input
+        type="radio"
+        name="wallpaper"
+        class="wallpaper-input"
+        [value]="option.id"
+        [checked]="picked"
+        [attr.autofocus]="picked ? '' : null"
+        (change)="wallpaper.updateLook(option.id)"
+      />
+      <mat-icon class="wallpaper-check">check</mat-icon>
+      <span class="wallpaper-name">{{ option.name }}</span>
+    </label>
+  }
+</div>

@@ -1,0 +1,80 @@
+<div class="card-top">
+  <p class="card-question"><app-rich-text [text]="question().question" /></p>
+  @if (question().notInApp) {
+    <span class="not-in-app-tag">Not in this app</span>
+  }
+</div>
+
+@if (answerShown()) {
+  <p class="card-answer" animate.enter="enter-fade">
+    <app-rich-text [text]="question().answer" />
+  </p>
+  @if (hasMore()) {
+    <details class="card-more">
+      <summary class="card-more-label">More</summary>
+      <div class="card-more-body">
+        <!-- Knowing why you didn't use something is a good answer too. -->
+        @if (question().notInApp; as reason) {
+          <section class="more-part">
+            <h4 class="more-label">Why not in this app</h4>
+            <p class="more-text"><app-rich-text [text]="reason" /></p>
+          </section>
+        }
+        @if (question().points; as points) {
+          <section class="more-part">
+            <h4 class="more-label">Go deeper</h4>
+            <ul class="more-points">
+              @for (point of points; track $index) {
+                <li><app-rich-text [text]="point" /></li>
+              }
+            </ul>
+          </section>
+        }
+        @if (question().illustration; as illustration) {
+          <div class="more-picture">
+            <ng-container *ngComponentOutlet="illustration" />
+          </div>
+        }
+        @if (question().example; as example) {
+          <section class="more-part">
+            <h4 class="more-label">Example</h4>
+            <app-code-block [code]="example" />
+          </section>
+        }
+        @if (question().trap; as trap) {
+          <section class="more-part is-trap">
+            <h4 class="more-label">Watch out</h4>
+            <p class="more-text"><app-rich-text [text]="trap" /></p>
+          </section>
+        }
+      </div>
+    </details>
+  }
+} @else {
+  <button matButton="tonal" type="button" class="show-answer" (click)="answerShown.set(true)">
+    Show answer
+  </button>
+}
+
+<div class="card-marks" role="group" aria-label="How did it go?">
+  <button
+    matButton
+    type="button"
+    class="mark-got-it"
+    [class.is-marked]="mark() === 'got-it'"
+    [attr.aria-pressed]="mark() === 'got-it'"
+    (click)="markQuestion('got-it')"
+  >
+    <mat-icon>check_circle</mat-icon>Got it
+  </button>
+  <button
+    matButton
+    type="button"
+    class="mark-again"
+    [class.is-marked]="mark() === 'again'"
+    [attr.aria-pressed]="mark() === 'again'"
+    (click)="markQuestion('again')"
+  >
+    <mat-icon>refresh</mat-icon>Again
+  </button>
+</div>

@@ -1,0 +1,44 @@
+@use 'mixins' as *;
+@use 'tailwind-theme';
+
+// Opens to the left of the button's right edge, so it never leaves the screen.
+.wallpaper-panel {
+  @apply w-40;
+  position-area: bottom span-left;
+}
+
+.wallpaper-title {
+  @apply m-0 px-2 pt-1 pb-1.5 text-label-medium text-on-surface-variant;
+}
+
+.wallpaper-option {
+  @include smooth(background-color);
+  @apply flex cursor-pointer items-center gap-3 rounded-medium px-2 py-1.5 text-body-medium text-on-surface;
+
+  &:hover {
+    @apply bg-surface-container-high;
+  }
+
+  &:has(:checked) {
+    @apply bg-secondary-container text-on-secondary-container;
+  }
+
+  &:has(:focus-visible) {
+    @apply outline-2 -outline-offset-2 outline-primary;
+  }
+}
+
+// Hidden from view, but still there for the keyboard and screen readers.
+.wallpaper-input {
+  @apply sr-only;
+}
+
+// The tick only shows on the background you picked.
+.mat-icon.wallpaper-check {
+  @include smooth(opacity, scale);
+  @apply h-5 w-5 shrink-0 scale-50 text-[1.25rem] opacity-0;
+
+  :checked + & {
+    @apply scale-100 opacity-100;
+  }
+}

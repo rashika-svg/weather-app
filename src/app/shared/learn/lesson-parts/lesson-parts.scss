@@ -1,0 +1,137 @@
+@use 'mixins' as *;
+@use 'tailwind-theme';
+
+// One part at a time, on plain notebook paper: where you are, the part's card, then the way on.
+// The lesson body already pads the sides.
+:host {
+  @apply flex flex-col gap-3 pt-4 pb-6;
+}
+
+.parts-top {
+  @apply flex flex-wrap items-center gap-x-3 gap-y-1;
+}
+
+.parts-progress {
+  @apply m-0 text-body-medium text-on-surface-variant;
+
+  // The keyboard focus lands here after each move, so it gets the app's own ring.
+  &:focus-visible {
+    @apply rounded-sm outline-2 outline-offset-2 outline-primary;
+  }
+}
+
+.parts-dots {
+  @apply flex items-center gap-1.5;
+}
+
+// A filled dot is a part you've done. The wide one is where you are.
+.parts-dot {
+  @include smooth(width, background-color);
+  @apply h-2 w-2 rounded-full bg-outline-variant;
+
+  &.is-done {
+    background-color: var(--good-color);
+  }
+
+  &.is-current {
+    @apply w-5 bg-primary;
+  }
+}
+
+.open-summary {
+  @apply ml-auto;
+}
+
+.part-card {
+  --part-padding: 1rem;
+  @include smooth(border-color);
+  @apply flex flex-col gap-3 rounded-large border border-solid border-outline-variant bg-surface-container-low;
+  padding: var(--part-padding);
+
+  &.is-done {
+    border-color: color-mix(in oklab, var(--good-color) 55%, transparent);
+  }
+}
+
+// Code and pictures take the card's full width, so 33-character lines fit like everywhere else.
+.part-card app-code-block,
+.part-picture {
+  margin-inline: calc(-1 * var(--part-padding) - 1px);
+}
+
+.part-card app-code-block {
+  border-inline-width: 0;
+  border-radius: 0;
+}
+
+.part-heading {
+  @apply flex items-start gap-2;
+}
+
+.part-icon {
+  @apply mt-0.5 shrink-0 text-primary;
+
+  .is-done & {
+    color: var(--good-color);
+  }
+}
+
+.part-task,
+.part-guess-question {
+  @include heading-font;
+  @apply m-0 text-primary;
+  font-size: 1.375rem;
+  line-height: 1.35;
+}
+
+.part-guess-answers {
+  @apply flex flex-wrap gap-2;
+}
+
+.part-hint {
+  @apply m-0 text-body-large text-on-surface-variant;
+}
+
+.part-result-group {
+  @apply flex flex-col gap-3;
+}
+
+.part-guess-result {
+  @apply m-0 text-body-large font-semibold text-on-surface;
+}
+
+// The title of the click's "What just happened" story, like a caption.
+.part-story {
+  @apply m-0 text-body-large text-on-surface-variant italic;
+}
+
+.part-result {
+  @apply m-0 text-on-surface;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+// The one sentence to remember, true in any Angular app.
+.part-rule {
+  @apply m-0 font-bold text-on-surface;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.part-why summary {
+  @apply w-fit cursor-pointer font-semibold text-primary;
+}
+
+.part-why-text {
+  @apply mt-2 mb-0 text-body-large text-on-surface-variant;
+  line-height: 1.6;
+}
+
+.parts-footer {
+  @apply flex items-center gap-2;
+}
+
+.part-next,
+.show-me {
+  @apply ml-auto;
+}

@@ -82,6 +82,11 @@
   @apply pt-0.5;
 }
 
+// Interview knowledge that this app has no use for. You can tell before you open it.
+.not-in-app-tag {
+  @apply mt-1 shrink-0 rounded-full border border-solid border-outline-variant px-2 text-label-small text-on-surface-variant;
+}
+
 // With enough room, it's indented to start under the question text, not under its number.
 .answer {
   @apply flex flex-col gap-5 pb-2;

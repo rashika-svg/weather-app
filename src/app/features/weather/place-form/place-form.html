@@ -1,0 +1,33 @@
+<!-- novalidate: the rules show their own messages, instead of the browser's bubbles. -->
+<form class="place-form" novalidate (submit)="savePlace($event)" (keydown.escape)="closed.emit()">
+  @let nickname = placeForm.nickname();
+  @let showError = nickname.touched() && nickname.invalid();
+  <label class="place-label" for="place-nickname">Save {{ cityName() }} as</label>
+  <div class="place-row">
+    <input
+      id="place-nickname"
+      class="place-input"
+      type="text"
+      placeholder="Home, Office…"
+      autocomplete="off"
+      [formField]="placeForm.nickname"
+      [attr.aria-invalid]="showError"
+      [attr.aria-describedby]="showError ? 'place-error' : null"
+    />
+    <button type="submit" class="place-save">Save</button>
+    <button
+      type="button"
+      class="place-close"
+      aria-label="Close without saving"
+      title="Close without saving"
+      (click)="closed.emit()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+  @if (showError) {
+    <p id="place-error" class="place-error" role="alert">
+      <mat-icon>warning</mat-icon>{{ nickname.errors()[0].message }}
+    </p>
+  }
+</form>

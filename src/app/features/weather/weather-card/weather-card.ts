@@ -5,6 +5,7 @@ import {
   debounced,
   effect,
   inject,
+  injectAsync,
   input,
   linkedSignal,
   numberAttribute,
@@ -16,6 +17,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
+import { AppMoment } from '@shared/learn/lesson.model';
 import { convertTemperature, Unit } from '@shared/utils/temperature';
 import { PageTransition } from '../../../core/page-transition/page-transition';
 import { LearnPanel } from '../../../shared/learn/learn-panel/learn-panel';
@@ -27,22 +29,33 @@ import { getAirQualityUrl, parseUsAqi } from '../api/air-quality';
 import { getPlacesUrl, parsePlaces } from '../api/geocoding';
 import { getForecastUrl, parseForecast } from '../api/open-meteo';
 import { CitySearch } from '../city-search/city-search';
+import { FavouritePlaces } from '../favourite-places/favourite-places';
 import { HourlyChart } from '../hourly-chart/hourly-chart';
 import { City } from '../models/city';
+import { NewPlace, SavedPlace } from '../models/saved-place';
+import { PlaceForm } from '../place-form/place-form';
 import { CurrentPlace } from '../services/current-place';
 import { createCityParams, getCityFromLink, isSameCity } from '../utils/city-link';
 import { describeAir } from '../utils/describe-air';
 import { describeWeather } from '../utils/describe-weather';
+import { findSavedPlace, getSavedPlaces, savePlaces } from '../utils/favourites';
 import { getDayLabel, getHourLabel, getTabTitle } from '../utils/labels';
 import { COVER } from './learn/weather-card.cover';
 import { WEATHER_GRAPH } from './learn/weather-card.graph';
 import {
   createCityStory,
+  createCloseFormStory,
   createDayStory,
+  createDownloadStory,
   createHourlyStory,
+  createPlaceFormStory,
   createRefreshStory,
+  createRefuseStory,
+  createRemoveStory,
+  createSaveStory,
   createSearchStory,
   createUnitStory,
+  getPlaceNames,
   WeatherAction,
 } from './learn/weather-card.stories';
 import { TOPICS } from './learn/weather-card.topics';
@@ -59,8 +72,10 @@ const LESSON_WIDTHS = { min: 25, normal: 34, wide: 58, max: 65 };
     AirBadge,
     AnimateChange,
     CitySearch,
-    // Only used inside @defer, so the build puts it in a file of its own.
+    FavouritePlaces,
+    // Only used inside @defer, so the build puts each one in a file of its own.
     HourlyChart,
+    PlaceForm,
     LearnPanel,
     SplitDivider,
     UnderTheHood,
@@ -73,6 +88,10 @@ export class WeatherCard {
   private readonly router = inject(Router);
   private readonly currentPlace = inject(CurrentPlace);
   private readonly pageTransition = inject(PageTransition);
+  // Few people download the forecast, so the exporter's code loads on the first click, not with the page.
+  private readonly exporter = injectAsync(() =>
+    import('../services/forecast-exporter').then((file) => file.ForecastExporter),
+  );
 
   // The router fills these in from the link: /lesson/5?city=Mysuru&lat=12.31&lon=76.64
   readonly step = input.required({ transform: numberAttribute });
@@ -80,6 +99,10 @@ export class WeatherCard {
   readonly cityName = input<unknown>(undefined, { alias: 'city' });
   readonly lat = input<unknown>();
   readonly lon = input<unknown>();
+  // The lesson's tab, like ?tab=code. The lesson panel checks it.
+  readonly tab = input<unknown>();
+  // The lesson's part, like ?part=3. A lesson in parts checks it.
+  readonly part = input<unknown>();
 
   protected readonly units: Unit[] = ['C', 'F'];
 
@@ -177,6 +200,15 @@ export class WeatherCard {
   // The template's @defer waits for this. It only ever becomes true, because a shown chart stays.
   protected readonly hourlyOpen = signal(false);
 
+  // The places you starred. It starts with whatever this browser saved last time.
+  protected readonly favourites = signal<SavedPlace[]>(getSavedPlaces());
+  // The place form's data. The card owns it, and the form writes into it as you type.
+  protected readonly newPlace = signal<NewPlace>({ nickname: '' });
+  // Signal Forms are big, so the template's @defer only downloads the form once this is true.
+  protected readonly placeFormOpen = signal(false);
+  // The saved place on screen, if there is one. It fills the star.
+  protected readonly savedPlace = computed(() => findSavedPlace(this.favourites(), this.city()));
+
   // The boxes of the signal graph, and what each one holds right now.
   protected readonly graph = WEATHER_GRAPH;
   protected readonly graphIntro =
@@ -207,6 +239,10 @@ export class WeatherCard {
       days: `${this.days().length} days`,
       forecastDay: day ? `${day.label} ${day.max}°` : 'undefined',
       hourlyOpen: `${this.hourlyOpen()}`,
+      placeFormOpen: `${this.placeFormOpen()}`,
+      newPlace: `"${this.newPlace().nickname}"`,
+      favourites: getPlaceNames(this.getNicknames()),
+      storage: `${this.favourites().length} saved`,
     };
   });
 
@@ -241,10 +277,29 @@ export class WeatherCard {
         );
       case 'hourly':
         return createHourlyStory();
+      case 'download':
+        return createDownloadStory();
+      case 'placeForm':
+        return createPlaceFormStory();
+      case 'save':
+        return createSaveStory(action);
+      case 'remove':
+        return createRemoveStory(action);
+      case 'closeForm':
+        return createCloseFormStory();
+      case 'refuse':
+        return createRefuseStory(action.reason);
       default:
         return null;
     }
   });
+
+  // What a lesson in parts can see: your last action, its story's title and every box's value.
+  protected readonly lessonMoment = computed<AppMoment>(() => ({
+    action: this.lastAction(),
+    story: this.story()?.action,
+    values: this.graphValues(),
+  }));
 
   protected readonly cover = COVER;
   protected readonly topics = TOPICS;
@@ -260,11 +315,17 @@ export class WeatherCard {
   constructor() {
     // effect() is for the world outside signals, like the browser tab title.
     effect(() => this.title.setTitle(getTabTitle(this.city()?.name)));
+    // And localStorage. Saving and removing only change the list, and this keeps storage in step.
+    effect(() => savePlaces(this.favourites()));
   }
 
   // value() throws in the error state, so ask hasValue() first. A plain method, so callers track `forecast` itself.
   private getForecastData() {
     return this.forecast.hasValue() ? this.forecast.value() : undefined;
+  }
+
+  private getNicknames() {
+    return this.favourites().map((place) => place.nickname);
   }
 
   protected updateQuery(text: string) {
@@ -274,6 +335,8 @@ export class WeatherCard {
   }
 
   protected updateCity(city: City) {
+    // A half-named place belongs to the old city, so the form closes.
+    this.placeFormOpen.set(false);
     this.updateLink(city);
     const current = this.city();
     if (isSameCity(city, current)) return;
@@ -288,8 +351,9 @@ export class WeatherCard {
   }
 
   // [] means "stay on this page". Only the part after the ? changes, and Back undoes it.
+  // merge keeps the rest of the link, like the lesson's tab.
   private updateLink(city: City) {
-    this.router.navigate([], { queryParams: createCityParams(city) });
+    this.router.navigate([], { queryParams: createCityParams(city), queryParamsHandling: 'merge' });
   }
 
   protected updateSelectedDay(index: number) {
@@ -320,9 +384,51 @@ export class WeatherCard {
     this.air.reload();
   }
 
+  // The first call waits for the exporter's file. After that, it's already here.
+  protected async downloadForecast() {
+    const city = this.city();
+    if (!city) return;
+    this.lastAction.set({ type: 'download' });
+    const exporter = await this.exporter();
+    exporter.downloadForecast(city.name, this.days(), this.unit());
+  }
+
   protected openHourlyChart() {
     this.lastAction.set({ type: 'hourly' });
     this.hourlyOpen.set(true);
+  }
+
+  protected openPlaceForm() {
+    this.lastAction.set({ type: 'placeForm' });
+    this.placeFormOpen.set(true);
+  }
+
+  // newPlace keeps what you typed, so opening the form again brings it back.
+  protected closePlaceForm() {
+    this.lastAction.set({ type: 'closeForm' });
+    this.placeFormOpen.set(false);
+  }
+
+  // The form only calls this once every rule has passed.
+  protected savePlace() {
+    const city = this.city();
+    if (!city) return;
+    const nickname = this.newPlace().nickname.trim();
+    this.lastAction.set({ type: 'save', nickname, cityName: city.name, from: this.getNicknames() });
+    // A new array, so the signal sees the change. push() would change the old one quietly.
+    this.favourites.update((places) => [...places, { nickname, city }]);
+    this.newPlace.set({ nickname: '' });
+    this.placeFormOpen.set(false);
+  }
+
+  // The form said no to the name. Nothing changes, but the graph tells you why.
+  protected refusePlace(reason: string) {
+    this.lastAction.set({ type: 'refuse', reason });
+  }
+
+  protected removePlace(saved: SavedPlace) {
+    this.lastAction.set({ type: 'remove', nickname: saved.nickname, from: this.getNicknames() });
+    this.favourites.update((places) => places.filter((place) => place !== saved));
   }
 
   protected updateUnit(unit: Unit) {

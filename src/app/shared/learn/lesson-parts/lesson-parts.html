@@ -1,0 +1,108 @@
+<div #top class="parts-top">
+  <p #progressLabel class="parts-progress" tabindex="-1">
+    @if (partIndex() === undefined) {
+      Summary
+    } @else {
+      Part {{ partIndex()! + 1 }} of {{ count() }}
+    }
+  </p>
+  <span class="parts-dots" aria-hidden="true">
+    @for (item of lesson().parts; track $index) {
+      <span
+        class="parts-dot"
+        [class.is-done]="progress().finished.has($index)"
+        [class.is-current]="$index === partIndex()"
+      ></span>
+    }
+  </span>
+  @if (partIndex() !== undefined) {
+    <button matButton type="button" class="open-summary" (click)="openSummary(); focusTop()">
+      Summary
+    </button>
+  }
+</div>
+
+@if (part(); as part) {
+  <article class="part-card" [class.is-done]="done()">
+    @if (guessing() && part.guess; as guess) {
+      <p class="part-guess-question" [attr.lang]="lang()">
+        <app-rich-text [text]="getText(guess.question)" />
+      </p>
+      <div class="part-guess-answers" role="group" aria-label="Your guess">
+        @for (answer of guess.answers; track $index) {
+          <button
+            matButton="outlined"
+            type="button"
+            class="guess-answer"
+            (click)="pickGuess($index); focusTop()"
+          >
+            <app-rich-text [text]="getText(answer)" />
+          </button>
+        }
+      </div>
+    } @else {
+      <!-- What you do stays in English. The explaining switches language. -->
+      <div class="part-heading">
+        <mat-icon class="part-icon">{{ done() ? 'check_circle' : 'touch_app' }}</mat-icon>
+        <h3 class="part-task">{{ part.task }}</h3>
+      </div>
+
+      @if (done()) {
+        <div class="part-result-group" animate.enter="enter-rise">
+          @if (guessCheck(); as check) {
+            <p class="part-guess-result" [attr.lang]="lang()"><app-rich-text [text]="check" /></p>
+          }
+          <!-- The click's own story already explains it, so the card only names it. -->
+          @if (story(); as title) {
+            <p class="part-story">{{ title }}</p>
+          } @else if (part.result; as result) {
+            <p class="part-result" [attr.lang]="lang()">
+              <app-rich-text [text]="getText(result)" />
+            </p>
+          }
+          <p class="part-rule" [attr.lang]="lang()">
+            <app-rich-text [text]="getText(part.rule)" />
+          </p>
+          @if (part.illustration) {
+            <div class="part-picture">
+              <ng-container *ngComponentOutlet="part.illustration" />
+            </div>
+          }
+          @if (part.code; as code) {
+            <app-code-block [code]="code" />
+          }
+          @if (part.why; as why) {
+            <details class="part-why">
+              <summary>Why?</summary>
+              <p class="part-why-text" [attr.lang]="lang()">
+                <app-rich-text [text]="getText(why)" />
+              </p>
+            </details>
+          }
+        </div>
+      } @else if (part.hint; as hint) {
+        <p class="part-hint" [attr.lang]="lang()"><app-rich-text [text]="getText(hint)" /></p>
+      }
+    }
+  </article>
+
+  <div class="parts-footer">
+    @if (partIndex()) {
+      <button matButton type="button" class="part-back" (click)="goBack(); focusTop()">
+        <mat-icon>arrow_back</mat-icon>Back
+      </button>
+    }
+    @if (done()) {
+      <button matButton="filled" type="button" class="part-next" (click)="goNext(); focusTop()">
+        {{ partIndex()! + 1 < count() ? 'Next part' : 'See the summary' }}
+        <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+      </button>
+    } @else {
+      <button matButton="tonal" type="button" class="show-me" (click)="revealPart(); focusTop()">
+        Just show me
+      </button>
+    }
+  </div>
+} @else {
+  <app-lesson-summary [lesson]="lesson()" (restart)="restartParts(); focusTop()" />
+}

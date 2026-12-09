@@ -1,4 +1,4 @@
-import { Lesson } from '../learn/lesson.model';
+import { TabbedLesson } from '../learn/lesson.model';
 import { getPointGroups } from './point-groups';
 
 const lesson = {
@@ -8,7 +8,7 @@ const lesson = {
     { title: 'Basics', from: 0 },
     { title: 'Gotchas', from: 2 },
   ],
-} as unknown as Lesson;
+} as unknown as TabbedLesson;
 
 describe('getPointGroups', () => {
   it('puts each point under the heading before it', () => {

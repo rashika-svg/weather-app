@@ -1,4 +1,4 @@
-import { Lesson } from '../learn/lesson.model';
+import { TabbedLesson } from '../learn/lesson.model';
 import { splitLead } from './text';
 
 export interface ShownPoint {
@@ -13,7 +13,7 @@ export interface ShownGroup {
 }
 
 // The Learn points under their headings, in the language the Hinglish switch asks for.
-export function getPointGroups(lesson: Lesson, inHinglish: boolean): ShownGroup[] {
+export function getPointGroups(lesson: TabbedLesson, inHinglish: boolean): ShownGroup[] {
   const texts = inHinglish ? lesson.hinglish : lesson.points;
   return lesson.groups.map((group, index) => {
     const end = lesson.groups[index + 1]?.from ?? texts.length;

@@ -11,6 +11,8 @@ import { CitySearch } from '../city-search/city-search';
 import { DEFAULT_CITY } from '../constants/default-city';
 import { City } from '../models/city';
 import { CurrentPlace } from '../services/current-place';
+import { ForecastExporter } from '../services/forecast-exporter';
+import { getSavedPlaces, savePlaces } from '../utils/favourites';
 
 const FORECAST_API = 'https://api.open-meteo.com/v1/forecast';
 const GEOCODING_API = 'https://photon.komoot.io/api/';
@@ -135,6 +137,8 @@ describe('WeatherCard', () => {
   // The browser's answer to "where am I?", given by each test when it is ready.
   let foundYou: (place: City) => void;
   let getCurrentCity: ReturnType<typeof vi.fn<() => Promise<City>>>;
+  // Stands in for the real file download, which jsdom cannot do.
+  let exporter: { downloadForecast: ReturnType<typeof vi.fn> };
 
   async function setLocation(place: City) {
     foundYou(place);
@@ -146,10 +150,12 @@ describe('WeatherCard', () => {
     // Like the real service, it gives everyone the same answer.
     const answer = new Promise<City>((resolve) => (foundYou = resolve));
     getCurrentCity = vi.fn(() => answer);
+    exporter = { downloadForecast: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
         { provide: CurrentPlace, useValue: { getCurrentCity } },
+        { provide: ForecastExporter, useValue: exporter },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -227,6 +233,43 @@ describe('WeatherCard', () => {
       expect(getText('.lesson-title')).toContain('Signals');
       expect(getText('.city-name')).toContain('Mysuru');
       http.expectNone((req) => req.url.startsWith(FORECAST_API));
+    });
+
+    describe('and a lesson tab', () => {
+      const MYSURU_CODE_LINK = '/lesson/1?tab=code&city=Mysuru&lat=12.31&lon=76.64';
+      const getSelectedTab = () => getText('app-learn-panel [role="tab"][aria-selected="true"]');
+
+      it('opens that tab, so a refresh lands where you were', async () => {
+        await openLink(MYSURU_CODE_LINK);
+        await answerForecast(createForecast(26), 12.31);
+        await fixture.whenStable();
+        expect(getSelectedTab()).toContain('Code');
+      });
+
+      it('keeps the tab when you pick another city', async () => {
+        await openLink(MYSURU_CODE_LINK);
+        await answerForecast(createForecast(26), 12.31);
+        await pickPlace({ name: 'Paris', latitude: 48.85, longitude: 2.35 });
+        expect(getLink()).toBe('/lesson/1?tab=code&city=Paris&lat=48.85&lon=2.35');
+        await answerForecast(createForecast(18), 48.85);
+      });
+
+      // Back undoes a lesson or a city, not every tab you peeked at.
+      it('leaves tab clicks out of the Back button', async () => {
+        await openLink('/lesson/1?city=Mysuru&lat=12.31&lon=76.64');
+        await answerForecast(createForecast(26), 12.31);
+        await pickPlace({ name: 'Paris', latitude: 48.85, longitude: 2.35 });
+        await answerForecast(createForecast(18), 48.85);
+        await fixture.whenStable();
+
+        await clickElementByText('app-learn-panel [role="tab"]', 'Code');
+        await updateLink();
+        expect(getLink()).toBe('/lesson/1?city=Paris&lat=48.85&lon=2.35&tab=code');
+
+        await goBack();
+        await answerForecast(createForecast(26), 12.31);
+        expect(getLink()).toBe('/lesson/1?city=Mysuru&lat=12.31&lon=76.64');
+      });
     });
 
     it('finds where you are instead when the link is broken', async () => {
@@ -582,6 +625,27 @@ describe('WeatherCard', () => {
       });
     });
 
+    describe('downloading the forecast (injectAsync)', () => {
+      // The exporter's code downloads on the first click, so this waits for it to arrive.
+      async function downloadForecast() {
+        await clickElementByText('.download-forecast', 'CSV');
+        await vi.waitFor(() => expect(exporter.downloadForecast).toHaveBeenCalled());
+      }
+
+      it('saves the five days in the unit on screen', async () => {
+        await clickElementByText('.unit-option', '°F');
+        await downloadForecast();
+        expect(exporter.downloadForecast).toHaveBeenCalledWith('London', expect.any(Array), 'F');
+        expect(exporter.downloadForecast.mock.calls[0][1]).toHaveLength(5);
+      });
+
+      it('sends no request, and tells the story', async () => {
+        await downloadForecast();
+        http.expectNone((req) => req.url.startsWith(FORECAST_API));
+        expect(getText('.caption-handler')).toBe('downloadForecast()');
+      });
+    });
+
     describe('searching for a place', () => {
       async function typeQuery(text: string) {
         const input = card.querySelector<HTMLInputElement>('app-city-search input')!;
@@ -645,6 +709,251 @@ describe('WeatherCard', () => {
         await answerForecast(createForecast(20));
         expect(getText('.temperature')).toContain('20°C');
       });
+    });
+  });
+
+  describe('lesson 7, which you do in parts', () => {
+    const LONDON_LINK = '/lesson/7?city=London&lat=51.51&lon=-0.13';
+    const getAllText = (selector: string) =>
+      [...card.querySelectorAll(selector)].map((element) => element.textContent?.trim());
+
+    async function clickLessonButton(selector: string, label?: string) {
+      const buttons = [...card.querySelectorAll<HTMLButtonElement>(`app-lesson-parts ${selector}`)];
+      buttons.find((button) => !label || button.textContent?.includes(label))!.click();
+      await fixture.whenStable();
+    }
+
+    beforeEach(() => localStorage.clear());
+
+    it('finishes part 1 when you click the star', async () => {
+      await openLink(LONDON_LINK);
+      await answerForecast(createForecast(14), 51.51);
+      expect(getText('.parts-progress')).toContain('Part 1 of 5');
+
+      await clickLessonButton('.guess-answer', 'Now');
+      card.querySelector<HTMLButtonElement>('.favourite')!.click();
+      await fixture.whenStable();
+      expect(getText('.part-story')).toBe('You opened the place form');
+      expect(getText('.part-guess-result')).toContain('You said Now. Correct!');
+    });
+
+    it('finishes part 2 when the rules refuse an empty name', async () => {
+      await openLink(`${LONDON_LINK}&part=2`);
+      await answerForecast(createForecast(14), 51.51);
+      card.querySelector<HTMLButtonElement>('.favourite')!.click();
+      await fixture.whenStable();
+      expect(card.querySelector('app-lesson-parts .part-rule')).toBeNull();
+
+      card.querySelector<HTMLButtonElement>('.place-save')!.click();
+      await fixture.whenStable();
+      expect(getText('.part-story')).toBe('The rules said no');
+    });
+
+    it('opens the summary from the link', async () => {
+      await openLink(`${LONDON_LINK}&part=summary`);
+      await answerForecast(createForecast(14), 51.51);
+      expect(getAllText('.summary-rule').length).toBe(5);
+      expect(card.querySelectorAll('app-question-card').length).toBe(3);
+    });
+
+    it('keeps your part when Back changes the city', async () => {
+      await openLink(LONDON_LINK);
+      await answerForecast(createForecast(14), 51.51);
+      await pickPlace({ name: 'Paris', latitude: 48.85, longitude: 2.35 });
+      await answerForecast(createForecast(18), 48.85);
+
+      await clickLessonButton('.show-me');
+      await clickLessonButton('.part-next');
+      await updateLink();
+      expect(getLink()).toBe('/lesson/7?city=Paris&lat=48.85&lon=2.35&part=2');
+
+      await goBack();
+      await updateLink();
+      expect(getLink()).toBe(`${LONDON_LINK}&part=2`);
+      expect(getText('.parts-progress')).toContain('Part 2 of 5');
+      await answerForecast(createForecast(14), 51.51);
+    });
+
+    it("leaves the last lesson's link alone when Back goes to it", async () => {
+      const lesson6Link = '/lesson/6?city=London&lat=51.51&lon=-0.13';
+      await openLink(lesson6Link);
+      await answerForecast(createForecast(14), 51.51);
+      card.querySelector<HTMLAnchorElement>('.lesson-next')!.click();
+      await updateLink();
+      await fixture.whenStable();
+      await clickLessonButton('.show-me');
+      await clickLessonButton('.part-next');
+      await updateLink();
+      expect(getLink()).toBe(`${LONDON_LINK}&part=2`);
+
+      await goBack();
+      await fixture.whenStable();
+      expect(getLink()).toBe(lesson6Link);
+    });
+
+    // Each one is a state the lesson itself can leave you in: a refresh, a saved place, a skipped part.
+    it.each([
+      [1, "Full star? Pick one you haven't saved"],
+      [3, 'Form closed? Click the star again'],
+      [4, 'Home already saved? Any other name works'],
+      [5, 'No Home saved yet? Save one first'],
+    ])('says how to get past part %i from where you might be', async (part, hint) => {
+      await openLink(`${LONDON_LINK}&part=${part}`);
+      await answerForecast(createForecast(14), 51.51);
+      if (card.querySelector('app-lesson-parts .guess-answer')) {
+        await clickLessonButton('.guess-answer');
+      }
+      expect(getText('app-lesson-parts .part-hint')).toContain(hint);
+    });
+  });
+
+  describe('favourite places (Signal Forms)', () => {
+    const MYSURU_LINK = '/lesson/1?city=Mysuru&lat=12.31&lon=76.64';
+    const PARIS = { name: 'Paris', latitude: 48.85, longitude: 2.35 };
+
+    const getStar = () => card.querySelector<HTMLButtonElement>('.favourite');
+    const getChipNames = () =>
+      [...card.querySelectorAll('.place-chip')].map((chip) => chip.textContent?.trim());
+
+    // The first click downloads the form's file, and whenStable() waits for it.
+    async function openPlaceForm() {
+      getStar()!.click();
+      updateView();
+      await fixture.whenStable();
+    }
+
+    async function typeNickname(text: string) {
+      const input = card.querySelector<HTMLInputElement>('.place-input')!;
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      updateView();
+    }
+
+    // submit() is async, so this waits for it to finish.
+    async function clickSave() {
+      card.querySelector<HTMLButtonElement>('.place-save')!.click();
+      await fixture.whenStable();
+    }
+
+    beforeEach(() => localStorage.clear());
+
+    describe('on a city you picked', () => {
+      beforeEach(async () => {
+        await openLink(MYSURU_LINK);
+        await answerForecast(createForecast(26), 12.31);
+      });
+
+      it('shows an empty star, and no form until you ask', () => {
+        expect(getStar()?.getAttribute('aria-label')).toBe('Save Mysuru as a favourite');
+        expect(card.querySelector('app-place-form')).toBeNull();
+        expect(card.querySelector('app-favourite-places')).toBeNull();
+      });
+
+      it('downloads the form when you click the star', async () => {
+        await openPlaceForm();
+        expect(getText('app-place-form label')).toContain('Save Mysuru as');
+        expect(getNodeValue('placeFormOpen')).toBe('true');
+        expect(getText('.caption-handler')).toBe('placeFormOpen.set(true)');
+      });
+
+      it("writes what you type into the card's newPlace signal, live in the graph", async () => {
+        await openPlaceForm();
+        await typeNickname('Home');
+        expect(getNodeValue('newPlace')).toBe('"Home"');
+      });
+
+      it('saves the place as a chip, fills the star and closes the form', async () => {
+        await openPlaceForm();
+        await typeNickname('Home');
+        await clickSave();
+        expect(getChipNames()).toEqual(['Home']);
+        expect(getStar()?.getAttribute('aria-label')).toBe('Remove Home from favourites');
+        expect(card.querySelector('app-place-form')).toBeNull();
+        expect(getNodeValue('favourites')).toBe('Home');
+        expect(getNodeValue('newPlace')).toBe('""');
+        expect(getText('.caption-handler')).toBe('savePlace()');
+        http.expectNone((req) => req.url.startsWith(FORECAST_API));
+      });
+
+      it('remembers your places after a reload, with an effect', async () => {
+        await openPlaceForm();
+        await typeNickname('Home');
+        await clickSave();
+        expect(getSavedPlaces()).toEqual([
+          { nickname: 'Home', city: { name: 'Mysuru', latitude: 12.31, longitude: 76.64 } },
+        ]);
+        expect(getNodeValue('storage')).toBe('1 saved');
+      });
+
+      it('saves nothing when the rules say no', async () => {
+        await openPlaceForm();
+        await clickSave();
+        expect(getText('.place-error')).toContain('Give it a name');
+        expect(getChipNames()).toEqual([]);
+        expect(getNodeValue('favourites')).toBe('[]');
+      });
+
+      it('tells the story when the rules refuse a save, and saves nothing', async () => {
+        await openPlaceForm();
+        await clickSave();
+        updateView();
+        expect(getText('.caption-action')).toContain('The rules said no');
+        expect(getNodeValue('favourites')).toBe('[]');
+      });
+
+      it('removes the place when you click the full star', async () => {
+        await openPlaceForm();
+        await typeNickname('Home');
+        await clickSave();
+        getStar()!.click();
+        updateView();
+        expect(getChipNames()).toEqual([]);
+        expect(getStar()?.getAttribute('aria-label')).toBe('Save Mysuru as a favourite');
+        expect(getSavedPlaces()).toEqual([]);
+        expect(getText('.caption-action')).toContain('You removed Home');
+      });
+
+      // The card owns the data, so closing the form loses nothing.
+      it('closes the form without saving, and keeps what you typed', async () => {
+        await openPlaceForm();
+        await typeNickname('Hom');
+        card.querySelector<HTMLButtonElement>('.place-close')!.click();
+        updateView();
+        expect(card.querySelector('app-place-form')).toBeNull();
+        expect(getNodeValue('favourites')).toBe('[]');
+        await openPlaceForm();
+        expect(card.querySelector<HTMLInputElement>('.place-input')!.value).toBe('Hom');
+      });
+
+      it('closes the form when you pick another city', async () => {
+        await openPlaceForm();
+        await pickPlace(PARIS);
+        expect(card.querySelector('app-place-form')).toBeNull();
+        await answerForecast(createForecast(18), 48.85);
+      });
+    });
+
+    it('switches to a favourite with one click, like picking it from the search', async () => {
+      savePlaces([{ nickname: 'Holiday', city: PARIS }]);
+      await openLink(MYSURU_LINK);
+      await answerForecast(createForecast(26), 12.31);
+      expect(getChipNames()).toEqual(['Holiday']);
+
+      await clickElementByText('.place-chip', 'Holiday');
+      await updateLink();
+      await answerForecast(createForecast(18), 48.85);
+      expect(getText('.city-name')).toContain('Paris');
+      expect(getLink()).toContain('city=Paris');
+      expect(getStar()?.getAttribute('aria-label')).toBe('Remove Holiday from favourites');
+      expect(card.querySelector('.place-chip')?.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    // A favourite goes in the link when you pick it, and your own location must never go there.
+    it('never offers to save your own location', async () => {
+      await openLink('/lesson/1');
+      await setLocation({ name: 'Your location', latitude: 12.97, longitude: 77.59 });
+      await answerForecast(createForecast(27), 12.97);
+      expect(getStar()).toBeNull();
     });
   });
 });

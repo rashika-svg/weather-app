@@ -1,0 +1,53 @@
+<section class="summary-part">
+  <h3 class="summary-title">The rules</h3>
+  <!-- One language at a time. lang tells screen readers it's Hindi in Latin letters. -->
+  <ol class="summary-rules" [attr.lang]="hinglish.shown() ? 'hi-Latn' : null">
+    @for (rule of rules(); track $index) {
+      <li class="summary-rule"><app-rich-text [text]="rule" /></li>
+    }
+  </ol>
+</section>
+
+<details class="summary-fold all-code">
+  <summary class="fold-label">All the code</summary>
+  <div class="fold-body">
+    @for (file of lesson().code; track file.file) {
+      <app-code-block [title]="file.file" [code]="file.code" />
+    }
+    <div class="compare">
+      <app-code-block class="old-way" tone="old" title="Old way" [code]="lesson().oldWay" />
+      <app-code-block class="new-way" tone="new" title="New way" [code]="lesson().newWay" />
+    </div>
+  </div>
+</details>
+
+@if (notebookQuestions().length) {
+  <section class="summary-part">
+    <h3 class="summary-title">Check yourself</h3>
+    <p class="summary-hint">
+      Answer out loud first, then open it. Your future interviewer says thanks.
+    </p>
+    @for (question of notebookQuestions(); track question.question) {
+      <app-question-card [question]="question" [step]="lesson().step" />
+    }
+  </section>
+}
+
+<details class="summary-fold all-questions" (toggle)="updateAllQuestions($event)">
+  <summary class="fold-label">All the questions ({{ lesson().questions.length }})</summary>
+  <div class="fold-body">
+    @defer (when allQuestionsOpen()) {
+      <app-interview-questions [questions]="lesson().questions" />
+    } @loading (after 300ms) {
+      <p class="summary-hint" role="status">Loading the questions…</p>
+    } @error {
+      <p class="summary-hint" role="alert">
+        The questions didn't download. Check your connection, then reload the page.
+      </p>
+    }
+  </div>
+</details>
+
+<button matButton type="button" class="restart" (click)="restart.emit()">
+  <mat-icon>touch_app</mat-icon>Do the parts again
+</button>

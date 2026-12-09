@@ -9,22 +9,23 @@ import {
   input,
   linkedSignal,
   resource,
-  signal,
   viewChild,
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTab, MatTabGroup } from '@angular/material/tabs';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { getPointGroups } from '@shared/utils/point-groups';
 import { Hinglish } from '../../../core/hinglish/hinglish';
 import { HinglishToggle } from '../../hinglish-toggle/hinglish-toggle';
 import { AnimateChange } from '../../motion/animate-change';
 import { CodeBlock } from '../code-block/code-block';
 import { InterviewQuestions } from '../interview-questions/interview-questions';
-import { Cover, Lesson, Topic } from '../lesson.model';
+import { AppMoment, Cover, isPartsLesson, Lesson, Topic } from '../lesson.model';
+import { LessonParts } from '../lesson-parts/lesson-parts';
 import { NotebookCover } from '../notebook-cover/notebook-cover';
 import { RichText } from '../rich-text/rich-text';
+import { createTabParams, getTabFromLink } from '../tab-link';
 import { TopicMenu } from '../topic-menu/topic-menu';
 
 // The position of the Interview tab, whose code downloads separately.
@@ -42,6 +43,7 @@ const INTERVIEW_TAB = 3;
     CodeBlock,
     HinglishToggle,
     InterviewQuestions,
+    LessonParts,
     NotebookCover,
     RichText,
     RouterLink,
@@ -54,6 +56,12 @@ export class LearnPanel {
   readonly cover = input.required<Cover>();
   readonly topics = input.required<Topic[]>();
   readonly step = input.required<number>();
+  // The tab the link names, like ?tab=code. The router hands it to the page, and the page hands it here.
+  readonly tab = input<unknown>();
+  // The part the link names, like ?part=3, for a lesson in parts.
+  readonly part = input<unknown>();
+  // What you just did in the app, so a lesson in parts can tell when you've done its task.
+  readonly moment = input<AppMoment>({ action: null, values: {} });
 
   // The cover is page 0, because developers count from zero. So each lesson's step is also its position here.
   protected readonly pages = computed(() => [{ step: 0, title: 'Cover' }, ...this.topics()]);
@@ -78,17 +86,38 @@ export class LearnPanel {
   });
 
   // Lives here, so you stay on the same tab when the lesson changes.
-  protected readonly selectedTab = signal(0);
+  // It starts from the link, so a refresh or a shared link opens the same tab.
+  protected readonly selectedTab = linkedSignal(() => getTabFromLink(this.tab()));
   protected readonly interviewTab = INTERVIEW_TAB;
   protected readonly hinglish = inject(Hinglish);
 
+  // The shown lesson, if it's one you do in parts.
+  protected readonly partsLesson = computed(() => {
+    const lesson = this.shownLesson();
+    return lesson && isPartsLesson(lesson) ? lesson : undefined;
+  });
+
+  // The shown lesson, if it's one with tabs.
+  protected readonly tabbedLesson = computed(() => {
+    const lesson = this.shownLesson();
+    return lesson && !isPartsLesson(lesson) ? lesson : undefined;
+  });
+
   // The Learn points under their headings, in English or Hinglish.
   protected readonly pointGroups = computed(() => {
-    const lesson = this.shownLesson();
+    const lesson = this.tabbedLesson();
     return lesson ? getPointGroups(lesson, this.hinglish.shown()) : [];
   });
 
+  // The Try it steps, in English or Hinglish.
+  protected readonly tryItSteps = computed(() => {
+    const lesson = this.tabbedLesson();
+    if (!lesson) return [];
+    return this.hinglish.shown() ? lesson.tryItHinglish : lesson.tryIt;
+  });
+
   private readonly document = inject(DOCUMENT);
+  private readonly router = inject(Router);
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
 
   constructor() {
@@ -100,6 +129,16 @@ export class LearnPanel {
       body.scrollTop = 0;
       // On a phone the whole page scrolls instead, so bring the lesson back into view.
       if (body.getBoundingClientRect().top < 0) body.scrollIntoView();
+    });
+  }
+
+  // replaceUrl: Back undoes a lesson or a city, not every tab you peeked at.
+  protected updateTab(index: number) {
+    this.selectedTab.set(index);
+    this.router.navigate([], {
+      queryParams: createTabParams(index),
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
     });
   }
 

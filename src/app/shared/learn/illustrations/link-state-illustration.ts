@@ -41,6 +41,12 @@ import { MatIcon } from '@angular/material/icon';
   `,
 })
 export class LinkStateIllustration {
-  protected readonly linkParts = ['/lesson/5', '?city=Paris', '&lat=48.85', '&lon=2.35'];
-  protected readonly inputNames = ['step()', 'cityName()', 'lat()', 'lon()'];
+  protected readonly linkParts = [
+    '/lesson/5',
+    '?city=Paris',
+    '&lat=48.85',
+    '&lon=2.35',
+    '&tab=code',
+  ];
+  protected readonly inputNames = ['step()', 'cityName()', 'lat()', 'lon()', 'tab()'];
 }

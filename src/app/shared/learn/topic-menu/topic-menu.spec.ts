@@ -63,6 +63,14 @@ describe('TopicMenu', () => {
     ]);
   });
 
+  it('leaves the part behind, because each lesson has its own parts', async () => {
+    await openLesson('/lesson/1?city=Mysuru&lat=12.31&lon=76.64&part=2', 1);
+    expect(getOptions().map((option) => option.getAttribute('href'))).toEqual([
+      '/lesson/1?city=Mysuru&lat=12.31&lon=76.64',
+      '/lesson/2?city=Mysuru&lat=12.31&lon=76.64',
+    ]);
+  });
+
   it('marks the current topic, and puts the keyboard focus on it when the menu opens', async () => {
     await openLesson('/lesson/2', 2);
     const [first, second] = getOptions();
