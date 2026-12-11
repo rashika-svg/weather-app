@@ -16,7 +16,6 @@ describe('IntroWallpaper', () => {
     ['glow', '.art-glow'],
     ['grid', '.art-grid'],
     ['motifs', '.art-motifs'],
-    ['paper', '.art-paper'],
   ] as const)('draws only the %s', async (look, selector) => {
     fixture.componentRef.setInput('look', look);
     await fixture.whenStable();

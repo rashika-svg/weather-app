@@ -22,7 +22,6 @@ interface LessonBase {
   code: CodeFile[];
   oldWay: string;
   newWay: string;
-  questions: InterviewQuestion[];
 }
 
 // A lesson you do one part at a time, then revise from its summary.
@@ -94,10 +93,14 @@ export interface PointGroup {
 }
 
 // What the menu needs. The lesson itself downloads when you open it.
+// Downloads a lesson's question file. Only the interview page, a summary and the Interview tab need it.
+export type QuestionLoader = () => Promise<InterviewQuestion[]>;
+
 export interface Topic {
   step: number;
   title: string;
   load: () => Promise<Lesson>;
+  loadQuestions: QuestionLoader;
 }
 
 // The front of the lesson notebook.

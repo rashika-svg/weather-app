@@ -1,0 +1,11 @@
+@use 'mixins' as *;
+@use 'tailwind-theme';
+
+// On, the book turns the theme's colour, so you can see at a glance that reading mode is on.
+.reading-button {
+  @include smooth(color);
+
+  &[aria-pressed='true'] {
+    @apply text-primary;
+  }
+}

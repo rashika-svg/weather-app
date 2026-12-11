@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { Hinglish } from '../../core/hinglish/hinglish';
+import { Theme } from '../../core/theme/theme';
 import { Wallpaper } from '../../core/wallpaper/wallpaper';
 import { Intro } from './intro';
 
@@ -28,9 +29,15 @@ describe('Intro', () => {
   }
 
   it('draws the background you picked behind the page', () => {
-    TestBed.inject(Wallpaper).updateLook('paper');
+    TestBed.inject(Wallpaper).updateLook('motifs');
     TestBed.tick();
-    expect(page.querySelector('app-intro-wallpaper .art-paper')).not.toBeNull();
+    expect(page.querySelector('app-intro-wallpaper .art-motifs')).not.toBeNull();
+  });
+
+  it('keeps the background in reading mode, drawn on the paper', () => {
+    TestBed.inject(Theme).toggleReading();
+    TestBed.tick();
+    expect(page.querySelector('app-intro-wallpaper')).not.toBeNull();
   });
 
   it('says what the app is, with the tagline', () => {

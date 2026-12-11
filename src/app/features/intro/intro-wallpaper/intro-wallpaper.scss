@@ -1,6 +1,4 @@
 @use 'tailwind-theme';
-@use 'variables' as *;
-@use 'functions' as *;
 
 // Fixed behind the whole window and under the page's words, so it stays put while the page scrolls.
 :host {
@@ -74,13 +72,4 @@
   stroke-width: 1.25px;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-// A warm page, like an e-reader's, with a faint grain.
-.art-paper {
-  background: themed($paper-color);
-}
-
-.paper-grain {
-  opacity: 0.08;
 }

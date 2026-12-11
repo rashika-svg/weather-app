@@ -1,14 +1,13 @@
 import { Service, signal } from '@angular/core';
 import { getSavedChoice, saveChoice } from '@shared/utils/storage';
 
-export type WallpaperLook = 'glow' | 'grid' | 'motifs' | 'paper';
+export type WallpaperLook = 'glow' | 'grid' | 'motifs';
 
 // The choices in the background menu. The art itself is drawn by IntroWallpaper.
 export const WALLPAPER_LOOKS: { id: WallpaperLook; name: string }[] = [
   { id: 'glow', name: 'Glow' },
   { id: 'grid', name: 'Grid' },
   { id: 'motifs', name: 'Motifs' },
-  { id: 'paper', name: 'Paper' },
 ];
 
 const LOOK_KEY = 'weather-app-wallpaper';

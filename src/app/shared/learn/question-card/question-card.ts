@@ -33,7 +33,8 @@ export class QuestionCard {
   private readonly key = computed(() => getQuestionKey(this.step(), this.question()));
   protected readonly mark = computed(() => this.progress.marks()[this.key()]);
 
+  // Pressing your mark again takes it off.
   protected markQuestion(mark: QuestionMark) {
-    this.progress.markQuestion(this.key(), mark);
+    this.progress.markQuestion(this.key(), mark === this.mark() ? undefined : mark);
   }
 }

@@ -16,6 +16,24 @@ describe('Theme', () => {
     localStorage.clear();
     delete root.dataset['mode'];
     delete root.dataset['color'];
+    delete root.dataset['reading'];
+  });
+
+  describe('reading mode', () => {
+    it('starts off', () => {
+      expect(startTheme().reading()).toBe(false);
+      expect(root.dataset['reading']).toBe('off');
+    });
+
+    it('turns on with a fade, and remembers it for next time', () => {
+      const playTransition = vi.spyOn(TestBed.inject(PageTransition), 'playTransition');
+      startTheme().toggleReading();
+      TestBed.tick();
+      expect(playTransition).toHaveBeenCalledWith('theme', expect.any(Function));
+      expect(root.dataset['reading']).toBe('on');
+      TestBed.resetTestingModule();
+      expect(startTheme().reading()).toBe(true);
+    });
   });
 
   describe('colours', () => {

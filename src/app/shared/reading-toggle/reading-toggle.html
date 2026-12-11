@@ -1,0 +1,12 @@
+<!-- One name that stays the same, pressed or not, so screen readers say "Reading mode, pressed". -->
+<button
+  matIconButton
+  type="button"
+  class="reading-button"
+  aria-label="Reading mode"
+  title="Reading mode"
+  [attr.aria-pressed]="theme.reading()"
+  (click)="theme.toggleReading()"
+>
+  <mat-icon [class.is-filled]="theme.reading()">menu_book</mat-icon>
+</button>

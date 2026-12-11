@@ -1,0 +1,95 @@
+<!-- One sheet of notebook paper: the questions in handwriting, the code in the code font. -->
+<div class="interview">
+  <header class="interview-header">
+    <h1 class="interview-title">Interview prep</h1>
+    <p class="interview-intro">
+      Say your answer out loud, then open it. Mark it Got it or Again, and come back for the Agains.
+      Talking to your screen is normal here.
+    </p>
+  </header>
+
+  @if (topics.hasValue()) {
+    <p class="interview-score">
+      You've got {{ score().got }} of {{ score().total }}{{ openRow() ? ' in this topic' : '' }}.
+    </p>
+
+    <!-- Links, so a refresh or a shared link keeps the filter. replaceUrl: Back skips them. -->
+    <nav class="interview-filters" aria-label="Filter the questions">
+      @for (item of filters; track item.id) {
+        <a
+          class="filter-link"
+          routerLink="/interview"
+          [queryParams]="{ show: item.id === 'all' ? null : item.id }"
+          queryParamsHandling="merge"
+          [replaceUrl]="true"
+          [class.is-current]="item.id === filter()"
+          [attr.aria-current]="item.id === filter() ? 'true' : null"
+        >
+          {{ item.name }} <span class="filter-count">{{ counts()[item.id] }}</span>
+        </a>
+      }
+    </nav>
+
+    @if (openRow(); as row) {
+      <section class="interview-topic" aria-labelledby="topic-title">
+        <div class="topic-heading">
+          <h2 #topicTitle id="topic-title" class="topic-title" tabindex="-1">
+            {{ row.step }}. {{ row.title }}
+          </h2>
+          <div class="topic-actions">
+            <a
+              matButton
+              class="all-topics"
+              routerLink="/interview"
+              [queryParams]="{ lesson: null }"
+              queryParamsHandling="merge"
+            >
+              <mat-icon>arrow_back</mat-icon>All topics
+            </a>
+            <a matButton class="open-lesson" [routerLink]="['/lesson', row.step]">
+              <mat-icon>menu_book</mat-icon>Open the lesson
+            </a>
+          </div>
+        </div>
+        @for (question of row.questions; track question.question) {
+          <app-question-card [question]="question" [step]="row.step" />
+        } @empty {
+          <p class="interview-empty">{{ emptyText() }}</p>
+        }
+      </section>
+    } @else if (listedRows().length) {
+      <ol class="topic-list">
+        @for (row of listedRows(); track row.step) {
+          <li>
+            <a
+              class="topic-link"
+              routerLink="/interview"
+              [queryParams]="{ lesson: row.step }"
+              queryParamsHandling="merge"
+              [attr.data-step]="row.step"
+            >
+              <span class="topic-number">{{ row.step }}</span>
+              <span class="topic-name">{{ row.title }}</span>
+              <span class="topic-count">
+                {{ row.questions.length }}
+                {{ row.questions.length === 1 ? 'question' : 'questions' }} · {{ row.got }} of
+                {{ row.total }} got it
+              </span>
+            </a>
+          </li>
+        }
+      </ol>
+    } @else {
+      <p class="interview-empty">{{ emptyText() }}</p>
+    }
+  } @else if (topics.error()) {
+    <div class="interview-error" role="alert">
+      <p class="interview-error-text">
+        The questions didn't download. Check your connection, then reload the page.
+      </p>
+      <button matButton="filled" type="button" (click)="reloadPage()">Reload the page</button>
+    </div>
+  } @else {
+    <p class="interview-loading" role="status">Loading the questions…</p>
+  }
+</div>

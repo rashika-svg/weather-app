@@ -6,18 +6,19 @@ describe('Wallpaper', () => {
     localStorage.clear();
   });
 
-  it('offers a glow, a grid, motifs and paper, and starts on the glow', () => {
-    expect(WALLPAPER_LOOKS.map((look) => look.name)).toEqual(['Glow', 'Grid', 'Motifs', 'Paper']);
+  it('offers a glow, a grid and motifs, and starts on the glow', () => {
+    expect(WALLPAPER_LOOKS.map((look) => look.name)).toEqual(['Glow', 'Grid', 'Motifs']);
     expect(TestBed.inject(Wallpaper).look()).toBe('glow');
   });
 
   it('starts on the look you saved last time', () => {
-    localStorage.setItem('weather-app-wallpaper', 'paper');
-    expect(TestBed.inject(Wallpaper).look()).toBe('paper');
+    localStorage.setItem('weather-app-wallpaper', 'motifs');
+    expect(TestBed.inject(Wallpaper).look()).toBe('motifs');
   });
 
-  it('goes back to the glow for the horizon, which is gone', () => {
-    localStorage.setItem('weather-app-wallpaper', 'horizon');
+  // The horizon is gone, and paper became reading mode.
+  it.each(['horizon', 'paper'])('goes back to the glow for %s', (look) => {
+    localStorage.setItem('weather-app-wallpaper', look);
     expect(TestBed.inject(Wallpaper).look()).toBe('glow');
   });
 

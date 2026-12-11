@@ -39,6 +39,12 @@ describe('routes', () => {
     expect(page?.tagName).toBe('APP-WEATHER-CARD');
   });
 
+  it('opens interview prep on a page of its own', async () => {
+    await openLink('/interview?lesson=7');
+    expect(page?.tagName).toBe('APP-INTERVIEW');
+    expect(TestBed.inject(Title).getTitle()).toBe('Interview prep · Angular 22 Lab');
+  });
+
   it.each([
     '/lesson',
     '/lesson/99',

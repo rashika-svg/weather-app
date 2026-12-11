@@ -91,6 +91,11 @@ export class LearnPanel {
   protected readonly interviewTab = INTERVIEW_TAB;
   protected readonly hinglish = inject(Hinglish);
 
+  // The topic of the lesson on screen, which can lag behind the link while the next one downloads.
+  protected readonly shownTopic = computed(() =>
+    this.topics().find((topic) => topic.step === this.shownLesson()?.step),
+  );
+
   // The shown lesson, if it's one you do in parts.
   protected readonly partsLesson = computed(() => {
     const lesson = this.shownLesson();
@@ -107,6 +112,13 @@ export class LearnPanel {
   protected readonly pointGroups = computed(() => {
     const lesson = this.tabbedLesson();
     return lesson ? getPointGroups(lesson, this.hinglish.shown()) : [];
+  });
+
+  // A lesson's questions download only once you open its Interview tab.
+  protected readonly tabQuestions = resource({
+    params: () =>
+      this.selectedTab() === INTERVIEW_TAB && this.tabbedLesson() ? this.shownTopic() : undefined,
+    loader: ({ params: topic }) => topic.loadQuestions(),
   });
 
   // The Try it steps, in English or Hinglish.

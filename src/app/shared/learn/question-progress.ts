@@ -1,4 +1,4 @@
-import { Service, signal } from '@angular/core';
+import { DOCUMENT, inject, Service, signal } from '@angular/core';
 import { getSavedChoice, saveChoice } from '@shared/utils/storage';
 import { InterviewQuestion } from './lesson.model';
 
@@ -28,8 +28,19 @@ function readMarks(): Record<string, QuestionMark> {
 export class QuestionProgress {
   readonly marks = signal(readMarks());
 
-  markQuestion(key: string, mark: QuestionMark) {
-    this.marks.update((marks) => ({ ...marks, [key]: mark }));
-    saveChoice(QUESTIONS_KEY, JSON.stringify(this.marks()));
+  constructor() {
+    // Another tab saved a mark, like the interview page while this tab shows a summary.
+    inject(DOCUMENT).defaultView?.addEventListener('storage', (event) => {
+      if (event.key === QUESTIONS_KEY) this.marks.set(readMarks());
+    });
+  }
+
+  // No mark clears it. It starts from both copies, so neither blocked storage nor another tab loses marks.
+  markQuestion(key: string, mark: QuestionMark | undefined) {
+    const marks = { ...this.marks(), ...readMarks() };
+    if (mark) marks[key] = mark;
+    else delete marks[key];
+    saveChoice(QUESTIONS_KEY, JSON.stringify(marks));
+    this.marks.set(marks);
   }
 }

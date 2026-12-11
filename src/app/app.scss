@@ -2,8 +2,9 @@
 @use 'tailwind-theme';
 
 // On big screens the app fills the window exactly, and each pane scrolls on its own.
+// Nothing may spill past it, or the window gets a scrollbar that squeezes the page, like the cover swinging open.
 :host {
-  @apply flex min-h-dvh flex-col lg:h-dvh;
+  @apply flex min-h-dvh flex-col lg:h-dvh lg:overflow-clip;
 }
 
 .top-bar {
@@ -37,6 +38,20 @@
 // Pushed to the far right of the bar.
 .top-actions {
   @apply ml-auto flex items-center gap-1;
+}
+
+// The words are still read out on a phone, where only the icon fits.
+.interview-link-text {
+  @apply max-sm:sr-only;
+}
+
+// .top-actions makes it beat Material's own button rules, which come later. Only the icon fits on a phone.
+.top-actions .interview-link {
+  @apply max-sm:min-w-0 max-sm:px-2.5;
+
+  &.is-current {
+    @apply bg-secondary-container text-on-secondary-container;
+  }
 }
 
 .page {

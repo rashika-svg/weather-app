@@ -19,7 +19,7 @@ import { MatIcon } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { Hinglish } from '../../../core/hinglish/hinglish';
 import { CodeBlock } from '../code-block/code-block';
-import { AppMoment, Bilingual, PartsLesson } from '../lesson.model';
+import { AppMoment, Bilingual, PartsLesson, QuestionLoader } from '../lesson.model';
 import { LessonSummary } from '../lesson-summary/lesson-summary';
 import { createPartParams, getPartFromLink, PartPosition } from '../part-link';
 import { RichText } from '../rich-text/rich-text';
@@ -55,6 +55,8 @@ export class LessonParts {
   readonly linkPart = input<unknown>();
   // False while the next lesson downloads and this one is still on screen: the link is that lesson's.
   readonly ownsLink = input(true);
+  // For the summary, which downloads the lesson's questions.
+  readonly loadQuestions = input<QuestionLoader>();
 
   // Its source is the lesson, so another lesson starts again at part 1.
   protected readonly progress = linkedSignal<PartsLesson, PartsProgress>({

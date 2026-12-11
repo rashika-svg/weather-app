@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { InterviewQuestion } from '../lesson.model';
 import { QuestionCard } from './question-card';
+import { QuestionProgress } from '../question-progress';
 
 const QUESTION: InterviewQuestion = {
   question: 'What does `submit()` do?',
@@ -92,5 +93,13 @@ describe('QuestionCard', () => {
     await click('.mark-again');
     expect(again().getAttribute('aria-pressed')).toBe('true');
     expect(gotIt().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('clears your mark when you press it again', async () => {
+    await createCard();
+    await click('.mark-got-it');
+    await click('.mark-got-it');
+    expect(card.querySelector('.mark-got-it')?.getAttribute('aria-pressed')).toBe('false');
+    expect(TestBed.inject(QuestionProgress).marks()).toEqual({});
   });
 });

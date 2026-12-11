@@ -38,6 +38,7 @@
             [moment]="moment()"
             [linkPart]="part()"
             [ownsLink]="parts.step === step()"
+            [loadQuestions]="shownTopic()?.loadQuestions"
           />
         } @placeholder {
           <p class="lesson-loading" role="status">Loading the lesson…</p>
@@ -123,7 +124,15 @@
             <div class="section">
               <!-- Downloads in the background, so it's usually ready before you open the tab. -->
               @defer (when selectedTab() === interviewTab; prefetch on idle) {
-                <app-interview-questions [questions]="current.questions" />
+                @if (tabQuestions.hasValue()) {
+                  <app-interview-questions [questions]="tabQuestions.value()" />
+                } @else if (tabQuestions.error()) {
+                  <p class="lesson-error-text questions-error" role="alert">
+                    The questions didn't download. Check your connection, then reload the page.
+                  </p>
+                } @else {
+                  <p class="lesson-loading" role="status">Loading the questions…</p>
+                }
               } @loading (after 300ms) {
                 <p class="lesson-loading" role="status">Loading the questions…</p>
               } @error {

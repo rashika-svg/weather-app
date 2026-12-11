@@ -7,7 +7,7 @@ import {
 } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { Hinglish } from '../../../core/hinglish/hinglish';
-import { Cover, Lesson, PartsLesson, Topic } from '../lesson.model';
+import { Cover, InterviewQuestion, Lesson, PartsLesson, Topic } from '../lesson.model';
 import { LearnPanel } from './learn-panel';
 
 @Component({ selector: 'app-test-picture', template: '<p class="test-picture">picture</p>' })
@@ -30,7 +30,6 @@ const lessons: Lesson[] = [
     code: [{ file: 'weather-card.ts', code: 'class WeatherCard {}' }],
     oldWay: 'NgModule',
     newWay: 'standalone',
-    questions: [{ question: 'What is a component?', answer: 'A block of the page.' }],
   },
   {
     step: 2,
@@ -44,17 +43,22 @@ const lessons: Lesson[] = [
     code: [{ file: 'weather-card.ts', code: "signal('C')" }],
     oldWay: 'getter',
     newWay: 'computed',
-    questions: [
-      {
-        question: 'What is a signal?',
-        answer: 'A box that tells readers.',
-        illustration: TestPicture,
-        example: '{{ unit() }}',
-        trap: 'Setting the same value does nothing.',
-      },
-    ],
   },
 ];
+
+// Each lesson's question file.
+const questionFiles: Record<number, InterviewQuestion[]> = {
+  1: [{ question: 'What is a component?', answer: 'A block of the page.' }],
+  2: [
+    {
+      question: 'What is a signal?',
+      answer: 'A box that tells readers.',
+      illustration: TestPicture,
+      example: '{{ unit() }}',
+      trap: 'Setting the same value does nothing.',
+    },
+  ],
+};
 
 // A lesson you do, one part at a time.
 const partsLesson: PartsLesson = {
@@ -77,7 +81,6 @@ const partsLesson: PartsLesson = {
   code: [],
   oldWay: '',
   newWay: '',
-  questions: [],
 };
 
 const cover: Cover = { title: 'Notebook', subtitle: 'Notes', icon: 'cloud', label: [] };
@@ -86,8 +89,9 @@ describe('LearnPanel', () => {
   let fixture: ComponentFixture<LearnPanel>;
   let panel: HTMLElement;
   let downloaded: number[];
+  let questionsDownloaded: number[];
 
-  // Each topic remembers that its lesson was downloaded.
+  // Each topic remembers that its lesson, or its questions, were downloaded.
   const createTopic = (lesson: Lesson): Topic => ({
     step: lesson.step,
     title: lesson.title,
@@ -95,12 +99,17 @@ describe('LearnPanel', () => {
       downloaded.push(lesson.step);
       return lesson;
     },
+    loadQuestions: async () => {
+      questionsDownloaded.push(lesson.step);
+      return questionFiles[lesson.step] ?? [];
+    },
   });
 
   beforeEach(async () => {
     localStorage.clear();
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     downloaded = [];
+    questionsDownloaded = [];
     fixture = TestBed.createComponent(LearnPanel);
     fixture.componentRef.setInput('cover', cover);
     fixture.componentRef.setInput('topics', lessons.map(createTopic));
@@ -360,6 +369,24 @@ describe('LearnPanel', () => {
     expect(panel.querySelector('app-interview-questions')).toBeNull();
     await showTab('Interview');
     expect(panel.querySelector('app-interview-questions')).not.toBeNull();
+  });
+
+  it("downloads a lesson's questions only when you open the Interview tab", async () => {
+    await showTab('Learn');
+    expect(questionsDownloaded).toEqual([]);
+    await showTab('Interview');
+    expect(questionsDownloaded).toEqual([1]);
+    expect(getText('.question-title')).toContain('What is a component?');
+  });
+
+  it("says so when the questions don't download", async () => {
+    const offline = (topic: Topic): Topic => ({
+      ...topic,
+      loadQuestions: () => Promise.reject(new Error('offline')),
+    });
+    fixture.componentRef.setInput('topics', lessons.map(createTopic).map(offline));
+    await showTab('Interview');
+    expect(getText('.questions-error')).toContain("The questions didn't download");
   });
 
   it('shows questions with answer, picture, example and trap on the Interview tab', async () => {

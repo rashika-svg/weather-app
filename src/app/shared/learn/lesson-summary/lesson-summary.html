@@ -21,32 +21,34 @@
   </div>
 </details>
 
-@if (notebookQuestions().length) {
-  <section class="summary-part">
-    <h3 class="summary-title">Check yourself</h3>
-    <p class="summary-hint">
-      Answer out loud first, then open it. Your future interviewer says thanks.
-    </p>
-    @for (question of notebookQuestions(); track question.question) {
-      <app-question-card [question]="question" [step]="lesson().step" />
-    }
-  </section>
-}
-
-<details class="summary-fold all-questions" (toggle)="updateAllQuestions($event)">
-  <summary class="fold-label">All the questions ({{ lesson().questions.length }})</summary>
-  <div class="fold-body">
-    @defer (when allQuestionsOpen()) {
-      <app-interview-questions [questions]="lesson().questions" />
-    } @loading (after 300ms) {
-      <p class="summary-hint" role="status">Loading the questions…</p>
-    } @error {
-      <p class="summary-hint" role="alert">
-        The questions didn't download. Check your connection, then reload the page.
+@if (questions.hasValue()) {
+  @if (notebookQuestions().length) {
+    <section class="summary-part">
+      <h3 class="summary-title">Check yourself</h3>
+      <p class="summary-hint">
+        Answer out loud first, then open it. Your future interviewer says thanks.
       </p>
-    }
-  </div>
-</details>
+      @for (question of notebookQuestions(); track question.question) {
+        <app-question-card [question]="question" [step]="lesson().step" />
+      }
+    </section>
+  }
+  <!-- The rest wait on the interview page, with only this lesson's questions showing. -->
+  <a
+    matButton="tonal"
+    class="more-questions"
+    routerLink="/interview"
+    [queryParams]="{ lesson: lesson().step }"
+  >
+    <mat-icon>quiz</mat-icon>More questions on this topic ({{ questions.value().length }})
+  </a>
+} @else if (questions.error()) {
+  <p class="summary-hint questions-status" role="alert">
+    The questions didn't download. Check your connection, then reload the page.
+  </p>
+} @else if (questions.isLoading()) {
+  <p class="summary-hint questions-status" role="status">Loading the questions…</p>
+}
 
 <button matButton type="button" class="restart" (click)="restart.emit()">
   <mat-icon>touch_app</mat-icon>Do the parts again

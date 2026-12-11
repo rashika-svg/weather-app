@@ -61,8 +61,41 @@ $insight-container: (#ffdf99, #5c4300);
 $highlighter-color: (rgb(255 226 64 / 60%), #eddc80);
 $highlighter-text-color: #1a1c00;
 
-// The intro's Paper background: warm like an e-reader's page, and a soft black in dark mode.
-$paper-color: (#f5f0e6, #1d1c1a);
+// Reading mode's paper, like an e-reader's sepia page. Dark is a dim sepia, unlike the normal dark page.
+$paper-light: (
+  'background': #f7f1e5,
+  'surface': #f7f1e5,
+  'surface-dim': #e4dccc,
+  'surface-bright': #fdf9f1,
+  'surface-container-lowest': #fdf9f1,
+  'surface-container-low': #f2ebde,
+  'surface-container': #ece4d5,
+  'surface-container-high': #e6ddcc,
+  'surface-container-highest': #e0d6c4,
+  'surface-variant': #e8dfce,
+  'on-surface': #2a251e,
+  'on-surface-variant': #5a5142,
+  'outline-variant': #d5c9b3,
+);
+
+$paper-dark: (
+  'background': #221d17,
+  'surface': #221d17,
+  'surface-dim': #221d17,
+  'surface-bright': #403930,
+  'surface-container-lowest': #1c1813,
+  'surface-container-low': #29231c,
+  'surface-container': #2e2820,
+  'surface-container-high': #383128,
+  'surface-container-highest': #433b30,
+  'surface-variant': #4a4236,
+  'on-surface': #ece3d2,
+  'on-surface-variant': #d0c5b1,
+  'outline-variant': #4f463a,
+);
+
+// Reading mode's paper grain: a small tile of grey noise that the browser draws from this SVG.
+$paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23grain)'/%3E%3C/svg%3E");
 
 // The sky behind the weather: (top, bottom) for each kind of weather. Deep enough for white text.
 $sky-clear: (#0b57d0, #3d7fe0);

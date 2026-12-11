@@ -31,11 +31,11 @@ describe('WallpaperPicker', () => {
     expect(title?.textContent).toBe('Background');
   });
 
-  it('offers four backgrounds, with the current one picked', () => {
+  it('offers three backgrounds, with the current one picked', () => {
     const names = getOptions().map(
       (option) => option.querySelector('.wallpaper-name')?.textContent,
     );
-    expect(names).toEqual(['Glow', 'Grid', 'Motifs', 'Paper']);
+    expect(names).toEqual(['Glow', 'Grid', 'Motifs']);
     expect(getRadio('Glow').checked).toBe(true);
     expect(getRadio('Grid').checked).toBe(false);
   });

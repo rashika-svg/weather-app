@@ -26,7 +26,7 @@ Built by [Rashika Varshney](https://github.com/rashika-svg).
 7. **Click a box in the graph.** It shows you its code and where its value is on the screen. It also has opinions.
 8. **Copy the link and send it to a friend.** They'll see the same lesson, the same tab and the city you picked. They may not thank you for the homework.
 9. **Turn on Hinglish.** Every lesson point and Try it step switches to Hinglish: Hindi and English mixed, the way people actually explain code. The jokes and highlights come along too.
-10. **Open the Interview tab.** Say your answer out loud, then check it. Your flatmates will have questions too.
+10. **Open Interview prep in the top bar.** Say your answer out loud, then check it and mark it Got it or Again. Your flatmates will have questions too.
 
 ## Features
 
@@ -36,6 +36,7 @@ Built by [Rashika Varshney](https://github.com/rashika-svg).
 - 🕸️ **Signal graph:** the app's real signals, their live values and what each action changed. It's gossip, but strongly typed.
 - 🕵️ **What just happened:** a detective's report on your last action, with the old and new values as evidence.
 - 🎓 **Lessons:** components, signals, async reactivity, search with location and air quality, routing with lazy loading, `@defer` with performance, and Signal Forms. Each one only downloads when you open it, because the app practises what it teaches. Signal Forms is the first you learn by doing: one task at a time, then a summary and a few questions to check yourself. The others still have Learn, Try it, Code and Interview tabs, for now.
+- 🎤 **Interview prep:** every lesson's interview questions on one page, one topic at a time. Answer out loud, open the answer, then mark it Got it or Again. The Agains wait for you, like the dishes. Your marks stay in your browser, and each lesson's summary shares them.
 - 📓 **A notebook for the lessons:** a spiral notebook with a cloth cover, ruled lines, divider tabs and pages that turn. Everything is handwritten except the code, because nobody wants to debug a handwritten semicolon. Key phrases are highlighted, but not whole pages, unlike that one friend's notes. The text even sits on the lines, which is more than most of us managed at school.
 - 🗣️ **Explain in Hinglish:** one switch shows every lesson point and Try it step in Hinglish instead, Hindi and English mixed, with the same jokes and highlights. On the intro, it explains the technical part of each step. The interview answers stay in English, because that's how you'll say them.
 - 🔗 **Links with a memory:** the link remembers your lesson, the tab or part you're on and the city you picked. You can refresh, go Back or share it without losing your place. Back skips the tabs and parts you only peeked at. Wrong links open a page that had a 0% chance of existing.

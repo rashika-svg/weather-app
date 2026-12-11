@@ -21,6 +21,12 @@ export const routes: Routes = [
   },
   // Not lazy: almost everyone opens it, so loading it later would only add a wait.
   { path: 'lesson/:step', component: WeatherCard, canMatch: [checkLesson] },
+  // Lazy: only people practising for an interview download it, with every lesson's questions.
+  {
+    path: 'interview',
+    title: 'Interview prep · Angular 22 Lab',
+    loadComponent: () => import('./features/interview/interview').then((file) => file.Interview),
+  },
   // Lazy: most people never see this page, so it only downloads for someone who gets lost.
   {
     path: '**',

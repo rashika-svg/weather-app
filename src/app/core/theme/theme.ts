@@ -15,6 +15,7 @@ export const THEME_COLORS: { id: ThemeColor; name: string }[] = [
 
 const MODE_KEY = 'weather-app-theme';
 const COLOR_KEY = 'weather-app-color';
+const READING_KEY = 'weather-app-reading';
 
 // New in v22: @Service() is the short way to write @Injectable({ providedIn: 'root' }).
 @Service()
@@ -24,13 +25,16 @@ export class Theme {
   // Your saved choice wins. Without one, the page starts the way your system is set.
   readonly mode = signal<ThemeMode>(getSavedMode() ?? getSystemMode());
   readonly color = signal<ThemeColor>(getSavedColor() ?? 'ocean');
+  // Reading mode turns the whole app into warm paper. It stays off unless you turned it on.
+  readonly reading = signal(getSavedChoice(READING_KEY) === 'on');
 
   constructor() {
     const root = inject(DOCUMENT).documentElement;
-    // The CSS only looks at data-mode and data-color, so this effect is the whole bridge to the page.
+    // The CSS only looks at data-mode, data-color and data-reading, so this effect is the whole bridge to the page.
     effect(() => {
       root.dataset['mode'] = this.mode();
       root.dataset['color'] = this.color();
+      root.dataset['reading'] = this.reading() ? 'on' : 'off';
     });
   }
 
@@ -38,6 +42,12 @@ export class Theme {
     const next = this.mode() === 'dark' ? 'light' : 'dark';
     saveChoice(MODE_KEY, next);
     this.pageTransition.playTransition('theme', () => this.mode.set(next));
+  }
+
+  toggleReading() {
+    const next = !this.reading();
+    saveChoice(READING_KEY, next ? 'on' : 'off');
+    this.pageTransition.playTransition('theme', () => this.reading.set(next));
   }
 
   updateColor(color: ThemeColor) {

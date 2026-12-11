@@ -1,8 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { isActive, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { isActive, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AUTHOR } from './core/credits/credits';
 import { ColorPicker } from './shared/color-picker/color-picker';
+import { ReadingToggle } from './shared/reading-toggle/reading-toggle';
 import { TaskBarView } from './shared/learn/task-bar/task-bar-view';
 import { ThemeToggle } from './shared/theme-toggle/theme-toggle';
 import { WallpaperPicker } from './shared/wallpaper-picker/wallpaper-picker';
@@ -11,8 +13,11 @@ import { WallpaperPicker } from './shared/wallpaper-picker/wallpaper-picker';
   selector: 'app-root',
   imports: [
     ColorPicker,
+    MatButton,
     MatIcon,
+    ReadingToggle,
     RouterLink,
+    RouterLinkActive,
     RouterOutlet,
     TaskBarView,
     ThemeToggle,

@@ -51,7 +51,6 @@ const LESSON: PartsLesson = {
   code: [],
   oldWay: '',
   newWay: '',
-  questions: [],
 };
 
 const OTHER_LESSON: PartsLesson = {

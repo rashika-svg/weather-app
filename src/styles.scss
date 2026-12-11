@@ -66,6 +66,13 @@ html {
   &[data-mode='dark'] {
     color-scheme: dark;
   }
+
+  // Reading mode swaps the theme's greys for warm paper. The theme's own colours stay.
+  &[data-reading='on'] {
+    @each $role, $light in $paper-light {
+      --mat-sys-#{$role}: light-dark(#{$light}, #{map.get($paper-dark, $role)});
+    }
+  }
 }
 
 :root {
@@ -98,6 +105,15 @@ body {
     --mat-sys-on-surface: color-mix(in oklab, var(--ink) 95%, var(--mat-sys-surface));
     --mat-sys-on-surface-variant: color-mix(in oklab, var(--ink) 70%, var(--mat-sys-surface));
   }
+}
+
+// Reading mode's paper texture: a faint grain over the whole page. Clicks go straight through it.
+[data-reading='on'] body::after {
+  content: '';
+  @apply pointer-events-none fixed inset-0;
+  z-index: 1001;
+  background: $paper-grain;
+  opacity: 0.2;
 }
 
 * {

@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { App } from './app';
+import { Theme } from './core/theme/theme';
 import { routes } from './app.routes';
 
 describe('App', () => {
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter(routes, withComponentInputBinding())],
@@ -17,14 +19,29 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('has a top bar with the platform name, and the two theme buttons on the right', async () => {
+  it('has a top bar with the platform name, and the reading and theme buttons on the right', async () => {
     const fixture = TestBed.createComponent(App);
     await TestBed.inject(Router).navigateByUrl('/lesson/1');
     TestBed.tick();
     const bar = (fixture.nativeElement as HTMLElement).querySelector('.top-bar')!;
     expect(bar.querySelector('.brand-name')?.textContent).toContain('Angular 22 Lab');
     const buttons = [...bar.lastElementChild!.children].map((button) => button.tagName);
-    expect(buttons).toEqual(['APP-COLOR-PICKER', 'APP-THEME-TOGGLE']);
+    expect(buttons).toEqual(['A', 'APP-READING-TOGGLE', 'APP-COLOR-PICKER', 'APP-THEME-TOGGLE']);
+  });
+
+  it('links to interview prep from the top bar, and marks it current there', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/lesson/1');
+    TestBed.tick();
+    const link = () => (fixture.nativeElement as HTMLElement).querySelector('.top-actions a')!;
+    expect(link().getAttribute('href')).toBe('/interview');
+    expect(link().textContent).toContain('Interview prep');
+    expect(link().hasAttribute('aria-current')).toBe(false);
+
+    await router.navigateByUrl('/interview');
+    TestBed.tick();
+    expect(link().getAttribute('aria-current')).toBe('page');
   });
 
   it('adds the background button on the intro page only, where the background is', async () => {
@@ -33,7 +50,22 @@ describe('App', () => {
     TestBed.tick();
     const actions = (fixture.nativeElement as HTMLElement).querySelector('.top-actions')!;
     const buttons = [...actions.children].map((button) => button.tagName);
-    expect(buttons).toEqual(['APP-WALLPAPER-PICKER', 'APP-COLOR-PICKER', 'APP-THEME-TOGGLE']);
+    expect(buttons).toEqual([
+      'A',
+      'APP-WALLPAPER-PICKER',
+      'APP-READING-TOGGLE',
+      'APP-COLOR-PICKER',
+      'APP-THEME-TOGGLE',
+    ]);
+  });
+
+  it('keeps the background button in reading mode, since paper and a background go together', async () => {
+    const fixture = TestBed.createComponent(App);
+    TestBed.inject(Theme).toggleReading();
+    await TestBed.inject(Router).navigateByUrl('/');
+    TestBed.tick();
+    const actions = (fixture.nativeElement as HTMLElement).querySelector('.top-actions')!;
+    expect(actions.querySelector('app-wallpaper-picker')).not.toBeNull();
   });
 
   // Before the first page arrives, the router's isActive() says every link is '/'.

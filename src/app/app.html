@@ -5,10 +5,21 @@
   </a>
   <span class="course-name">Build a weather app with signals</span>
   <div class="top-actions">
+    <!-- Every lesson's questions, on a page of their own. On a phone only the icon shows. -->
+    <a
+      matButton
+      class="interview-link"
+      routerLink="/interview"
+      routerLinkActive="is-current"
+      ariaCurrentWhenActive="page"
+    >
+      <mat-icon>quiz</mat-icon><span class="interview-link-text">Interview prep</span>
+    </a>
     <!-- Only the intro page has a background to change. -->
     @if (onIntro()) {
       <app-wallpaper-picker />
     }
+    <app-reading-toggle />
     <app-color-picker />
     <app-theme-toggle />
   </div>

@@ -66,14 +66,19 @@ describe('TOPICS', () => {
       const lesson = await topic.load();
       expect(lesson.step).toBe(topic.step);
       expect(lesson.title).toBe(topic.title);
-      expect(lesson.questions.length).toBeGreaterThan(0);
       // It's handwritten, which takes more room than the printed text.
       expect(lesson.summary.length).toBeLessThanOrEqual(115);
     });
 
+    // The interview page and the summary download the questions. Opening a lesson doesn't.
+    it(`keeps the questions of ${topic.step}. ${topic.title} in a file of their own`, async () => {
+      expect('questions' in (await topic.load())).toBe(false);
+      expect((await topic.loadQuestions()).length).toBeGreaterThan(0);
+    });
+
     // If everything is highlighted, nothing stands out.
     it(`highlights only the key phrases in ${topic.step}. ${topic.title}`, async () => {
-      const { questions } = await topic.load();
+      const questions = await topic.loadQuestions();
       const points = (await loadTabbedLesson(topic))?.points ?? [];
       for (const text of [...points, ...questions.map((question) => question.answer)]) {
         const highlights = getHighlights(text);
@@ -158,7 +163,8 @@ describe('TOPICS', () => {
     it(`keeps 2 or 3 questions in the notebook for ${topic.step}. ${topic.title}`, async () => {
       const lesson = await loadPartsLesson(topic);
       if (!lesson) return;
-      const inNotebook = lesson.questions.filter((question) => question.inNotebook);
+      const questions = await topic.loadQuestions();
+      const inNotebook = questions.filter((question) => question.inNotebook);
       expect(inNotebook.length).toBeGreaterThanOrEqual(2);
       expect(inNotebook.length).toBeLessThanOrEqual(3);
       expect(inNotebook.filter((question) => question.notInApp)).toEqual([]);

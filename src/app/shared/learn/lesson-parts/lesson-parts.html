@@ -104,5 +104,9 @@
     }
   </div>
 } @else {
-  <app-lesson-summary [lesson]="lesson()" (restart)="restartParts(); focusTop()" />
+  <app-lesson-summary
+    [lesson]="lesson()"
+    [loadQuestions]="loadQuestions()"
+    (restart)="restartParts(); focusTop()"
+  />
 }
